@@ -1,4 +1,4 @@
-# RestoRenate 1.4
+# RestoRenate 1.5
 
 Portable Ausgabe
 
@@ -169,7 +169,7 @@ das angezeigte Ergebnis als Eingabebild.
 Der Status zeigt den Verarbeitungsschritt, das verwendete Gerät und die
 verstrichene Zeit pro Ergebnis.
 
-PNG ist voreingestellt. JPEG verwendet Qualität 95 und 4:4:4. TIFF wird als
+PNG ist voreingestellt. JPEG 90 und JPEG 95 verwenden 4:4:4. TIFF wird als
 RGB mit 8 Bit je Kanal und LZW gespeichert. TIFF übernimmt geeignete EXIF-
 und GPS-Daten. JPEG übernimmt auch passende IPTC- und XMP-Daten. TIFF und
 JPEG enthalten ein sRGB-Profil und aktualisierte Angaben zu Ausrichtung und

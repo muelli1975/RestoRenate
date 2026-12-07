@@ -24,7 +24,7 @@ from comparison import Comparison
 from crop import CropRegion
 from crop_dialog import edit_crops
 from export_metadata import APP_NAME, APP_VERSION, MAX_SEED, parse_seed, seed_from_metadata
-from imaging import EXTENSIONS, FORMATS, collect, exiftool_executable, open_photo, photo_size
+from imaging import EXTENSIONS, FORMATS, collect, exiftool_executable, normalize_output_format, open_photo, photo_size
 from local_backend import Backend, BackendStartError
 from look_controls import LookControls, open_controls
 from looks import Look, catalog
@@ -314,9 +314,7 @@ class Application:
         self.automatic_output = tk.StringVar()
         saved_output = self.config.get('custom_output')
         self.custom_output = tk.StringVar(value=saved_output if isinstance(saved_output, str) else '')
-        fmt = self.config.get('format')
-        if not isinstance(fmt, str) or fmt not in FORMATS:
-            fmt = 'PNG'
+        fmt = normalize_output_format(self.config.get('format')) or 'PNG'
         self.output_format = tk.StringVar(value=fmt)
         saved_scales = processing.get('scaling')
         self.scaling = {}
@@ -1705,8 +1703,8 @@ class Application:
                 or self.upscaler.get() != resolve_upscaler(method, preset.get('upscaler'))
                 or self.look_controls.armed() != self.processing_preset_look(preset)):
             return False
-        fmt = preset.get('format')
-        if isinstance(fmt, str) and fmt in FORMATS and self.output_format.get() != fmt:
+        fmt = normalize_output_format(preset.get('format'))
+        if fmt is not None and self.output_format.get() != fmt:
             return False
         if method == MICROSOFT:
             colorizer = preset.get('microsoft_colorizer', DDCOLOR) if preset.get('microsoft_colorize') is True else None
@@ -1797,8 +1795,8 @@ class Application:
         method = preset['method']
         self.current_method = method
         self.method.set(translate(METHODS[method]))
-        fmt = preset.get('format')
-        if isinstance(fmt, str) and fmt in FORMATS:
+        fmt = normalize_output_format(preset.get('format'))
+        if fmt is not None:
             self.output_format.set(fmt)
         look = self.processing_preset_look(preset)
         if look is not None and self.index >= 0:

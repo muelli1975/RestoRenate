@@ -26,13 +26,13 @@ jobs:
           root='package/RestoRenate'
           mkdir dist
           bash scripts/package_unix.sh "$root"
-          ditto -c -k --keepParent "$root" dist/RestoRenate_1.4_macOS_AppleSilicon.zip
-          (cd dist && shasum -a 256 RestoRenate_1.4_macOS_AppleSilicon.zip > SHA256SUMS.txt)
+          ditto -c -k --keepParent "$root" dist/RestoRenate_1.5_macOS_AppleSilicon.zip
+          (cd dist && shasum -a 256 RestoRenate_1.5_macOS_AppleSilicon.zip > SHA256SUMS.txt)
       - name: Run the extracted package on Apple Silicon
         shell: bash
         run: |
           set -euo pipefail
-          ditto -x -k dist/RestoRenate_1.4_macOS_AppleSilicon.zip fresh
+          ditto -x -k dist/RestoRenate_1.5_macOS_AppleSilicon.zip fresh
           mv fresh/RestoRenate "fresh/RestoRenate portable"
           root="$PWD/fresh/RestoRenate portable"
           codesign --verify --strict "$root/RestoRenate.app"
@@ -53,6 +53,7 @@ jobs:
           "$root/runtime/python/bin/python3.12" tests/lut_controls.py "$root"
           "$root/runtime/python/bin/python3.12" tests/edit_models.py "$root"
           "$root/runtime/python/bin/python3.12" tests/unix_smoke.py "$root"
+          "$root/runtime/python/bin/python3.12" tests/export_formats.py "$root"
       - name: Verify that an initialized package can be moved
         shell: bash
         run: |

@@ -18,9 +18,10 @@ from language import translate
 from export_metadata import compact, png_metadata
 
 EXTENSIONS = {'.jpg', '.jpeg', '.png', '.tif', '.tiff', '.webp', '.bmp', '.avif'}
+JPEG_QUALITIES = {'JPEG 90': 90, 'JPEG 95': 95}
 FORMATS = {
-    'JPEG 95 · 4:4:4': ('JPEG', '.jpg'),
     'PNG': ('PNG', '.png'),
+    **dict.fromkeys(JPEG_QUALITIES, ('JPEG', '.jpg')),
     'TIFF': ('TIFF', '.tif'),
 }
 SRGB = ImageCms.ImageCmsProfile(ImageCms.createProfile('sRGB'))
@@ -32,6 +33,14 @@ INVALIDATED_TAGS = (
     'BitsPerSample', 'Compression', 'PhotometricInterpretation',
     'SamplesPerPixel', 'PlanarConfiguration', 'YCbCrSubSampling',
 )
+
+
+def normalize_output_format(value):
+    if not isinstance(value, str):
+        return None
+    if value == 'JPEG 95 · 4:4:4':
+        return 'JPEG 95'
+    return value if value in FORMATS else None
 
 
 def photo_size(path, *, rotation=0):
@@ -224,6 +233,7 @@ def commit_result(temp, folder, source_stem, labels):
 
 def save_result(image, source, folder, output_format, dpi, exiftool,
                 *, settings=None, graph=None, definitions=None, labels=(), comfy_info=None):
+    output_format = normalize_output_format(output_format)
     encoding, suffix = FORMATS[output_format]
     if encoding == 'PNG':
         png_info = PngImagePlugin.PngInfo()
@@ -236,7 +246,7 @@ def save_result(image, source, folder, output_format, dpi, exiftool,
     else:
         options = {'icc_profile': SRGB.tobytes()}
         if encoding == 'JPEG':
-            options.update(quality=95, subsampling=0)
+            options.update(quality=JPEG_QUALITIES[output_format], subsampling=0)
         else:
             options['compression'] = 'tiff_lzw'
         if dpi and all(math.isfinite(v) and v > 0 for v in dpi):

@@ -1,4 +1,4 @@
-# RestoRenate 1.4
+# RestoRenate 1.5
 
 [Downloads und SHA-256](https://github.com/muelli1975/RestoRenate/releases/latest) · [English](README.md) · [Anleitung](docs/portable/README_DE.md)
 
@@ -33,6 +33,10 @@ Für ein Windows-Update RestoRenate schließen und das neue Paket in einen saube
 3. **Start** wählen. Über **Modelle vorab laden …** lassen sich mehrere Verfahren gemeinsam einrichten. Optionale Lightning-LoRAs stehen unter ihrem Basismodell.
 4. Das gespeicherte Ergebnis mit dem Vorher-Nachher-Regler vergleichen. Die Navigation zeigt beispielsweise **Ergebnis 1/3**. **Strg+1** zeigt 100 %, **Esc** passt die Ansicht ein. **Bild auf / Bild ab** blättern durch die Ergebnisse.
 
+## Neu in 1.5
+
+Im Formatmenü stehen JPEG 90 und JPEG 95 zur Auswahl. PNG bleibt voreingestellt.
+
 ## Neu in 1.4
 
 4× ClearRealityV1 ist der Upscaler im GPU-Preset „Standard“. 4× PurePhoto SPAN und 4× NomosUni SPAN MultiJPG ergänzen die Auswahl. Die klassischen Modellgewichte sind in allen drei Paketen enthalten. SeedVR2 und VOSR bleiben optionale Downloads.
@@ -64,7 +68,7 @@ Standardmäßig landen die Ergebnisse in `output` neben dem gewählten Bild oder
 - **Restaurierung und Bearbeitung:** Microsoft Bringing Old Photos Back to Life, Fibo 2.0 Edit Turbo, FLUX.2 [klein] 4B, FLUX 3 Image Klein, Qwen Image Edit 2509/2511 und FireRed Image Edit 1.1. Unterstützte Edit-Modelle können ein separat drehbares zweites Bild nutzen.
 - **Kolorierung:** DDColor ModelScope, Paper, Artistic und Tiny sowie DeOldify Stable und Artistic. Die Kolorierung läuft auf der CPU. DDColor Paper ist ein optionaler Download.
 - **Hochskalieren:** Das GPU-Preset „Standard“ verwendet 4× ClearRealityV1. Das Preset „Detailrekonstruktion“ verwendet VOSR 2.0. Zur Auswahl stehen auch SeedVR2 3B INT8, 4× NomosUni SPAN MultiJPG, 4× Nomos8kDAT, Lanczos, 4× UltraSharp V2 Lite, Real-ESRGAN 2×/4× Plus, 4× FaceUpDAT für Porträts sowie Real-ESRGAN 4× Plus Anime 6B und 4× AnimeSharp für Zeichnungen und Illustrationen.
-- **Export:** PNG, JPEG mit Qualität 95 und 4:4:4 sowie TIFF mit LZW-Kompression. JPEG und TIFF übernehmen geeignete Metadaten. PNG speichert bei ComfyUI-Verarbeitung den Workflow.
+- **Export:** PNG, JPEG 90 oder JPEG 95 mit 4:4:4 sowie TIFF mit LZW-Kompression. JPEG und TIFF übernehmen geeignete Metadaten. PNG speichert bei ComfyUI-Verarbeitung den Workflow.
 
 ## Quellcode und Builds
 

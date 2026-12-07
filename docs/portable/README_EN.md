@@ -1,4 +1,4 @@
-# RestoRenate 1.4
+# RestoRenate 1.5
 
 Portable edition
 
@@ -152,7 +152,7 @@ result as a new input.
 The status shows the processing stage, the device used and the elapsed time
 for each result.
 
-PNG is the default. JPEG uses quality 95 and 4:4:4. TIFF uses 8-bit RGB and
+PNG is the default. JPEG 90 and JPEG 95 use 4:4:4. TIFF uses 8-bit RGB and
 LZW compression. TIFF retains compatible EXIF and GPS data. JPEG also
 retains compatible IPTC and XMP data. TIFF and JPEG include an sRGB profile
 and updated orientation and size. JPEG writes processing settings to
