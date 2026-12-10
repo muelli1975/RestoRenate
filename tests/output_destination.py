@@ -29,6 +29,11 @@ def check_output_destination():
                 examples = app.ROOT / 'test'
                 assert gui.sources == [examples / 'Harry_Houdini.jpg']
                 assert gui.compare.before_image.size == (1420, 1111)
+                if gui.current_method == app.MICROSOFT:
+                    assert gui.microsoft_colorization() == app.DDCOLOR
+                else:
+                    assert gui.preset_key() == 'Restaurieren und kolorieren 1'
+                    assert gui.prompt.get('1.0', 'end-1c') == app.PRESETS[gui.preset_key()]
                 assert gui.output_entry.get() == str(examples / 'output')
                 assert gui.output_entry.instate(['readonly'])
 
@@ -83,6 +88,11 @@ def check_output_destination():
                 assert gui.input_dialog_folder() == str(first)
                 gui.pick_sources(first / 'image.png')
 
+                if gui.current_method == app.MICROSOFT:
+                    gui.microsoft_colorize.set(False)
+                else:
+                    gui.preset.set(gui.preset_labels['Restaurieren und kolorieren 2'])
+                    gui.choose_preset()
                 gui.output_mode.toggle()
                 assert gui.output_entry.get() == str(first / 'output')
                 gui.save_settings()
@@ -96,6 +106,11 @@ def check_output_destination():
                 gui = app.Application(window)
                 assert gui.output_in_source.get()
                 assert not gui.sources
+                if gui.current_method == app.MICROSOFT:
+                    assert gui.microsoft_colorization() is None
+                else:
+                    assert gui.preset_key() == 'Restaurieren und kolorieren 2'
+                    assert gui.prompt.get('1.0', 'end-1c') == app.PRESETS[gui.preset_key()]
                 with patch.object(app.filedialog, 'askdirectory', return_value=str(second)) as dialog:
                     gui.choose_folder()
                     assert dialog.call_args.kwargs['initialdir'] == str(first)

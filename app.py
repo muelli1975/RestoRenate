@@ -52,11 +52,12 @@ from technical_logs import TechnicalLog, prepare_technical_logs
 from titlebar import install_tk_titlebars, set_window_transitions_disabled
 
 DEFAULT_PROMPT_NAME = 'Allround'
+HOUDINI_PROMPT_NAME = 'Restaurieren und kolorieren 1'
 # The two original workflows share this wording.
 COLORIZE_START = 'restore and colorize this photo, remove the stains, dust spots, noise, scratches and stripes from the image, '
 REPAIR_SECTIONS = 'ripped or torn sections, turning it into a high quality photograph'
 EXAMPLE_PROMPTS = {
-    'Restaurieren und kolorieren 1': (
+    HOUDINI_PROMPT_NAME: (
         f'{COLORIZE_START}fill in any gaps, {REPAIR_SECTIONS}, reversal film photography, '
         'remove stains and crease marks, repair gaps and fold or bends'
     ),
@@ -252,7 +253,8 @@ class FittedCaption(tk.Label):
 class Application:
     def __init__(self, window):
         self.window = window
-        first_start = not SETTINGS.exists()
+        sample = ROOT / 'test' / 'Harry_Houdini.jpg'
+        show_sample = not SETTINGS.exists() and sample.is_file()
         self.config = read_settings()
         self.language = configure_language(self.config.get('language'))
         self.window.title(f'{APP_NAME} – {APP_VERSION}')
@@ -287,6 +289,10 @@ class Application:
         self.custom = self.read_custom_presets(self.config.get('presets'))
         draft = self.config.get('prompt_draft')
         self.draft = draft if isinstance(draft, dict) and isinstance(draft.get('prompt'), str) else {}
+        if show_sample:
+            self.draft = {'preset': HOUDINI_PROMPT_NAME, 'prompt': PRESETS[HOUDINI_PROMPT_NAME]}
+            if self.current_method == MICROSOFT:
+                self.microsoft_colorize.set(True)
         self.processing_presets = read_processing_presets(self.config.get('processing_presets'))
         self.seed = parse_seed(self.config.get('seed'))
         self.seed_value = tk.StringVar(value='')
@@ -364,8 +370,7 @@ class Application:
         self.window.bind('<Control-Key-1>', lambda event: self.compare.full_size())
         self.window.bind('<Prior>', lambda event: self.browse_results(event, -1))
         self.window.bind('<Next>', lambda event: self.browse_results(event, 1))
-        sample = ROOT / 'test' / 'Harry_Houdini.jpg'
-        if first_start and sample.is_file():
+        if show_sample:
             self.pick_sources(sample)
         else:
             self.check_ready()
