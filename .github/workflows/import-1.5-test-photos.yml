@@ -1,0 +1,50 @@
+name: Import selected originals for RestoRenate 1.5
+on:
+  push:
+    branches: [release/prepare-1.5-test-photos]
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and verify the eight selected Wikimedia originals
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib
+          import subprocess
+          from pathlib import Path
+          from PIL import Image
+
+          photos = [
+              ("1923_Kafka_Franz.jpg", "https://upload.wikimedia.org/wikipedia/commons/2/26/Franz_Kafka%2C_1923.jpg", "c82d36b75a23c634c2295b2efc4ae8127bcf6152", (1992, 2656)),
+              ("1914-vor_Trakl_Georg.jpg", "https://upload.wikimedia.org/wikipedia/commons/e/e3/GeorgTrakl.jpg", "09375d7c604bbd2fa6c13975fff3f6fe85032f92", (933, 1310)),
+              ("1927-spaetestens_Herrmann-Neisse_Max.jpg", "https://upload.wikimedia.org/wikipedia/commons/b/b9/Max_Herrmann-Neisse-2.jpg", "2d04ab15acaab485bbe664d8462e3c9950f8294c", (1458, 2000)),
+              ("1914_Lichtenstein_Alfred.jpg", "https://upload.wikimedia.org/wikipedia/commons/5/5f/Alfred_Lichtenstein_1914.jpg", "8c2794dbc8f2599ba27e16960d8e104feabaa4f2", (620, 900)),
+              ("1915_Stramm_August.jpg", "https://upload.wikimedia.org/wikipedia/commons/8/8c/AugustStramm.jpg", "9464bc7182edf0216249e468b498f4279bf8cc8b", (977, 1389)),
+              ("1906_Mata_Hari.jpg", "https://upload.wikimedia.org/wikipedia/commons/9/90/Mata-hari-standing-circa1906.jpg", "", (1200, 1800)),
+              ("1921_Hegesa_Grit.jpg", "https://upload.wikimedia.org/wikipedia/commons/6/6e/Alexander_Binder_Grit_Hegesa_Portraet_im_Schneidersitz_mit_Zigarettenspitze_1921.jpg", "43b48fa415d660d6e9ddb9f855eb8c1f7c047158", (1525, 2048)),
+              ("1880_Bernhardt_Sarah_im_Sarg.jpg", "https://upload.wikimedia.org/wikipedia/commons/2/2d/Sarah_Bernhardt_in_her_coffin.jpg", "8118fb1d40a3c8759e3fdd31b6c45b97aae08c17", (1600, 2324)),
+          ]
+          for filename, url, expected, size in photos:
+              path = Path("examples") / filename
+              subprocess.run(["curl", "--fail", "--location", "--retry", "5", "--retry-all-errors",
+                              "--max-time", "50", "--user-agent", "RestoRenate/1.5 (https://github.com/muelli1975/RestoRenate)",
+                              "--output", str(path), url], check=True)
+              if expected and hashlib.sha1(path.read_bytes()).hexdigest() != expected:
+                  raise ValueError(f"{filename}: original checksum differs")
+              with Image.open(path) as photo:
+                  photo.load()
+                  if photo.format != "JPEG" or photo.size != size:
+                      raise ValueError(f"{filename}: wrong format or dimensions")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add examples/*.jpg
+          git commit -m "Import eight selected original photographs"
+          git push origin HEAD:refs/heads/release/prepare-1.5-test-photos
