@@ -55,6 +55,24 @@ with Image.new('RGB', (4, 3), 'red') as before, Image.new('RGB', (8, 6), 'blue')
                 else:
                     assert pixel == expected
 
+# At fitted size, even an upscaled export must retain the preview's three-column profile.
+for size, canvas, fitted in (
+    ((960, 640), (240, 240), (240, 160)),    # width limits a landscape
+    ((640, 960), (240, 240), (160, 240)),    # height limits a portrait
+    ((360, 240), (240, 160), (240, 160)),    # fractional scale
+):
+    with Image.new('RGB', size, 'gray') as flat:
+        with compose_comparison(flat, flat, 0.5, preview_size=canvas) as combined:
+            with combined.resize(fitted, Image.Resampling.BOX) as reduced:
+                middle = reduced.width // 2
+                values = [reduced.getpixel((middle + dx, 1))[0] for dx in range(-2, 3)]
+                if size[0] % fitted[0] == 0:
+                    assert values == [128, 80, 241, 80, 128], values
+                else:
+                    # BOX resampling can include one partly covered neighbouring pixel.
+                    assert min(values[0], values[4]) >= 112, values
+                    assert values[1] < 128 and values[3] < 128 and values[2] > 170, values
+
 # Labels belong in the lower corners of their visible side and follow the UI language.
 from language import configure_language
 from PIL import ImageChops

@@ -1952,16 +1952,19 @@ class Application:
         else:
             source, result = self.preview_source, None
             crop, rotation = self.crops.get(source), self.rotations.get(source, 0)
+        preview_size = (self.compare.winfo_width(), self.compare.winfo_height())
         self.start_worker('comparison', self.work_comparison, source, result, crop, rotation, self.compare.look,
-                          self.compare.fraction, destination, self.output_format.get())
+                          self.compare.fraction, destination, self.output_format.get(), preview_size)
 
-    def work_comparison(self, source, result, crop, rotation, look, fraction, folder, fmt):
+    def work_comparison(self, source, result, crop, rotation, look, fraction, folder, fmt, preview_size):
         try:
             with ExitStack() as photos:
                 before, dpi = open_photo(source, crop=crop, rotation=rotation)
                 photos.enter_context(before)
                 after = photos.enter_context(open_photo(result)[0]) if result else before
-                composite = photos.enter_context(compose_comparison(before, after, fraction, look))
+                composite = photos.enter_context(
+                    compose_comparison(before, after, fraction, look, preview_size=preview_size)
+                )
                 if self.cancelled.is_set():
                     self.events.put(('done', [('Bearbeitung abgebrochen.',)]))
                     return

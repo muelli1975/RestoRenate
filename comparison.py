@@ -1,4 +1,5 @@
 """Before/after canvas with a shared viewport and movable divider."""
+import math
 import tkinter as tk
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageTk
@@ -11,11 +12,17 @@ HANDLE_SIZE = 44
 HANDLE_RADIUS = 17
 
 
-def draw_divider(image, x):
+def draw_divider(image, x, scale=1.0):
+    """Render the three preview columns at their fitted export scale."""
     draw = ImageDraw.Draw(image, 'RGBA')
-    line = (x, 0, x, image.height - 1)
-    draw.line(line, fill=(0, 0, 0, 95), width=3)
-    draw.line(line, fill=(255, 255, 255, 235))
+    for start, end, color, opacity in (
+        (x - scale, x + 2 * scale, 0, 95),
+        (x, x + scale, 255, 235),
+    ):
+        for column in range(max(0, math.floor(start)), min(image.width, math.ceil(end))):
+            coverage = min(column + 1, end) - max(column, start)
+            draw.line((column, 0, column, image.height - 1),
+                      fill=(color, color, color, round(opacity * coverage)))
 
 
 def label_comparison(image, split):
@@ -39,7 +46,7 @@ def label_comparison(image, split):
         draw.text((x + pad_x - x0, y + pad_y - y0), label, font=font, fill='white')
 
 
-def compose_comparison(before, after, fraction, look=None):
+def compose_comparison(before, after, fraction, look=None, *, preview_size=None):
     """Render the full frame at the result resolution using the canvas split."""
     width, height = after.size
     split = max(0, min(width, round(fraction * width)))
@@ -56,7 +63,9 @@ def compose_comparison(before, after, fraction, look=None):
                 with apply_look(right, look) as graded:
                     output.paste(graded, (split, 0))
     if 0 < split < width:
-        draw_divider(output, split)
+        # The saved image always shows the whole frame, including when the canvas is zoomed.
+        scale = max(width / preview_size[0], height / preview_size[1]) if preview_size else 1.0
+        draw_divider(output, split, scale)
     label_comparison(output, split)
     return output
 
