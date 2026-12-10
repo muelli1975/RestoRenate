@@ -15,7 +15,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          python3 - <<'PY'
+          python3 -m venv "$RUNNER_TEMP/photo-tools"
+          "$RUNNER_TEMP/photo-tools/bin/pip" install pillow
+          "$RUNNER_TEMP/photo-tools/bin/python" - <<'PY'
           import hashlib
           import subprocess
           from pathlib import Path
