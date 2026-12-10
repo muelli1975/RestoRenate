@@ -26,7 +26,8 @@ def draw_divider(image, x, scale=1.0):
 
 
 def label_comparison(image, split):
-    size = max(10, round(min(image.size) / 38))
+    # About 16 px at a 390 px viewing width. Keep labels inside shallow panoramas.
+    size = max(10, round(min(image.width / 24, image.height / 3)))
     font = ImageFont.load_default(size=size)
     draw = ImageDraw.Draw(image, 'RGBA')
     margin = max(2, round(size * 0.65))
