@@ -27,3 +27,15 @@ Postcard showing the suspension railway at the Döppersberger Brücke in Elberfe
 Hans van Dijk / Anefo. *Punkers in het Zuiderpark in Den Haag tijdens Parkpop*, 5. Juli 1981 / 5 July 1981. Nationaal Archief, Fotocollectie Anefo, 931-5795. Original-JPEG, 3676 × 2427 Pixel.
 
 [Foto und Bildnachweis / Photograph and credits](https://commons.wikimedia.org/wiki/File:Punkers_in_het_Zuiderpark_in_Den_Haag_tijdens_Parkpop,_Bestanddeelnr_931-5795.jpg) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+# Walter Hasenclever
+
+Hugo Erfurth, 1917. Gemeinfreies Porträt / Public-domain portrait, 1104 × 1281 px. Wikimedia Commons, Ausschnitt / cropped reproduction.
+
+[Porträt und Bildnachweis / Photograph and credits](https://commons.wikimedia.org/wiki/File:Walter_Hasenclever_by_Hugo_Erfurth,_1917.jpg)
+
+# Frida Kahlo
+
+Guillermo Kahlo, 16. Oktober 1932 / 16 October 1932. Gemeinfreies Porträt / Public-domain portrait, 694 × 1000 px. Bildquelle / Image source: Museo Frida Kahlo, via Wikimedia Commons.
+
+[Porträt und Bildnachweis / Photograph and credits](https://commons.wikimedia.org/wiki/File:Guillermo_Kahlo,_Frida_Kahlo,_1932.jpg)

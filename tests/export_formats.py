@@ -31,6 +31,8 @@ for filename, size in (
     ('Else_Lasker-Schueler_1907.jpg', (1558, 2327)),
     ('Schwebebahn_Elberfeld.jpg', (2197, 1397)),
     ('Parkpop_Den_Haag_1981.jpg', (3676, 2427)),
+    ('Walter_Hasenclever_1917.jpg', (1104, 1281)),
+    ('Frida_Kahlo_1932.jpg', (694, 1000)),
 ):
     with Image.open(root / 'examples' / filename) as example:
         assert example.format == 'JPEG' and example.size == size, filename

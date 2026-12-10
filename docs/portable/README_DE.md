@@ -169,7 +169,7 @@ das angezeigte Ergebnis als Eingabebild.
 Der Status zeigt den Verarbeitungsschritt, das verwendete Gerät und die
 verstrichene Zeit pro Ergebnis.
 
-Beim ersten Start öffnet RestoRenate Harry Houdini aus dem Ordner `examples`. Dort findest du auch das Porträt von Else Lasker-Schüler von 1907, die Ansichtskarte der Elberfelder Schwebebahn, die Punks beim Parkpop 1981 in Den Haag und die Bildnachweise in `CREDITS.md`.
+Beim ersten Start öffnet RestoRenate Harry Houdini aus dem Ordner `examples`. Dort findest du auch Porträts von Else Lasker-Schüler (1907), Walter Hasenclever (1917) und Frida Kahlo (1932), eine Ansichtskarte der Elberfelder Schwebebahn und die Punks beim Parkpop in Den Haag (1981). Die Bildnachweise stehen in `CREDITS.md`.
 Die Bildauswahl startet dort und merkt sich danach deinen zuletzt gewählten Eingabeordner.
 „Vergleich speichern“ links neben „Nachher“ speichert das ganze Bild mit der aktuellen
 Position der Trennlinie in Ergebnisauflösung und im gewählten Ausgabeformat. Ein aktiver

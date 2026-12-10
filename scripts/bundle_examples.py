@@ -19,6 +19,10 @@ PHOTOS = (
     ('Parkpop_Den_Haag_1981.jpg',
      '7/75/Punkers_in_het_Zuiderpark_in_Den_Haag_tijdens_Parkpop,_Bestanddeelnr_931-5795.jpg',
      '3342686e235f1a1649e30245ae8a3caabf696004'),
+    ('Walter_Hasenclever_1917.jpg', '4/48/Walter_Hasenclever_by_Hugo_Erfurth,_1917.jpg',
+     '58ce9bf39661068d326b6ff784d73e9edf375881'),
+    ('Frida_Kahlo_1932.jpg', 'c/c0/Guillermo_Kahlo,_Frida_Kahlo,_1932.jpg',
+     '9a963e9eba981401b18e6257fb9bc3fac217f3ad'),
 )
 
 
