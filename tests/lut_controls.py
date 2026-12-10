@@ -438,6 +438,24 @@ def test_gui(root):
                    - 2 * gui.compare.winfo_rootx() - gui.compare.winfo_width()) <= 1
         assert not controls.save_button.instate(['disabled'])
         assert not gui.compare_save.instate(['disabled'])
+        def double_click_at(x, y, start):
+            for stamp in (start, start + 80):
+                view.event_generate('<ButtonPress-1>', x=x, y=y, time=stamp)
+                view.event_generate('<ButtonRelease-1>', x=x, y=y, time=stamp + 20)
+                window.update()
+
+        view.zoom = 3.0
+        view.pan = (25, 12)
+        view.fraction = 0.0
+        view.schedule()
+        window.update()
+        handle_x, handle_y = map(round, view.coords('divider_handle'))
+        double_click_at(handle_x, handle_y, 10000)
+        assert view.fraction == 0.5 and view.zoom == 3.0 and view.pan == (25, 12)
+        # The first click on the image moves the handle underneath the second.
+        double_click_at(view.winfo_width() // 3, handle_y, 11000)
+        assert view.zoom == 1.0 and view.pan == (0.0, 0.0)
+
         with TemporaryDirectory() as comparison_folder:
             gui.output_in_source.set(False)
             gui.custom_output.set(comparison_folder)
@@ -606,6 +624,7 @@ def test_gui(root):
             for key, action in (
                 ('Umschalt + Mausrad', 'Bildbearbeitungsregler über Schiene oder Griff verstellen'),
                 ('Doppelklick', 'Bildbearbeitungsregler auf Standardwert zurücksetzen'),
+                ('Doppelklick auf den Griff', 'Trennlinie zentrieren'),
             ):
                 matches = [description for shortcut, description in panels.rows
                            if shortcut.cget('text') == app.translate(key)]

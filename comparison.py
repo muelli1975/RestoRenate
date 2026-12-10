@@ -110,10 +110,11 @@ class Comparison(tk.Canvas):
         self.pan = (0.0, 0.0)
         self.view_key = None
         self.drag = None
+        self.pressed_handle = False
         self.pending = False
         self.fit_notice_job = None
         self.bind('<Configure>', self.schedule)
-        self.bind('<Button-1>', self.divide)
+        self.bind('<Button-1>', self.press_divider)
         self.bind('<B1-Motion>', self.divide)
         self.bind('<Motion>', self.hover)
         self.bind('<Leave>', lambda event: self.configure(cursor=''))
@@ -124,7 +125,7 @@ class Comparison(tk.Canvas):
         self.bind('<MouseWheel>', self.wheel)
         self.bind('<Button-4>', self.wheel)
         self.bind('<Button-5>', self.wheel)
-        self.bind('<Double-Button-1>', self.fit)
+        self.bind('<Double-Button-1>', self.double_click)
 
     def show(self, before=None, after=None, *, reset_divider=False, view_key=None):
         keep_view = view_key is not None and view_key == self.view_key and not reset_divider
@@ -220,8 +221,26 @@ class Comparison(tk.Canvas):
         py = max(-bound_y, min(bound_y, self.pan[1]))
         return round((cw - width) / 2 + px), round((ch - height) / 2 + py), width, height
 
-    def divide(self, event):
+    def over_handle(self, event):
+        center = self.coords('divider_handle')
+        return bool(center) and math.hypot(event.x - center[0], event.y - center[1]) <= HANDLE_RADIUS
+
+    def press_divider(self, event):
         self.focus_set()
+        # A first click elsewhere can move the handle under the pointer.
+        self.pressed_handle = self.over_handle(event)
+        if not self.pressed_handle:
+            self.divide(event)
+
+    def double_click(self, event):
+        if self.pressed_handle and self.over_handle(event):
+            self.fraction = 0.5
+            self.schedule()
+        else:
+            self.fit()
+        return 'break'
+
+    def divide(self, event):
         if self.look_basis is not None or self.after_image is not None:
             x, _, width, _ = self.geometry()
             self.fraction = max(0.0, min(1.0, (event.x - x) / width))
@@ -235,11 +254,9 @@ class Comparison(tk.Canvas):
             left, top = max(x, 0), max(y, 0)
             right, bottom = min(x + width, canvas_width), min(y + height, canvas_height)
             divider = round(x + self.fraction * width)
-            handle_x, handle_y = handle_position(divider, left, top, right, bottom)
             over_line = (left <= divider <= right and top <= event.y <= bottom and
                          abs(event.x - divider) <= HANDLE_RADIUS)
-            over_handle = (abs(event.x - handle_x) <= HANDLE_RADIUS and abs(event.y - handle_y) <= HANDLE_RADIUS)
-            if over_line or over_handle:
+            if over_line or self.over_handle(event):
                 cursor = 'sb_h_double_arrow'
         if self.cget('cursor') != cursor:
             self.configure(cursor=cursor)
@@ -321,7 +338,7 @@ class Comparison(tk.Canvas):
         self.create_image(left, top, anchor='nw', image=self.rendered)
         if divider is not None:
             handle_x, handle_y = handle_position(divider, left, top, right, bottom)
-            self.create_image(handle_x, handle_y, image=self.handle)
+            self.create_image(handle_x, handle_y, image=self.handle, tags='divider_handle')
         if self.pixel_size or self.zoom != 1.0:
             scale = self.display_scale(self.after_image or self.before_image)
             self.draw_zoom_notice(left, bottom, translate('Ansicht: {0:.0f} %', scale * 100))

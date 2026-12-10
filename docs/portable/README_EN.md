@@ -143,6 +143,7 @@ All classic upscaler weights are bundled in `models/upscale_models`, including b
 
 The preview uses the saved file. Drag the divider with the left mouse button to compare before and after.
 After clicking in the preview, you can also move the divider with ← and →.
+Double-click the round handle to set the divider to 50%. Double-click elsewhere in the image to fit the view.
 Use the wheel to zoom and drag with the middle mouse button to pan the magnified view. “100 %” or Ctrl+1 shows
 the result at actual pixel size, or the input before a result is available.
 Esc and Ctrl+0 fit the view. Under “Results,” use “Previous”, “Next”, Page Up

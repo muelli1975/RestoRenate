@@ -291,13 +291,14 @@ GUIDE_COLUMNS = (
     (
         ('Ansicht und Ergebnisse', (
             ('Trennlinie mit der linken Maustaste ziehen', 'Vorher und Nachher vergleichen'),
+            ('Doppelklick auf den Griff', 'Trennlinie zentrieren'),
             ('← / →', 'Nach einem Klick ins Vorschaubild die Trennlinie verschieben'),
             ('Vergleich speichern', 'Mit der aktuellen Teilung speichern'),
             ('Mausrad', 'Ansichtszoom'),
             ('Mitteltaste + Ziehen', 'Vergrößerte Ansicht verschieben'),
             ('Strg + 1', '100-%-Ansicht'),
             ('Z halten', 'Temporäre 100-%-Ansicht'),
-            ('Strg + 0 / Doppelklick / Esc', 'Ansicht einpassen'),
+            ('Strg + 0 / Esc / Doppelklick ins Bild', 'Ansicht einpassen'),
             ('Bild auf / Bild ab', 'Vorheriges / nächstes Ergebnis'),
             ('F1', 'Bedienhilfe öffnen oder schließen'),
         )),
