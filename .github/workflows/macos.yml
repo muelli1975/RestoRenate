@@ -53,6 +53,7 @@ jobs:
           "$root/runtime/python/bin/python3.12" tests/lut_controls.py "$root"
           "$root/runtime/python/bin/python3.12" tests/edit_models.py "$root"
           "$root/runtime/python/bin/python3.12" tests/unix_smoke.py "$root"
+          "$root/runtime/python/bin/python3.12" tests/test_import_profiles.py --package "$root"
           "$root/runtime/python/bin/python3.12" tests/export_formats.py "$root"
       - name: Verify that an initialized package can be moved
         shell: bash

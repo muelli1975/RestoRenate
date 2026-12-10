@@ -504,7 +504,7 @@ def export_look_variant(source, base, crop, rotation, folder, output_format, exi
     with Image.open(base) as original:
         comfy_info = {key: original.info[key] for key in ('prompt', 'workflow')
                       if original.format == 'PNG' and isinstance(original.info.get(key), str)}
-        if not settings and original.format in ('JPEG', 'TIFF'):
+        if not settings and original.format in ('JPEG', 'TIFF', 'AVIF', 'WEBP'):
             try:
                 packet = original.info.get('xmp')
                 if packet is None and original.format == 'TIFF':

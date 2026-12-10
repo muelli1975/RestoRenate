@@ -35,7 +35,7 @@ Für ein Windows-Update RestoRenate schließen und das neue Paket in einen saube
 
 ## Neu in 1.5
 
-Im Formatmenü stehen JPEG 90 und JPEG 95 zur Auswahl. PNG bleibt voreingestellt.
+Im Formatmenü stehen unter anderem JPEG 90, JPEG 95, AVIF, WebP Standard und WebP verlustfrei zur Auswahl. PNG ist voreingestellt.
 
 ## Neu in 1.4
 
@@ -57,7 +57,7 @@ Microsoft kann restaurierte Fotos im selben Durchlauf kolorieren. CPU und GPU me
 
 Bild 2 kann unabhängig beschnitten und gedreht werden. Bild 1 bestimmt mit seinem Ausschnitt das Seitenverhältnis der Ausgabe. Zwei Montage-Presets und zusätzliche Satzbausteine stehen im Prompt-Menü bereit.
 
-50 StereoFine-LUTs stehen zur Auswahl. **C** zeigt den Look rechts an, **C** mit Links/Rechts wählt den Look und **C** mit Hoch/Runter ändert seine Stärke. **LUT anwenden** nimmt den Look in den nächsten Modelllauf auf. **Variante mit LUT erstellen** speichert die gewählte Eingabe oder das Ergebnis als neue Datei mit Folgenummer. **F1** öffnet die Bedienhilfe.
+50 StereoFine-LUTs stehen zur Auswahl. **C** zeigt den Look rechts an, **C** mit Links/Rechts wählt den Look und **C** mit Hoch/Runter ändert seine Stärke. **LUT anwenden** nimmt den Look in den nächsten Modelllauf auf. **Variante mit LUT speichern** speichert die gewählte Eingabe oder das Ergebnis als neue Datei mit Folgenummer. **F1** öffnet die Bedienhilfe.
 
 JPEG und TIFF übernehmen geeignete Original-EXIF-Daten und speichern die RestoRenate-Einstellungen in XMP. PNG verwendet die Prompt- und Workflow-Metadaten von ComfyUI. LUTs und die zusätzliche Kolorierung nach Microsoft laufen außerhalb des eingebetteten Workflows. Die mitgelieferten LUTs sind in den [Quellen und Lizenzen](assets/luts/CREDITS.md) dokumentiert.
 
@@ -68,7 +68,7 @@ Standardmäßig landen die Ergebnisse in `output` neben dem gewählten Bild oder
 - **Restaurierung und Bearbeitung:** Microsoft Bringing Old Photos Back to Life, Fibo 2.0 Edit Turbo, FLUX.2 [klein] 4B, FLUX 3 Image Klein, Qwen Image Edit 2509/2511 und FireRed Image Edit 1.1. Unterstützte Edit-Modelle können ein separat drehbares zweites Bild nutzen.
 - **Kolorierung:** DDColor ModelScope, Paper, Artistic und Tiny sowie DeOldify Stable und Artistic. Die Kolorierung läuft auf der CPU. DDColor Paper ist ein optionaler Download.
 - **Hochskalieren:** Das GPU-Preset „Standard“ verwendet 4× ClearRealityV1. Das Preset „Detailrekonstruktion“ verwendet VOSR 2.0. Zur Auswahl stehen auch SeedVR2 3B INT8, 4× NomosUni SPAN MultiJPG, 4× Nomos8kDAT, Lanczos, 4× UltraSharp V2 Lite, Real-ESRGAN 2×/4× Plus, 4× FaceUpDAT für Porträts sowie Real-ESRGAN 4× Plus Anime 6B und 4× AnimeSharp für Zeichnungen und Illustrationen.
-- **Export:** PNG, JPEG 90 oder JPEG 95 mit 4:4:4 sowie TIFF mit LZW-Kompression. JPEG und TIFF übernehmen geeignete Metadaten. PNG speichert bei ComfyUI-Verarbeitung den Workflow.
+- **Export:** JPEG 90, JPEG 95 und AVIF (Qualität 60) verwenden 4:4:4. WebP Standard verwendet Qualität 75 und Methode 4. WebP verlustfrei und TIFF mit LZW speichern die bearbeiteten Pixel verlustfrei. JPEG, TIFF, AVIF und WebP übernehmen geeignete EXIF-Daten der Quelle. PNG speichert bei ComfyUI-Verarbeitung den Workflow.
 
 ## Quellcode und Builds
 

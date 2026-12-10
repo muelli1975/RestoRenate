@@ -24,6 +24,9 @@ FORMATS = {
     'PNG': ('PNG', '.png'),
     **dict.fromkeys(JPEG_QUALITIES, ('JPEG', '.jpg')),
     'TIFF': ('TIFF', '.tif'),
+    'AVIF': ('AVIF', '.avif'),
+    'WebP Standard': ('WEBP', '.webp'),
+    'WebP verlustfrei': ('WEBP', '.webp'),
 }
 SRGB = ImageCms.ImageCmsProfile(ImageCms.createProfile('sRGB'))
 INVALIDATED_TAGS = (
@@ -261,8 +264,14 @@ def save_result(image, source, folder, output_format, dpi, exiftool,
         options = {'icc_profile': SRGB.tobytes()}
         if encoding == 'JPEG':
             options.update(quality=JPEG_QUALITIES[output_format], subsampling=0)
-        else:
+        elif encoding == 'TIFF':
             options['compression'] = 'tiff_lzw'
+        elif encoding == 'AVIF':
+            options.update(quality=60, subsampling='4:4:4', speed=6, codec='aom')
+        elif output_format == 'WebP Standard':
+            options.update(quality=75, method=4, alpha_quality=100)
+        elif output_format == 'WebP verlustfrei':
+            options.update(lossless=True, method=6, exact=True)
         if dpi and all(math.isfinite(v) and v > 0 for v in dpi):
             options['dpi'] = dpi
     folder.mkdir(parents=True, exist_ok=True)

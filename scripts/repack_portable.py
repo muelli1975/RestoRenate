@@ -80,6 +80,8 @@ def build(base, output, platform, smoke_dir, base_sha256=None):
         for name in ('LICENSE', 'THIRD_PARTY.txt'):
             shutil.copy2(ROOT / name, package / name)
         (package / 'assets/dismiss-circle.png').unlink(missing_ok=True)
+        from bundle_examples import bundle_examples
+        bundle_examples(package)
         shutil.copytree(ROOT / 'assets/luts', package / 'assets/luts', dirs_exist_ok=True)
         shutil.copytree(ROOT / 'licenses', package / 'licenses', dirs_exist_ok=True)
         shutil.copytree(ROOT / 'vendor/ComfyUI-VOSR2', package / 'vendor/ComfyUI-VOSR2', dirs_exist_ok=True)
@@ -92,9 +94,6 @@ def build(base, output, platform, smoke_dir, base_sha256=None):
             bundle = package / 'RestoRenate.app'
             shutil.copy2(ROOT / 'scripts/macos/Info.plist', bundle / 'Contents/Info.plist')
             subprocess.run(['codesign', '--force', '--sign', '-', str(bundle)], check=True)
-        if smoke_dir is not None:
-            smoke_dir.mkdir(parents=True, exist_ok=True)
-            shutil.copytree(package, smoke_dir / 'RestoRenate', symlinks=True)
         temporary_output = output.with_name(output.name + '.part')
         try:
             if platform == 'linux':
@@ -103,6 +102,9 @@ def build(base, output, platform, smoke_dir, base_sha256=None):
             else:
                 zip_portable(stage, temporary_output)
             temporary_output.replace(output)
+            if smoke_dir is not None:
+                smoke_dir.mkdir(parents=True, exist_ok=False)
+                extract(output, smoke_dir.resolve())
         finally:
             temporary_output.unlink(missing_ok=True)
 

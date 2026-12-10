@@ -76,7 +76,8 @@ lesen. Bei mehreren Varianten zählt die App vom festen Seed aus pro Bild
 jeweils um eins hoch. Während eines Auftrags lässt sich
 der Prompt für den nächsten Auftrag bearbeiten. „Abbrechen“ beendet den
 laufenden Auftrag. „Nach Bild stoppen“ beziehungsweise „Nach Variante
-stoppen“ lässt das aktuelle Ergebnis fertig werden. Nach einem erfolgreich
+stoppen“ lässt das aktuelle Ergebnis fertig werden und ist verfügbar, solange
+noch ein weiteres Bild oder eine weitere Variante folgt. Nach einem erfolgreich
 abgeschlossenen Auftrag ertönt der Abschlusston.
 
 ## Verfahren und Hardware
@@ -169,11 +170,18 @@ das angezeigte Ergebnis als Eingabebild.
 Der Status zeigt den Verarbeitungsschritt, das verwendete Gerät und die
 verstrichene Zeit pro Ergebnis.
 
-PNG ist voreingestellt. JPEG 90 und JPEG 95 verwenden 4:4:4. TIFF wird als
-RGB mit 8 Bit je Kanal und LZW gespeichert. TIFF übernimmt geeignete EXIF-
-und GPS-Daten. JPEG übernimmt auch passende IPTC- und XMP-Daten. TIFF und
-JPEG enthalten ein sRGB-Profil und aktualisierte Angaben zu Ausrichtung und
-Größe. JPEG speichert die Bearbeitungseinstellungen in XMP-restorenate:Settings.
+Beim ersten Start öffnet RestoRenate Harry Houdini aus dem Ordner `test`. Für Houdini ist der Prompt „Restaurieren und kolorieren 1“ vorausgewählt. Beim CPU-Start mit Microsoft-Restaurierung ist die Kolorierung mit DDColor-ModelScope aktiviert. Dort findest du auch Porträts von Else Lasker-Schüler (1907), Walter Hasenclever (1917) und Frida Kahlo (1932), eine Ansichtskarte der Elberfelder Schwebebahn und die Punks beim Parkpop in Den Haag (1981). Hinzu kommen Karin Stilke mit Federhut und die Gräfin von Castiglione mit dem Bilderrahmen vor dem Auge. Zwei weitere Aufnahmen zeigen Models bei der Ankunft in Schiphol (1950) und Tanzende in einem Juke Joint bei Clarksdale (1939). Die Bildnachweise stehen in `CREDITS.md`.
+Die Bildauswahl startet dort und merkt sich danach deinen zuletzt gewählten Eingabeordner.
+„Vergleich speichern“ links neben „Nachher“ speichert das ganze Bild mit der aktuellen
+Position der Trennlinie in Ergebnisauflösung und im gewählten Ausgabeformat. Die Trennlinie und die Beschriftungen „Vorher“ und „Nachher“ werden mitgespeichert. Ein aktiver
+Vorschau-Look wird rechts angewendet. Die Datei erhält den Zusatz `_Comparison`.
+
+PNG ist voreingestellt. JPEG 90, JPEG 95 und AVIF (Qualität 60, AOM-Speed 6)
+verwenden 4:4:4. WebP Standard verwendet Qualität 75 und Methode 4, WebP
+verlustfrei Methode 6. TIFF verwendet 8-Bit-RGB und LZW-Kompression. JPEG,
+TIFF, AVIF und WebP übernehmen geeignete Original-EXIF-Daten und enthalten
+das sRGB-Profil der Ausgabe, die aktualisierte Ausrichtung und Bildgröße
+sowie die Bearbeitungseinstellungen in XMP-restorenate:Settings.
 PNG enthält bei ComfyUI-Bearbeitung Prompt und Workflow. Beim erneuten
 Ausführen in ComfyUI können Eingabeaufbereitung und Randbehandlung abweichen.
 Bei Kolorierung mit KI-Upscaling beschreibt der Workflow das Upscaling mit
@@ -221,6 +229,6 @@ verfügbar. Quellen und Lizenz stehen in `THIRD_PARTY.txt`.
 
 Bild 2 kann unabhängig beschnitten und gedreht werden. Den Ausgabeausschnitt bestimmt Bild 1. Zwei Montage-Presets und zusätzliche Satzbausteine stehen im Prompt-Menü bereit.
 
-50 StereoFine-LUTs stehen zur Auswahl. **C** zeigt den Look rechts an, **C** mit Links/Rechts wählt den Look und **C** mit Hoch/Runter ändert seine Stärke. Umschalt + Mausrad über Schiene oder Griff ändert die LUT-Stärke um 5 Prozentpunkte. Ein Doppelklick setzt den Bildbearbeitungsregler für die LUT-Stärke auf seinen Standardwert von 100 % zurück. **LUT anwenden** nimmt den Look in den nächsten Modelllauf auf. **Variante mit LUT erstellen** speichert die gewählte Eingabe oder das Ergebnis als neue Datei mit Folgenummer. **F1** öffnet die Bedienhilfe.
+50 StereoFine-LUTs stehen zur Auswahl. **C** zeigt den Look rechts an, **C** mit Links/Rechts wählt den Look und **C** mit Hoch/Runter ändert seine Stärke. Umschalt + Mausrad über Schiene oder Griff ändert die LUT-Stärke um 5 Prozentpunkte. Ein Doppelklick setzt den Bildbearbeitungsregler für die LUT-Stärke auf seinen Standardwert von 100 % zurück. **LUT anwenden** nimmt den Look in den nächsten Modelllauf auf. **Variante mit LUT speichern** speichert die gewählte Eingabe oder das Ergebnis als neue Datei mit Folgenummer. **F1** öffnet die Bedienhilfe.
 
-JPEG und TIFF übernehmen geeignete Original-EXIF-Daten und speichern die RestoRenate-Einstellungen in XMP. PNG verwendet die Prompt- und Workflow-Metadaten von ComfyUI. Die Quellen und Lizenzen sind unter assets/luts/CREDITS.md dokumentiert.
+JPEG, TIFF, AVIF und WebP übernehmen geeignete Original-EXIF-Daten und speichern die RestoRenate-Einstellungen in XMP. PNG verwendet die Prompt- und Workflow-Metadaten von ComfyUI. Die Quellen und Lizenzen sind unter assets/luts/CREDITS.md dokumentiert.

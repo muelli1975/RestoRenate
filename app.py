@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import ctypes
+from contextlib import ExitStack
 from datetime import datetime, timezone
 import json
 import os
@@ -9,7 +10,7 @@ from pathlib import Path
 from queue import Empty, Queue
 import secrets
 import sys
-from threading import Event, Thread
+from threading import Event, Lock, Thread
 import time
 import tkinter as tk
 from tkinter import filedialog, font, messagebox, simpledialog, ttk
@@ -20,11 +21,11 @@ from PIL import Image, ImageTk
 from portable_paths import ROOT
 
 from language import ENGLISH, LANGUAGE_LABELS, configure_language, translate
-from comparison import Comparison
+from comparison import Comparison, compose_comparison
 from crop import CropRegion
 from crop_dialog import edit_crops
 from export_metadata import APP_NAME, APP_VERSION, MAX_SEED, parse_seed, seed_from_metadata
-from imaging import EXTENSIONS, FORMATS, collect, exiftool_executable, normalize_output_format, open_photo, photo_size
+from imaging import EXTENSIONS, FORMATS, collect, exiftool_executable, normalize_output_format, open_photo, photo_size, save_result
 from local_backend import Backend, BackendStartError
 from look_controls import LookControls, open_controls
 from looks import Look, catalog
@@ -51,11 +52,12 @@ from technical_logs import TechnicalLog, prepare_technical_logs
 from titlebar import install_tk_titlebars, set_window_transitions_disabled
 
 DEFAULT_PROMPT_NAME = 'Allround'
+HOUDINI_PROMPT_NAME = 'Restaurieren und kolorieren 1'
 # The two original workflows share this wording.
 COLORIZE_START = 'restore and colorize this photo, remove the stains, dust spots, noise, scratches and stripes from the image, '
 REPAIR_SECTIONS = 'ripped or torn sections, turning it into a high quality photograph'
 EXAMPLE_PROMPTS = {
-    'Restaurieren und kolorieren 1': (
+    HOUDINI_PROMPT_NAME: (
         f'{COLORIZE_START}fill in any gaps, {REPAIR_SECTIONS}, reversal film photography, '
         'remove stains and crease marks, repair gaps and fold or bends'
     ),
@@ -227,17 +229,23 @@ class FittedCaption(tk.Label):
             if measure('…') > width:
                 text = ''
             else:
+                filename, separator, dimensions = text.rpartition(' · ')
+                suffix = 0
+                if separator and dimensions.endswith(' px'):
+                    suffix = len(filename.rsplit(' ', 1)[-1]) + len(separator + dimensions)
+
+                def elide(count):
+                    right = min(count, max(suffix, count // 2))
+                    return text[:count - right] + '…' + (text[-right:] if right else '')
+
                 lo, hi = 0, len(text)
                 while lo < hi:
                     count = (lo + hi + 1) // 2
-                    right = count // 2
-                    candidate = text[:(count + 1) // 2] + '…' + (text[-right:] if right else '')
-                    if measure(candidate) <= width:
+                    if measure(elide(count)) <= width:
                         lo = count
                     else:
                         hi = count - 1
-                right = lo // 2
-                text = text[:(lo + 1) // 2] + '…' + (text[-right:] if right else '')
+                text = elide(lo)
         if self.cget('text') != text:
             self.configure(text=text)
 
@@ -245,6 +253,8 @@ class FittedCaption(tk.Label):
 class Application:
     def __init__(self, window):
         self.window = window
+        sample = ROOT / 'test' / 'Harry_Houdini.jpg'
+        show_sample = not SETTINGS.exists() and sample.is_file()
         self.config = read_settings()
         self.language = configure_language(self.config.get('language'))
         self.window.title(f'{APP_NAME} – {APP_VERSION}')
@@ -279,11 +289,17 @@ class Application:
         self.custom = self.read_custom_presets(self.config.get('presets'))
         draft = self.config.get('prompt_draft')
         self.draft = draft if isinstance(draft, dict) and isinstance(draft.get('prompt'), str) else {}
+        if show_sample:
+            self.draft = {'preset': HOUDINI_PROMPT_NAME, 'prompt': PRESETS[HOUDINI_PROMPT_NAME]}
+            if self.current_method == MICROSOFT:
+                self.microsoft_colorize.set(True)
         self.processing_presets = read_processing_presets(self.config.get('processing_presets'))
         self.seed = parse_seed(self.config.get('seed'))
         self.seed_value = tk.StringVar(value='')
         self.events = Queue()
         self.cancelled, self.stop_after = Event(), Event()
+        self.stop_lock = Lock()
+        self.more_results = False
         self.preload_cancelled = None
         self.preload_progress = None
         self.preload_download_paths = frozenset()
@@ -354,7 +370,10 @@ class Application:
         self.window.bind('<Control-Key-1>', lambda event: self.compare.full_size())
         self.window.bind('<Prior>', lambda event: self.browse_results(event, -1))
         self.window.bind('<Next>', lambda event: self.browse_results(event, 1))
-        self.check_ready()
+        if show_sample:
+            self.pick_sources(sample)
+        else:
+            self.check_ready()
         self.window.after(75, self.poll)
 
     def labelled(self, widget, parent, text, **options):
@@ -483,8 +502,9 @@ class Application:
         self.output_entry.pack(side='left', fill='x', expand=True, padx=(0, 4))
         button(output_row, 'Auswählen …', self.choose_output).pack(side='right')
         self.update_output_controls()
-        self.format_widget = ttk.Combobox(left, textvariable=self.output_format, values=list(FORMATS),
-                                          state='readonly', height=4)
+        self.format_widget = ttk.Combobox(left, state='readonly', height=len(FORMATS))
+        self.refresh_format_menu()
+        self.format_widget.bind('<<ComboboxSelected>>', self.select_output_format)
         self.format_widget.grid(row=5, column=0, sticky='ew', pady=(4, 0))
         scaling = tk.Frame(left, bg=PANEL)
         scaling.grid(row=6, column=0, sticky='ew', pady=(5, 0))
@@ -623,9 +643,14 @@ class Application:
             row=0, column=0, sticky='ew',
         )
         self.after_heading = tk.Label(top, text=translate('Nachher'), fg=INK, bg=PANEL, width=1, anchor='e')
-        self.after_heading.grid(row=0, column=2, sticky='ew')
+        self.after_heading.grid(row=0, column=3, sticky='ew')
+        self.compare_save = self.labelled(ttk.Button, top, 'Vergleich speichern', style='Input.TButton',
+                                         command=self.export_comparison, state='disabled', width=-1)
+        self.compare_save.grid(row=0, column=2, padx=(0, 4))
+        attach_tooltip(self.compare_save, lambda: translate('Mit der aktuellen Teilung speichern'))
         self.result_caption = FittedCaption(top, self.caption, fg=MUTED, bg=PANEL, anchor='center')
         self.result_caption.grid(row=0, column=1, sticky='ew', padx=8)
+        top.bind('<Configure>', self.fit_compare_headings)
         self.fit_compare_headings()
         self.compare = Comparison(right)
         self.compare.pack(fill='both', expand=True)
@@ -694,11 +719,17 @@ class Application:
             self.setup_notice.grid_configure(row=int(compact), column=0 if compact else 1,
                                              columnspan=3 if compact else 1)
 
-    def fit_compare_headings(self):
+    def fit_compare_headings(self, _event=None):
         measure = self.result_caption.font.measure
+        # Keep room for the filename and dimensions in compact windows.
+        caption = translate('Vergleich speichern')
+        if self.compare_header.winfo_width() < measure('0' * 85):
+            caption = '⇩'
+        if self.compare_save.cget('text') != caption:
+            self.compare_save.configure(text=caption)
         width = max(measure(translate(heading)) for heading in ('Vorher', 'Nachher', 'LUT-Vorschau')) + 4
-        self.compare_header.columnconfigure(0, minsize=width)
-        self.compare_header.columnconfigure(2, minsize=width)
+        self.compare_header.columnconfigure(0, minsize=width + self.compare_save.winfo_reqwidth() + 4)
+        self.compare_header.columnconfigure(3, minsize=width)
 
     def build_result_navigation(self, right):
         navigation = self.result_navigation = tk.Frame(right, bg=PANEL)
@@ -1798,6 +1829,7 @@ class Application:
         fmt = normalize_output_format(preset.get('format'))
         if fmt is not None:
             self.output_format.set(fmt)
+            self.refresh_format_menu()
         look = self.processing_preset_look(preset)
         if look is not None and self.index >= 0:
             self.show_original()
@@ -1909,6 +1941,52 @@ class Application:
                self.second_crop if second_image is not None else None, self.look_controls.armed())
         self.launch(job, upscaler=upscaler, setup=setup)
 
+    def export_comparison(self):
+        if self.action or self.compare.before_image is None:
+            return
+        if self.compare.after_image is None and self.compare.look_basis is None:
+            return
+        folder = self.automatic_output if self.output_in_source.get() else self.custom_output
+        if not folder.get().strip():
+            messagebox.showinfo(translate('Ausgabeordner'), translate('Bitte einen Ausgabeordner auswählen.'), parent=self.window)
+            return
+        destination = Path(folder.get().strip()).expanduser().resolve()
+        if destination == Path(self.input_value.get()).resolve():
+            messagebox.showinfo(translate('Ausgabeordner'), translate('Bitte einen separaten Ausgabeordner wählen.'), parent=self.window)
+            return
+        if self.index >= 0:
+            source, result, crop, rotation = self.results[self.index]
+        else:
+            source, result = self.preview_source, None
+            crop, rotation = self.crops.get(source), self.rotations.get(source, 0)
+        preview_size = (self.compare.winfo_width(), self.compare.winfo_height())
+        self.start_worker('comparison', self.work_comparison, source, result, crop, rotation, self.compare.look,
+                          self.compare.fraction, destination, self.output_format.get(), preview_size)
+
+    def work_comparison(self, source, result, crop, rotation, look, fraction, folder, fmt, preview_size):
+        try:
+            with ExitStack() as photos:
+                before, dpi = open_photo(source, crop=crop, rotation=rotation)
+                photos.enter_context(before)
+                after = photos.enter_context(open_photo(result)[0]) if result else before
+                composite = photos.enter_context(
+                    compose_comparison(before, after, fraction, look, preview_size=preview_size)
+                )
+                if self.cancelled.is_set():
+                    self.events.put(('done', [('Bearbeitung abgebrochen.',)]))
+                    return
+                tool = None if fmt == 'PNG' else exiftool_executable(ROOT)
+                output, warning = save_result(composite, source, folder, fmt, dpi, tool, labels=('Comparison',))
+            messages = [('Vergleich gespeichert: {0}', output.name)]
+            if warning:
+                messages.append((' · {0} mit Metadatenhinweisen', 1))
+            self.events.put(('done', messages))
+        except Exception as exc:
+            TechnicalLog(ROOT / 'logs/application.log').write(traceback.format_exc() + '\n')
+            self.events.put(('error', str(exc)))
+        finally:
+            self.events.put(('idle', (False, None)))
+
     def create_lut_variant(self):
         if self.action or not self.look_controls.available:
             return
@@ -1989,7 +2067,8 @@ class Application:
         self.progress_bar.set(None)
         self.elapsed.set('')
         self.device.set('')
-        self.status.set_message('LUT wird angewendet …' if action == 'lut' else 'Modelldateien werden geprüft …')
+        status = {'lut': 'LUT wird angewendet …', 'comparison': 'Vergleich wird gespeichert …'}
+        self.status.set_message(status.get(action, 'Modelldateien werden geprüft …'))
         self.busy(True)
         Thread(target=target, args=args, daemon=True).start()
 
@@ -2005,18 +2084,26 @@ class Application:
             text=translate('Abbrechen') if value else 'Start',
             state='disabled' if (self.cancelled.is_set() if value else self.preload_installing) else 'normal',
         )
-        self.stop_button.configure(
-            text=self.stop_label(),
-            state='normal' if value and self.action == 'run' else 'disabled',
-        )
+        self.stop_button.configure(text=self.stop_label(), state='disabled')
         self.update_seed()
         self.navigation()
 
     def stop_label(self):
         return translate('Nach Variante stoppen') if self.current_method not in NO_PROMPT and self.variant_count > 1 else translate('Nach Bild stoppen')
 
+    def begin_result(self, more_results):
+        # Decide the click and the transition to the final result under the same lock.
+        with self.stop_lock:
+            if self.stop_after.is_set() or self.cancelled.is_set():
+                return False
+            self.more_results = more_results
+            return True
+
     def stop(self):
-        self.stop_after.set()
+        with self.stop_lock:
+            if not self.more_results or self.cancelled.is_set():
+                return
+            self.stop_after.set()
         self.stop_button.configure(text=translate('Stopp vorgemerkt'), state='disabled')
 
     def notify_setup(self, text):
@@ -2085,7 +2172,7 @@ class Application:
                     seeds = random_source.sample(range(2**63 - 1), variants)
                 staged_id = secrets.token_hex(16)
                 for variant, seed in enumerate(seeds, 1):
-                    if self.stop_after.is_set() or self.cancelled.is_set():
+                    if not self.begin_result(index < len(sources) or variant < variants):
                         break
                     prefix = translate('Bild {0}/{1}', index, len(sources))
                     if variants > 1:
@@ -2145,6 +2232,8 @@ class Application:
             else:
                 self.events.put(('error', str(exc)))
         finally:
+            with self.stop_lock:
+                self.more_results = False
             try:
                 if self.cancelled.is_set():
                     self.backend.close()
@@ -2175,14 +2264,15 @@ class Application:
                 elif kind == 'begin':
                     self.action = 'run'
                     self.progress_bar.set(None)
-                    if not self.cancelled.is_set() and not self.stop_after.is_set():
-                        self.stop_button.configure(text=self.stop_label(), state='normal')
                 elif kind == 'progress':
                     self.progress_bar.set(value)
                 elif kind == 'device':
                     self.device.set_message(*value)
                 elif kind == 'image_started':
                     self.image_started = value
+                    if self.action == 'run' and not self.stop_after.is_set():
+                        enabled = self.more_results and not self.cancelled.is_set()
+                        self.stop_button.configure(state='normal' if enabled else 'disabled')
                 elif kind == 'result':
                     self.progress_bar.set(100)
                     self.update_elapsed()
@@ -2341,6 +2431,13 @@ class Application:
                                         self.compare.after_image is not None, showing_result=showing_result,
                                         busy=bool(self.action))
 
+    def refresh_format_menu(self):
+        self.format_widget.configure(values=[translate(key) for key in FORMATS])
+        self.format_widget.set(translate(self.output_format.get()))
+
+    def select_output_format(self, event):
+        self.output_format.set(tuple(FORMATS)[self.format_widget.current()])
+
     def change_language(self, language):
         if language == self.language or self.action or self.closing:
             return
@@ -2355,6 +2452,7 @@ class Application:
         for index, (label, _) in enumerate(ROTATION_CHOICES):
             self.rotation_menu.entryconfigure(index, label=translate(label))
             self.second_rotation_menu.entryconfigure(index, label=translate(label))
+        self.refresh_format_menu()
         self.prompt_menu.set_language(self.language)
         self.look_controls.localize()
         self.update_compute_label()

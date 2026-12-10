@@ -35,7 +35,7 @@ When updating Windows, close RestoRenate and extract the package into a clean fo
 
 ## New in 1.5
 
-The output menu offers two JPEG presets, JPEG 90 and JPEG 95. PNG remains the default.
+The output menu includes JPEG 90, JPEG 95, AVIF, WebP Standard and WebP lossless. PNG is the default.
 
 ## New in 1.4
 
@@ -57,7 +57,7 @@ Microsoft can colorize restored photos in the same run. CPU and GPU modes rememb
 
 Crop and rotate the second reference independently. The primary image and its crop determine the output aspect ratio. The prompt menu adds two compositing presets and reusable edit instructions.
 
-Choose from 50 StereoFine LUTs. Use **C** to inspect the look on the right. Hold **C** while pressing the left or right arrow to choose a look, or the up or down arrow to change the strength. Enable **Apply LUT** to include the look in the next model run. **Create LUT variant** exports the selected input or result as a new numbered file without running a model. Press **F1** for controls.
+Choose from 50 StereoFine LUTs. Use **C** to inspect the look on the right. Hold **C** while pressing the left or right arrow to choose a look, or the up or down arrow to change the strength. Enable **Apply LUT** to include the look in the next model run. **Save LUT variant** exports the selected input or result as a new numbered file without running a model. Press **F1** for controls.
 
 JPEG and TIFF retain compatible original EXIF and store RestoRenate settings in XMP. PNG uses ComfyUI's prompt and workflow metadata. LUTs and the optional colorization after Microsoft restoration run outside the embedded workflow. For the bundled LUTs, see [sources and licenses](assets/luts/CREDITS.md).
 
@@ -68,7 +68,7 @@ By default, results go into `output` next to the selected image or inside the se
 - **Restoration and editing:** Microsoft Bringing Old Photos Back to Life, Fibo 2.0 Edit Turbo, FLUX.2 [klein] 4B, FLUX 3 Image Klein, Qwen Image Edit 2509/2511 and FireRed Image Edit 1.1. Some edit models support a separately rotatable second input.
 - **Colorization:** DDColor ModelScope, Paper, Artistic and Tiny, plus DeOldify Stable and Artistic. Colorization runs on the CPU. DDColor Paper is an optional model download.
 - **Upscaling:** The GPU “Default” preset uses 4× ClearRealityV1. The “Detail reconstruction” preset uses VOSR 2.0. The selection also includes SeedVR2 3B INT8, 4× NomosUni SPAN MultiJPG, 4× Nomos8kDAT, Lanczos, 4× UltraSharp V2 Lite, Real-ESRGAN 2×/4× Plus, 4× FaceUpDAT for portraits, and Real-ESRGAN 4× Plus Anime 6B and 4× AnimeSharp for drawings and illustrations.
-- **Export:** PNG, JPEG 90 or JPEG 95 with 4:4:4 chroma and TIFF with LZW compression. JPEG and TIFF copy compatible source metadata. PNG stores a ComfyUI workflow when applicable.
+- **Export:** JPEG 90, JPEG 95 and AVIF (quality 60) use 4:4:4 chroma. WebP Standard uses quality 75 and method 4. WebP lossless and LZW TIFF preserve the processed pixels. JPEG, TIFF, AVIF and WebP retain compatible source EXIF. PNG stores a ComfyUI workflow when applicable.
 
 ## Source and builds
 

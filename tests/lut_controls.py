@@ -78,7 +78,7 @@ def test_metadata(root, exiftool):
     subprocess.run([exiftool, '-overwrite_original', '-IPTC:Keywords=discard me',
                     '-XMP-dc:Title=discard me', source], check=True, capture_output=True)
     look = Look('portra160nc', 55)
-    for fmt in ('JPEG 95 · 4:4:4', 'TIFF'):
+    for fmt in ('JPEG 95 · 4:4:4', 'TIFF', 'AVIF', 'WebP Standard', 'WebP verlustfrei'):
         record = {}
         saved, _ = export_look_variant(source, source, None, 0, root / 'output', fmt, exiftool,
                                        look, {}, record, lambda: False)
@@ -437,6 +437,21 @@ def test_gui(root):
         assert abs(2 * gui.result_caption.winfo_rootx() + gui.result_caption.winfo_width()
                    - 2 * gui.compare.winfo_rootx() - gui.compare.winfo_width()) <= 1
         assert not controls.save_button.instate(['disabled'])
+        assert not gui.compare_save.instate(['disabled'])
+        with TemporaryDirectory() as comparison_folder:
+            gui.output_in_source.set(False)
+            gui.custom_output.set(comparison_folder)
+            gui.compare.fraction = 0.25
+            gui.compare_save.invoke()
+            wait_for(lambda: gui.action is None)
+            files = list(Path(comparison_folder).glob('*_Comparison.png'))
+            assert len(files) == 1, (files, gui.status.get())
+            with Image.open(files[0]) as comparison:
+                assert comparison.size == original.size
+                assert comparison.getpixel((0, 0)) == original.getpixel((0, 0))
+            gui.compare.fraction = 0.5
+            gui.output_in_source.set(True)
+            gui.custom_output.set('')
         controls.check.toggle()
         window.update()
         assert not controls.enabled.get() and gui.compare.look_basis is None

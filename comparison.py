@@ -1,7 +1,8 @@
 """Before/after canvas with a shared viewport and movable divider."""
+import math
 import tkinter as tk
 
-from PIL import Image, ImageDraw, ImageFilter, ImageTk
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageTk
 from looks import apply_look
 
 from language import translate
@@ -9,6 +10,64 @@ from theme import APP_BG, MUTED, PREVIEW_BG, TEXT
 
 HANDLE_SIZE = 44
 HANDLE_RADIUS = 17
+
+
+def draw_divider(image, x, scale=1.0):
+    """Render the three preview columns at their fitted export scale."""
+    draw = ImageDraw.Draw(image, 'RGBA')
+    for start, end, color, opacity in (
+        (x - scale, x + 2 * scale, 0, 95),
+        (x, x + scale, 255, 235),
+    ):
+        for column in range(max(0, math.floor(start)), min(image.width, math.ceil(end))):
+            coverage = min(column + 1, end) - max(column, start)
+            draw.line((column, 0, column, image.height - 1),
+                      fill=(color, color, color, round(opacity * coverage)))
+
+
+def label_comparison(image, split):
+    size = max(10, round(min(image.size) / 38))
+    font = ImageFont.load_default(size=size)
+    draw = ImageDraw.Draw(image, 'RGBA')
+    margin = max(2, round(size * 0.65))
+    pad_x, pad_y = max(2, size // 3), max(1, size // 5)
+    for left, right, label, align_left in (
+        (0, split, translate('Vorher'), True),
+        (split, image.width, translate('Nachher'), False),
+    ):
+        x0, y0, x1, y1 = font.getbbox(label)
+        width, height = x1 - x0 + 2 * pad_x, y1 - y0 + 2 * pad_y
+        if width + 2 * margin > right - left or height + 2 * margin > image.height:
+            continue
+        x = left + margin if align_left else right - margin - width
+        y = image.height - margin - height
+        draw.rounded_rectangle((x, y, x + width - 1, y + height - 1),
+                               radius=pad_y, fill=(18, 18, 18, 170))
+        draw.text((x + pad_x - x0, y + pad_y - y0), label, font=font, fill='white')
+
+
+def compose_comparison(before, after, fraction, look=None, *, preview_size=None):
+    """Render the full frame at the result resolution using the canvas split."""
+    width, height = after.size
+    split = max(0, min(width, round(fraction * width)))
+    output = Image.new('RGB', after.size)
+    if split:
+        source_box = (0, 0, split * before.width / width, before.height)
+        with before.resize((split, height), Image.Resampling.LANCZOS, box=source_box) as left:
+            output.paste(left, (0, 0))
+    if split < width:
+        with after.crop((split, 0, width, height)) as right:
+            if look is None:
+                output.paste(right, (split, 0))
+            else:
+                with apply_look(right, look) as graded:
+                    output.paste(graded, (split, 0))
+    if 0 < split < width:
+        # The saved image always shows the whole frame, including when the canvas is zoomed.
+        scale = max(width / preview_size[0], height / preview_size[1]) if preview_size else 1.0
+        draw_divider(output, split, scale)
+    label_comparison(output, split)
+    return output
 
 
 def slider_handle():
@@ -257,9 +316,7 @@ class Comparison(tk.Canvas):
                     raster.paste(sample, (a - left, 0))
         if divider is not None and left <= divider <= right:
             local_x = min(divider, right - 1) - left
-            rule = ImageDraw.Draw(raster, 'RGBA')
-            rule.line((local_x, 0, local_x, raster.height - 1), fill=(0, 0, 0, 95), width=3)
-            rule.line((local_x, 0, local_x, raster.height - 1), fill=(255, 255, 255, 235))
+            draw_divider(raster, local_x)
         self.rendered = ImageTk.PhotoImage(raster, master=self)
         self.create_image(left, top, anchor='nw', image=self.rendered)
         if divider is not None:

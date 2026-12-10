@@ -30,6 +30,11 @@ def translate(message, *values):
 
 
 ENGLISH = {
+    'Vergleich speichern': 'Save comparison',
+    'Vergleich wird gespeichert …': 'Saving comparison …',
+    'Vergleich gespeichert: {0}': 'Comparison saved: {0}',
+    'Mit der aktuellen Teilung speichern': 'Save with the current split',
+    'WebP verlustfrei': 'WebP lossless',
     'Ansicht und Ergebnisse': 'View and results',
     'Nach einem Klick ins Vorschaubild die Trennlinie verschieben': 'Click in the preview, then use the arrow keys to move the divider',
     'Trennlinie mit der linken Maustaste ziehen': 'Drag the divider with the left mouse button',
@@ -81,7 +86,7 @@ ENGLISH = {
     'LUT und Stärke für weitere Bilder übernehmen.': 'Keep the LUT and strength for subsequent images.',
     'LUT und Stärke für das nächste Eingabebild übernehmen': 'Keep the LUT and its strength for the next input image',
     'LUT-Vorschau': 'LUT preview',
-    'Variante mit LUT erstellen': 'Create LUT variant',
+    'Variante mit LUT speichern': 'Save LUT variant',
     'Ergebnis': 'Result',
     'LUT wird angewendet …': 'Applying LUT …',
     'F1 · Bedienhilfe': 'F1 · Controls',
