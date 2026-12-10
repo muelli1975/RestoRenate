@@ -56,6 +56,20 @@ Photographed in 1863–66 and printed in the 1940s. The Met marks this photograp
 
 [Museum und Rechteangabe / Museum and rights](https://www.metmuseum.org/art/collection/search/269214) · [JPEG bei Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Scherzo_di_Follia_MET_DP160060.jpg)
 
+# Models am Flughafen Schiphol / Models arriving at Schiphol Airport
+
+Harry Pot / Anefo, 13. Oktober 1950 / 13 October 1950. *Modeshow op Schiphol aankomst mannequins*. Nationaal Archief, Fotocollectie Anefo, 904-2439. JPEG, 2543 × 3265 px.
+
+[Archivaufnahme / Archive record](https://hdl.handle.net/10648/a8e0b46e-d0b4-102d-bcf8-003048976d84) · [JPEG auf Commons / JPEG on Commons](https://commons.wikimedia.org/wiki/File:Modeshow_op_Schiphol_aankomst_mannequins,_Bestanddeelnr_904-2439.jpg) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+# Jitterbug bei Clarksdale / Jitterbug near Clarksdale
+
+Marion Post Wolcott fotografierte an einem Samstagabend im November 1939 in einem Juke Joint bei Clarksdale, Mississippi. Die mitgelieferte PNG-Fassung zeigt einen Ausschnitt mit sichtbarem Negativrand, 1144 × 710 px.
+
+Marion Post Wolcott photographed the dancers on a Saturday evening in November 1939. The included PNG is a 1144 × 710 px detail with the edge of the negative visible. Library of Congress, Prints and Photographs Division, FSA/OWI Collection, LC-DIG-fsa-8c36090. Gemeinfrei / Public domain.
+
+[Aufnahme und Rechteangabe / Photograph and rights information](https://www.loc.gov/item/2017801848/) · [Digitalisat des Negativs / Scan of the negative](https://www.loc.gov/resource/fsa.8c36090/)
+
 # Mata Hari bei einem Auftritt / Mata Hari performing, um 1907
 
 Gewünschte Aufnahme, 1372 × 1982 Pixel. Die deutsche Wikipedia führt den Urheber als unbekannt und kennzeichnet das Bild als „vermutlich gemeinfrei“. Die eingebetteten Metadaten nennen Associated Press als Bildagentur. Ein eindeutiger Gemeinfreiheitsnachweis für diese Aufnahme steht aus. Die Datei ist deshalb für die Auswahl vorgemerkt und wird nicht mitgeliefert.

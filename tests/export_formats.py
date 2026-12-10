@@ -35,9 +35,12 @@ for filename, size in (
     ('Karin_Stilke_Federhut.jpg', (762, 1000)),
     ('Castiglione_Scherzo_di_Follia.jpg', (2548, 3804)),
     ('Frida_Kahlo_1932.jpg', (694, 1000)),
+    ('Schiphol_Modeschau_1950.jpg', (2543, 3265)),
+    ('Clarksdale_Jitterbug_1939.png', (1144, 710)),
 ):
     with Image.open(root / 'test' / filename) as example:
-        assert example.format == 'JPEG' and example.size == size, filename
+        assert example.format == Image.registered_extensions()[Path(filename).suffix], filename
+        assert example.size == size, filename
         example.load()
 
 with Image.new('RGB', (4, 3), 'red') as before, Image.new('RGB', (8, 6), 'blue') as after:
