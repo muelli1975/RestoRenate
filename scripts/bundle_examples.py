@@ -3,6 +3,8 @@ from hashlib import sha1
 from pathlib import Path
 import shutil
 import sys
+import time
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -12,9 +14,24 @@ PHOTOS = (
     ('Else_Lasker-Schueler_1907.jpg', '7/7e/ElseLaskerSch%C3%BCler1907.jpg',
      '489b26350992a64624ee473213df01445748bfc9'),
     ('Schwebebahn_Elberfeld.jpg',
-     '0/02/Wuppertal%2C_Nordrhein-Westfalen_-_Schwebebahn_an_der_D%C3%B6ppersberger_'
-     'Br%C3%BCcke_%28Zeno_Ansichtskarten%29.jpg', None),
+     '0/02/Wuppertal,_Nordrhein-Westfalen_-_Schwebebahn_an_der_D%C3%B6ppersberger_'
+     'Br%C3%BCcke_(Zeno_Ansichtskarten).jpg', None),
 )
+
+
+def read_photo(request):
+    for attempt in range(4):
+        try:
+            with urlopen(request, timeout=30) as response:
+                return response.read()
+        except HTTPError as error:
+            if error.code not in (429, 503) or attempt == 3:
+                raise
+            delay = error.headers.get('Retry-After', '')
+            seconds = int(delay) if delay.isdigit() else 15 * (attempt + 1)
+            if seconds > 120:
+                raise
+            time.sleep(max(seconds, 5))
 
 
 def bundle_examples(package):
@@ -23,8 +40,7 @@ def bundle_examples(package):
     for filename, path, expected_hash in PHOTOS:
         request = Request(COMMONS + path,
                           headers={'User-Agent': 'RestoRenate build (github.com/muelli1975/RestoRenate)'})
-        with urlopen(request, timeout=30) as response:
-            data = response.read()
+        data = read_photo(request)
         digest = sha1(data).hexdigest()
         if expected_hash is not None and digest != expected_hash:
             raise ValueError(f'{filename} differs from the credited Commons original.')
