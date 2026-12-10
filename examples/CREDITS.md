@@ -47,3 +47,11 @@ Imre von Santhò fotografierte Karin Stilke mit einem breitrandigen schwarzen Fi
 Fashion photograph by Imre von Santhò, Berlin, 1936–1945. Gift of Karin Stilke. The museum marks the image as public domain. Selected for the collection, pending inclusion of the image file.
 
 [Aufnahme und Rechteangabe / Photograph and rights information](https://www.mkg-hamburg.de/object/dc00045069)
+
+# Mata Hari bei einem Auftritt / Mata Hari performing, um 1907
+
+Gewünschte Aufnahme, 1372 × 1982 Pixel. Die deutsche Wikipedia führt den Urheber als unbekannt und kennzeichnet das Bild als „vermutlich gemeinfrei“. Die eingebetteten Metadaten nennen Associated Press als Bildagentur. Ein eindeutiger Gemeinfreiheitsnachweis für diese Aufnahme steht aus. Die Datei ist deshalb für die Auswahl vorgemerkt und wird nicht mitgeliefert.
+
+Requested portrait, circa 1907. The German Wikipedia lists the photographer as unknown and public-domain status as presumed. The embedded credit names Associated Press. Distribution is pending confirmation of the photograph’s public-domain status.
+
+[Dateibeschreibung und Rechtehinweis / File and rights information](https://de.wikipedia.org/wiki/Datei:Mata_hari_1907.jpg) · [Original-JPEG](https://upload.wikimedia.org/wikipedia/de/d/df/Mata_hari_1907.jpg)
