@@ -21,3 +21,9 @@ Ansichtskarte, Elberfeld, um 1900. Max Biegel, Elberfeld. Sammlung *10.000 Ansic
 Postcard showing the suspension railway at the Döppersberger Brücke in Elberfeld, circa 1900. Public domain.
 
 [Ansichtskarte und Rechteangabe / Original and rights information](https://commons.wikimedia.org/wiki/File:Wuppertal,_Nordrhein-Westfalen_-_Schwebebahn_an_der_D%C3%B6ppersberger_Br%C3%BCcke_%28Zeno_Ansichtskarten%29.jpg) · [Zeno.org](http://www.zeno.org/nid/20000680389)
+
+# Punks beim Parkpop / Punks at Parkpop
+
+Hans van Dijk / Anefo. *Punkers in het Zuiderpark in Den Haag tijdens Parkpop*, 5. Juli 1981 / 5 July 1981. Nationaal Archief, Fotocollectie Anefo, 931-5795. Original-JPEG, 3676 × 2427 Pixel.
+
+[Foto und Bildnachweis / Photograph and credits](https://commons.wikimedia.org/wiki/File:Punkers_in_het_Zuiderpark_in_Den_Haag_tijdens_Parkpop,_Bestanddeelnr_931-5795.jpg) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
