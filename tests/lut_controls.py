@@ -78,7 +78,7 @@ def test_metadata(root, exiftool):
     subprocess.run([exiftool, '-overwrite_original', '-IPTC:Keywords=discard me',
                     '-XMP-dc:Title=discard me', source], check=True, capture_output=True)
     look = Look('portra160nc', 55)
-    for fmt in ('JPEG 95 · 4:4:4', 'TIFF'):
+    for fmt in ('JPEG 95 · 4:4:4', 'TIFF', 'AVIF', 'WebP Standard', 'WebP verlustfrei'):
         record = {}
         saved, _ = export_look_variant(source, source, None, 0, root / 'output', fmt, exiftool,
                                        look, {}, record, lambda: False)

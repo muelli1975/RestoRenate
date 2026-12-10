@@ -35,7 +35,7 @@ Für ein Windows-Update RestoRenate schließen und das neue Paket in einen saube
 
 ## Neu in 1.5
 
-Im Formatmenü stehen JPEG 90 und JPEG 95 zur Auswahl. PNG bleibt voreingestellt.
+Im Formatmenü stehen unter anderem JPEG 90, JPEG 95, AVIF, WebP Standard und WebP verlustfrei zur Auswahl. PNG ist voreingestellt.
 
 ## Neu in 1.4
 
@@ -68,7 +68,7 @@ Standardmäßig landen die Ergebnisse in `output` neben dem gewählten Bild oder
 - **Restaurierung und Bearbeitung:** Microsoft Bringing Old Photos Back to Life, Fibo 2.0 Edit Turbo, FLUX.2 [klein] 4B, FLUX 3 Image Klein, Qwen Image Edit 2509/2511 und FireRed Image Edit 1.1. Unterstützte Edit-Modelle können ein separat drehbares zweites Bild nutzen.
 - **Kolorierung:** DDColor ModelScope, Paper, Artistic und Tiny sowie DeOldify Stable und Artistic. Die Kolorierung läuft auf der CPU. DDColor Paper ist ein optionaler Download.
 - **Hochskalieren:** Das GPU-Preset „Standard“ verwendet 4× ClearRealityV1. Das Preset „Detailrekonstruktion“ verwendet VOSR 2.0. Zur Auswahl stehen auch SeedVR2 3B INT8, 4× NomosUni SPAN MultiJPG, 4× Nomos8kDAT, Lanczos, 4× UltraSharp V2 Lite, Real-ESRGAN 2×/4× Plus, 4× FaceUpDAT für Porträts sowie Real-ESRGAN 4× Plus Anime 6B und 4× AnimeSharp für Zeichnungen und Illustrationen.
-- **Export:** PNG, JPEG 90 oder JPEG 95 mit 4:4:4 sowie TIFF mit LZW-Kompression. JPEG und TIFF übernehmen geeignete Metadaten. PNG speichert bei ComfyUI-Verarbeitung den Workflow.
+- **Export:** JPEG 90, JPEG 95 und AVIF (Qualität 60) verwenden 4:4:4. WebP Standard verwendet Qualität 75 und Methode 4. WebP verlustfrei und TIFF mit LZW speichern die bearbeiteten Pixel verlustfrei. JPEG, TIFF, AVIF und WebP übernehmen geeignete EXIF-Daten der Quelle. PNG speichert bei ComfyUI-Verarbeitung den Workflow.
 
 ## Quellcode und Builds
 

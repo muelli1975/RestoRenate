@@ -1,4 +1,4 @@
-"""Verify the JPEG presets and existing PNG workflow metadata in the portable package."""
+"""Verify the portable photo encoders and exported metadata."""
 from io import BytesIO
 from pathlib import Path
 import subprocess
@@ -22,7 +22,7 @@ def quantization(image, quality):
         return encoded.quantization
 
 
-assert list(FORMATS) == ['PNG', 'JPEG 90', 'JPEG 95', 'TIFF']
+assert list(FORMATS) == ['PNG', 'JPEG 90', 'JPEG 95', 'TIFF', 'AVIF', 'WebP Standard', 'WebP verlustfrei']
 assert normalize_output_format('JPEG 95 · 4:4:4') == 'JPEG 95'
 
 with TemporaryDirectory() as temporary:
@@ -43,10 +43,34 @@ with TemporaryDirectory() as temporary:
                 [str(exiftool), '-s3', '-Make', str(output)], text=True, timeout=30
             ).strip()
             assert actual == 'RestoRenate Test Camera', choice
+        # Distinct colour detail exercises chroma sampling and lossy compression.
+        image.putdata([((x * 53) % 256, (y * 71) % 256, ((x + y) * 97) % 256)
+                       for y in range(image.height) for x in range(image.width)])
+        for choice, encoding, options in (
+            ('AVIF', 'AVIF', dict(quality=60, subsampling='4:4:4', speed=6, codec='aom')),
+            ('WebP Standard', 'WEBP', dict(quality=75, method=4)),
+            ('WebP verlustfrei', 'WEBP', dict(lossless=True, method=6, exact=True)),
+        ):
+            with image.crop((2, 1, 37, 24)) as cropped:
+                reference = BytesIO()
+                cropped.save(reference, encoding, **options)
+                reference.seek(0)
+                output, _ = save_result(cropped, source, directory / 'out', choice, None, exiftool)
+                with Image.open(output) as restored, Image.open(reference) as expected:
+                    assert restored.format == encoding and restored.size == cropped.size, choice
+                    assert restored.tobytes() == expected.tobytes(), choice
+                    if choice == 'WebP verlustfrei':
+                        assert restored.tobytes() == cropped.tobytes(), choice
+                    assert restored.info.get('icc_profile'), choice
+                values = subprocess.check_output(
+                    [str(exiftool), '-s3', '-n', '-Make', '-IFD0:Orientation',
+                     '-ExifImageWidth', '-ExifImageHeight', str(output)], text=True, timeout=30
+                ).splitlines()
+                assert values == ['RestoRenate Test Camera', '1', '35', '23'], (choice, values)
         comfy = {'prompt': '{}', 'workflow': '{"last_node_id": 1}'}
         output, _ = save_result(image, source, directory / 'out', 'PNG', None, exiftool, comfy_info=comfy)
         with Image.open(output) as restored:
             assert all(restored.info[key] == value for key, value in comfy.items())
             assert not restored.getexif()
 
-print('JPEG 90 and 95, migrated JPEG selection, 4:4:4 chroma, EXIF and ComfyUI PNG metadata passed.')
+print('Photo export presets, EXIF, sRGB profiles and ComfyUI PNG metadata passed.')

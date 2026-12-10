@@ -483,8 +483,9 @@ class Application:
         self.output_entry.pack(side='left', fill='x', expand=True, padx=(0, 4))
         button(output_row, 'Auswählen …', self.choose_output).pack(side='right')
         self.update_output_controls()
-        self.format_widget = ttk.Combobox(left, textvariable=self.output_format, values=list(FORMATS),
-                                          state='readonly', height=4)
+        self.format_widget = ttk.Combobox(left, state='readonly', height=len(FORMATS))
+        self.refresh_format_menu()
+        self.format_widget.bind('<<ComboboxSelected>>', self.select_output_format)
         self.format_widget.grid(row=5, column=0, sticky='ew', pady=(4, 0))
         scaling = tk.Frame(left, bg=PANEL)
         scaling.grid(row=6, column=0, sticky='ew', pady=(5, 0))
@@ -1798,6 +1799,7 @@ class Application:
         fmt = normalize_output_format(preset.get('format'))
         if fmt is not None:
             self.output_format.set(fmt)
+            self.refresh_format_menu()
         look = self.processing_preset_look(preset)
         if look is not None and self.index >= 0:
             self.show_original()
@@ -2341,6 +2343,13 @@ class Application:
                                         self.compare.after_image is not None, showing_result=showing_result,
                                         busy=bool(self.action))
 
+    def refresh_format_menu(self):
+        self.format_widget.configure(values=[translate(key) for key in FORMATS])
+        self.format_widget.set(translate(self.output_format.get()))
+
+    def select_output_format(self, event):
+        self.output_format.set(tuple(FORMATS)[self.format_widget.current()])
+
     def change_language(self, language):
         if language == self.language or self.action or self.closing:
             return
@@ -2355,6 +2364,7 @@ class Application:
         for index, (label, _) in enumerate(ROTATION_CHOICES):
             self.rotation_menu.entryconfigure(index, label=translate(label))
             self.second_rotation_menu.entryconfigure(index, label=translate(label))
+        self.refresh_format_menu()
         self.prompt_menu.set_language(self.language)
         self.look_controls.localize()
         self.update_compute_label()

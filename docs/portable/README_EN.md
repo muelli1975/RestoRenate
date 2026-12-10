@@ -152,11 +152,11 @@ result as a new input.
 The status shows the processing stage, the device used and the elapsed time
 for each result.
 
-PNG is the default. JPEG 90 and JPEG 95 use 4:4:4. TIFF uses 8-bit RGB and
-LZW compression. TIFF retains compatible EXIF and GPS data. JPEG also
-retains compatible IPTC and XMP data. TIFF and JPEG include an sRGB profile
-and updated orientation and size. JPEG writes processing settings to
-XMP-restorenate:Settings. PNG stores the ComfyUI prompt and workflow when applicable.
+PNG is the default. JPEG 90, JPEG 95 and AVIF (quality 60, AOM speed 6)
+use 4:4:4 chroma. WebP Standard uses quality 75 and method 4. WebP lossless
+uses method 6. TIFF uses 8-bit RGB and LZW compression. JPEG, TIFF, AVIF and
+WebP carry compatible source EXIF, the output sRGB profile, updated orientation
+and dimensions, and processing settings in XMP-restorenate:Settings. PNG stores the ComfyUI prompt and workflow when applicable.
 Input preparation and padding may differ when rerunning the workflow in
 ComfyUI. When colorization is followed by AI upscaling, the workflow starts
 with the already colorized image.
@@ -207,6 +207,6 @@ up or down arrow to change its strength. **Apply LUT** adds the look to the next
 model run. **Create LUT variant** saves the selected input or result as a new
 numbered file. Shift + mouse wheel over the track or handle adjusts LUT strength by 5 percentage points. Double-click the LUT strength slider to reset it to its default of 100%. **F1** opens Controls.
 
-JPEG and TIFF retain compatible source EXIF data and store RestoRenate settings
+JPEG, TIFF, AVIF and WebP retain compatible source EXIF data and store RestoRenate settings
 in XMP. PNG uses ComfyUI prompt and workflow metadata. See
 the LUT sources and licenses in `assets/luts/CREDITS.md`.
