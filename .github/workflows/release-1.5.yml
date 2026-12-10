@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/release-1.5.yml']
+    paths: ['.github/workflows/release-1.5.yml', '.github/release-notes/v1.5.md']
 
 permissions:
   actions: read

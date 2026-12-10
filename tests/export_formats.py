@@ -27,6 +27,8 @@ assert list(FORMATS) == ['PNG', 'JPEG 90', 'JPEG 95', 'TIFF', 'AVIF', 'WebP Stan
 assert normalize_output_format('JPEG 95 · 4:4:4') == 'JPEG 95'
 
 examples = {
+    'Else_Lasker-Schueler_Prinz_Jussuf.jpg': (1000, 1602),
+    'Koeln_Warnschild_1945.jpg': (2119, 1649),
     'Harry_Houdini.jpg': (1420, 1111),
     'Else_Lasker-Schueler_1907.jpg': (1558, 2327),
     'Schwebebahn_Elberfeld.jpg': (2197, 1397),
