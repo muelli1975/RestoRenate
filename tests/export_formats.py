@@ -109,6 +109,20 @@ with Image.new('RGB', (480, 320), 'gray') as flat:
                     assert bool(ImageChops.difference(german, flat).crop(box).getbbox()) == visible
                 assert delta.crop((0, 0, 480, 250)).getbbox() is None
 
+# Check the actual glyphs after shrinking the export to a phone's viewing width.
+for size in ((1920, 1080), (1080, 1440)):
+    with Image.new('RGB', size, 'gray') as flat:
+        for language in ('de', 'en'):
+            configure_language(language)
+            with compose_comparison(flat, flat, 0.5) as combined:
+                phone_size = (390, round(combined.height * 390 / combined.width))
+                with combined.resize(phone_size, Image.Resampling.LANCZOS) as phone:
+                    for left, right in ((0, 180), (210, 390)):
+                        corner = phone.crop((left, phone.height - 44, right, phone.height))
+                        letters = corner.convert('L').point(lambda p: 255 if p >= 200 else 0)
+                        bounds = letters.getbbox()
+                        assert bounds and 10 <= bounds[3] - bounds[1] <= 15, (size, language, bounds)
+
 with TemporaryDirectory() as temporary:
     directory = Path(temporary)
     source = directory / 'Original.jpg'
