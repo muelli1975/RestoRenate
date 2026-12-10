@@ -640,7 +640,7 @@ class Application:
         self.compare_save = self.labelled(ttk.Button, top, 'Vergleich speichern', style='Input.TButton',
                                          command=self.export_comparison, state='disabled', width=-1)
         self.compare_save.grid(row=0, column=2, padx=(0, 4))
-        attach_tooltip(self.compare_save, lambda: translate('Ganzes Bild mit der aktuellen Teilung im Ausgabeformat speichern'))
+        attach_tooltip(self.compare_save, lambda: translate('Mit der aktuellen Teilung speichern'))
         self.result_caption = FittedCaption(top, self.caption, fg=MUTED, bg=PANEL, anchor='center')
         self.result_caption.grid(row=0, column=1, sticky='ew', padx=8)
         top.bind('<Configure>', self.fit_compare_headings)

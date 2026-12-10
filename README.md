@@ -57,7 +57,7 @@ Microsoft can colorize restored photos in the same run. CPU and GPU modes rememb
 
 Crop and rotate the second reference independently. The primary image and its crop determine the output aspect ratio. The prompt menu adds two compositing presets and reusable edit instructions.
 
-Choose from 50 StereoFine LUTs. Use **C** to inspect the look on the right. Hold **C** while pressing the left or right arrow to choose a look, or the up or down arrow to change the strength. Enable **Apply LUT** to include the look in the next model run. **Create LUT variant** exports the selected input or result as a new numbered file without running a model. Press **F1** for controls.
+Choose from 50 StereoFine LUTs. Use **C** to inspect the look on the right. Hold **C** while pressing the left or right arrow to choose a look, or the up or down arrow to change the strength. Enable **Apply LUT** to include the look in the next model run. **Save LUT variant** exports the selected input or result as a new numbered file without running a model. Press **F1** for controls.
 
 JPEG and TIFF retain compatible original EXIF and store RestoRenate settings in XMP. PNG uses ComfyUI's prompt and workflow metadata. LUTs and the optional colorization after Microsoft restoration run outside the embedded workflow. For the bundled LUTs, see [sources and licenses](assets/luts/CREDITS.md).
 

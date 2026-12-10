@@ -65,7 +65,7 @@ class LookControls:
         self.value = ctk.CTkLabel(row, width=36, height=20, fg_color=PANEL_BG, anchor='e',
                                   text_color=TEXT, font=('Segoe UI', 13))
         self.value.grid(row=0, column=4, padx=(2, 6))
-        self.save_button = app.labelled(ttk.Button, frame, 'Variante mit LUT erstellen',
+        self.save_button = app.labelled(ttk.Button, frame, 'Variante mit LUT speichern',
                                        command=app.create_lut_variant, style='Input.TButton')
         self.save_button.grid(row=0, column=1, sticky='e')
         frame.bind('<Configure>', self.fit_actions)
@@ -292,7 +292,7 @@ GUIDE_COLUMNS = (
         ('Ansicht und Ergebnisse', (
             ('Trennlinie mit der linken Maustaste ziehen', 'Vorher und Nachher vergleichen'),
             ('← / →', 'Nach einem Klick ins Vorschaubild die Trennlinie verschieben'),
-            ('Vergleich speichern', 'Ganzes Bild mit der aktuellen Teilung im Ausgabeformat speichern'),
+            ('Vergleich speichern', 'Mit der aktuellen Teilung speichern'),
             ('Mausrad', 'Ansichtszoom'),
             ('Mitteltaste + Ziehen', 'Vergrößerte Ansicht verschieben'),
             ('Strg + 1', '100-%-Ansicht'),

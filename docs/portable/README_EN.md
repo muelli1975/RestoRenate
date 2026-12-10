@@ -210,7 +210,7 @@ additional reusable instructions.
 Choose from 50 StereoFine LUTs. **C** shows the look on the right.
 Hold **C** with the left or right arrow to choose a look, or with the
 up or down arrow to change its strength. **Apply LUT** adds the look to the next
-model run. **Create LUT variant** saves the selected input or result as a new
+model run. **Save LUT variant** saves the selected input or result as a new
 numbered file. Shift + mouse wheel over the track or handle adjusts LUT strength by 5 percentage points. Double-click the LUT strength slider to reset it to its default of 100%. **F1** opens Controls.
 
 JPEG, TIFF, AVIF and WebP retain compatible source EXIF data and store RestoRenate settings
