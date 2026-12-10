@@ -18,7 +18,7 @@ PHOTOS = (
      'Br%C3%BCcke_(Zeno_Ansichtskarten).jpg', '4b0fb674f993df998b84510146bfc1dd9c03e7c1'),
     ('Parkpop_Den_Haag_1981.jpg',
      '7/75/Punkers_in_het_Zuiderpark_in_Den_Haag_tijdens_Parkpop,_Bestanddeelnr_931-5795.jpg',
-     None),
+     '3342686e235f1a1649e30245ae8a3caabf696004'),
 )
 
 
@@ -45,7 +45,7 @@ def bundle_examples(package):
                           headers={'User-Agent': 'RestoRenate build (github.com/muelli1975/RestoRenate)'})
         data = read_photo(request)
         digest = sha1(data).hexdigest()
-        if expected_hash is not None and digest != expected_hash:
+        if digest != expected_hash:
             raise ValueError(f'{filename} differs from the credited Commons original.')
         (examples / filename).write_bytes(data)
         print(f'Bundled {filename} (SHA-1 {digest})')
