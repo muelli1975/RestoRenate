@@ -30,6 +30,10 @@ def translate(message, *values):
 
 
 ENGLISH = {
+    'Vergleich speichern': 'Save comparison',
+    'Vergleich wird gespeichert …': 'Saving comparison …',
+    'Vergleich gespeichert: {0}': 'Comparison saved: {0}',
+    'Ganzes Bild mit der aktuellen Teilung im Ausgabeformat speichern': 'Save the full image with the current split in the selected output format',
     'WebP verlustfrei': 'WebP lossless',
     'Ansicht und Ergebnisse': 'View and results',
     'Nach einem Klick ins Vorschaubild die Trennlinie verschieben': 'Click in the preview, then use the arrow keys to move the divider',

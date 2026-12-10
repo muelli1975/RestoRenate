@@ -169,6 +169,12 @@ das angezeigte Ergebnis als Eingabebild.
 Der Status zeigt den Verarbeitungsschritt, das verwendete Gerät und die
 verstrichene Zeit pro Ergebnis.
 
+Beim ersten Start öffnet RestoRenate Harry Houdini aus dem Ordner `examples`.
+Die Bildauswahl startet dort und merkt sich danach deinen zuletzt gewählten Eingabeordner.
+„Vergleich speichern“ links neben „Nachher“ speichert das ganze Bild mit der aktuellen
+Position der Trennlinie in Ergebnisauflösung und im gewählten Ausgabeformat. Ein aktiver
+Vorschau-Look wird rechts angewendet. Die Datei erhält den Zusatz `_Comparison`.
+
 PNG ist voreingestellt. JPEG 90, JPEG 95 und AVIF (Qualität 60, AOM-Speed 6)
 verwenden 4:4:4. WebP Standard verwendet Qualität 75 und Methode 4, WebP
 verlustfrei Methode 6. TIFF verwendet 8-Bit-RGB und LZW-Kompression. JPEG,

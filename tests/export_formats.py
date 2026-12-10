@@ -11,6 +11,7 @@ root = Path(sys.argv[1]).resolve()
 internal = root / '_internal'
 sys.path[:0] = [str(internal), str(root)]
 
+from comparison import compose_comparison
 from imaging import FORMATS, exiftool_executable, normalize_output_format, save_result
 
 
@@ -24,6 +25,17 @@ def quantization(image, quality):
 
 assert list(FORMATS) == ['PNG', 'JPEG 90', 'JPEG 95', 'TIFF', 'AVIF', 'WebP Standard', 'WebP verlustfrei']
 assert normalize_output_format('JPEG 95 · 4:4:4') == 'JPEG 95'
+
+with Image.open(root / 'examples' / 'Harry_Houdini.jpg') as example:
+    assert example.size == (1420, 1111)
+    example.load()
+
+with Image.new('RGB', (4, 3), 'red') as before, Image.new('RGB', (8, 6), 'blue') as after:
+    for fraction, split in [(0, 0), (0.25, 2), (0.5, 4), (1, 8)]:
+        with compose_comparison(before, after, fraction) as combined:
+            assert combined.size == after.size
+            for x in range(combined.width):
+                assert combined.getpixel((x, 3)) == ((255, 0, 0) if x < split else (0, 0, 255))
 
 with TemporaryDirectory() as temporary:
     directory = Path(temporary)

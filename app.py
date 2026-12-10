@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import ctypes
+from contextlib import ExitStack
 from datetime import datetime, timezone
 import json
 import os
@@ -20,11 +21,11 @@ from PIL import Image, ImageTk
 from portable_paths import ROOT
 
 from language import ENGLISH, LANGUAGE_LABELS, configure_language, translate
-from comparison import Comparison
+from comparison import Comparison, compose_comparison
 from crop import CropRegion
 from crop_dialog import edit_crops
 from export_metadata import APP_NAME, APP_VERSION, MAX_SEED, parse_seed, seed_from_metadata
-from imaging import EXTENSIONS, FORMATS, collect, exiftool_executable, normalize_output_format, open_photo, photo_size
+from imaging import EXTENSIONS, FORMATS, collect, exiftool_executable, normalize_output_format, open_photo, photo_size, save_result
 from local_backend import Backend, BackendStartError
 from look_controls import LookControls, open_controls
 from looks import Look, catalog
@@ -245,6 +246,7 @@ class FittedCaption(tk.Label):
 class Application:
     def __init__(self, window):
         self.window = window
+        first_start = not SETTINGS.exists()
         self.config = read_settings()
         self.language = configure_language(self.config.get('language'))
         self.window.title(f'{APP_NAME} – {APP_VERSION}')
@@ -354,7 +356,11 @@ class Application:
         self.window.bind('<Control-Key-1>', lambda event: self.compare.full_size())
         self.window.bind('<Prior>', lambda event: self.browse_results(event, -1))
         self.window.bind('<Next>', lambda event: self.browse_results(event, 1))
-        self.check_ready()
+        sample = ROOT / 'examples' / 'Harry_Houdini.jpg'
+        if first_start and sample.is_file():
+            self.pick_sources(sample)
+        else:
+            self.check_ready()
         self.window.after(75, self.poll)
 
     def labelled(self, widget, parent, text, **options):
@@ -624,7 +630,11 @@ class Application:
             row=0, column=0, sticky='ew',
         )
         self.after_heading = tk.Label(top, text=translate('Nachher'), fg=INK, bg=PANEL, width=1, anchor='e')
-        self.after_heading.grid(row=0, column=2, sticky='ew')
+        self.after_heading.grid(row=0, column=3, sticky='ew')
+        self.compare_save = self.labelled(ttk.Button, top, 'Vergleich speichern', style='Input.TButton',
+                                         command=self.export_comparison, state='disabled')
+        self.compare_save.grid(row=0, column=2, padx=(0, 4))
+        attach_tooltip(self.compare_save, lambda: translate('Ganzes Bild mit der aktuellen Teilung im Ausgabeformat speichern'))
         self.result_caption = FittedCaption(top, self.caption, fg=MUTED, bg=PANEL, anchor='center')
         self.result_caption.grid(row=0, column=1, sticky='ew', padx=8)
         self.fit_compare_headings()
@@ -699,7 +709,7 @@ class Application:
         measure = self.result_caption.font.measure
         width = max(measure(translate(heading)) for heading in ('Vorher', 'Nachher', 'LUT-Vorschau')) + 4
         self.compare_header.columnconfigure(0, minsize=width)
-        self.compare_header.columnconfigure(2, minsize=width)
+        self.compare_header.columnconfigure(3, minsize=width)
 
     def build_result_navigation(self, right):
         navigation = self.result_navigation = tk.Frame(right, bg=PANEL)
@@ -1911,6 +1921,49 @@ class Application:
                self.second_crop if second_image is not None else None, self.look_controls.armed())
         self.launch(job, upscaler=upscaler, setup=setup)
 
+    def export_comparison(self):
+        if self.action or self.compare.before_image is None:
+            return
+        if self.compare.after_image is None and self.compare.look_basis is None:
+            return
+        folder = self.automatic_output if self.output_in_source.get() else self.custom_output
+        if not folder.get().strip():
+            messagebox.showinfo(translate('Ausgabeordner'), translate('Bitte einen Ausgabeordner auswählen.'), parent=self.window)
+            return
+        destination = Path(folder.get().strip()).expanduser().resolve()
+        if destination == Path(self.input_value.get()).resolve():
+            messagebox.showinfo(translate('Ausgabeordner'), translate('Bitte einen separaten Ausgabeordner wählen.'), parent=self.window)
+            return
+        if self.index >= 0:
+            source, result, crop, rotation = self.results[self.index]
+        else:
+            source, result = self.preview_source, None
+            crop, rotation = self.crops.get(source), self.rotations.get(source, 0)
+        self.start_worker('comparison', self.work_comparison, source, result, crop, rotation, self.compare.look,
+                          self.compare.fraction, destination, self.output_format.get())
+
+    def work_comparison(self, source, result, crop, rotation, look, fraction, folder, fmt):
+        try:
+            with ExitStack() as photos:
+                before, dpi = open_photo(source, crop=crop, rotation=rotation)
+                photos.enter_context(before)
+                after = photos.enter_context(open_photo(result)[0]) if result else before
+                composite = photos.enter_context(compose_comparison(before, after, fraction, look))
+                if self.cancelled.is_set():
+                    self.events.put(('done', [('Bearbeitung abgebrochen.',)]))
+                    return
+                tool = None if fmt == 'PNG' else exiftool_executable(ROOT)
+                output, warning = save_result(composite, source, folder, fmt, dpi, tool, labels=('Comparison',))
+            messages = [('Vergleich gespeichert: {0}', output.name)]
+            if warning:
+                messages.append((' · {0} mit Metadatenhinweisen', 1))
+            self.events.put(('done', messages))
+        except Exception as exc:
+            TechnicalLog(ROOT / 'logs/application.log').write(traceback.format_exc() + '\n')
+            self.events.put(('error', str(exc)))
+        finally:
+            self.events.put(('idle', (False, None)))
+
     def create_lut_variant(self):
         if self.action or not self.look_controls.available:
             return
@@ -1991,7 +2044,8 @@ class Application:
         self.progress_bar.set(None)
         self.elapsed.set('')
         self.device.set('')
-        self.status.set_message('LUT wird angewendet …' if action == 'lut' else 'Modelldateien werden geprüft …')
+        status = {'lut': 'LUT wird angewendet …', 'comparison': 'Vergleich wird gespeichert …'}
+        self.status.set_message(status.get(action, 'Modelldateien werden geprüft …'))
         self.busy(True)
         Thread(target=target, args=args, daemon=True).start()
 

@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tarfile
 from tempfile import TemporaryDirectory
+from urllib.request import Request, urlopen
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -80,6 +81,16 @@ def build(base, output, platform, smoke_dir, base_sha256=None):
         for name in ('LICENSE', 'THIRD_PARTY.txt'):
             shutil.copy2(ROOT / name, package / name)
         (package / 'assets/dismiss-circle.png').unlink(missing_ok=True)
+        examples = package / 'examples'
+        shutil.copytree(ROOT / 'examples', examples, dirs_exist_ok=True)
+        houdini = examples / 'Harry_Houdini.jpg'
+        request = Request('https://upload.wikimedia.org/wikipedia/commons/0/0a/Harry_Houdini.jpg',
+                          headers={'User-Agent': 'RestoRenate build (github.com/muelli1975/RestoRenate)'})
+        with urlopen(request, timeout=30) as response, houdini.open('wb') as target:
+            shutil.copyfileobj(response, target)
+        with houdini.open('rb') as photo:
+            if file_digest(photo, 'sha1').hexdigest() != '836ba72871e0755958dc17835cfe3be924ed6325':
+                raise ValueError('The Houdini photograph differs from the credited Commons original.')
         shutil.copytree(ROOT / 'assets/luts', package / 'assets/luts', dirs_exist_ok=True)
         shutil.copytree(ROOT / 'licenses', package / 'licenses', dirs_exist_ok=True)
         shutil.copytree(ROOT / 'vendor/ComfyUI-VOSR2', package / 'vendor/ComfyUI-VOSR2', dirs_exist_ok=True)

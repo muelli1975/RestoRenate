@@ -11,6 +11,25 @@ HANDLE_SIZE = 44
 HANDLE_RADIUS = 17
 
 
+def compose_comparison(before, after, fraction, look=None):
+    """Render the full frame at the result resolution using the canvas split."""
+    width, height = after.size
+    split = max(0, min(width, round(fraction * width)))
+    output = Image.new('RGB', after.size)
+    if split:
+        source_box = (0, 0, split * before.width / width, before.height)
+        with before.resize((split, height), Image.Resampling.LANCZOS, box=source_box) as left:
+            output.paste(left, (0, 0))
+    if split < width:
+        with after.crop((split, 0, width, height)) as right:
+            if look is None:
+                output.paste(right, (split, 0))
+            else:
+                with apply_look(right, look) as graded:
+                    output.paste(graded, (split, 0))
+    return output
+
+
 def slider_handle():
     """Draw a small neutral grip at higher resolution for smooth edges."""
     scale = 4

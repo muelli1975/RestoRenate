@@ -152,6 +152,12 @@ result as a new input.
 The status shows the processing stage, the device used and the elapsed time
 for each result.
 
+On first launch RestoRenate opens Harry Houdini from the `examples` folder.
+The image picker starts there and remembers your next input folder.
+Use “Save comparison” to the left of “After” to export the full frame at result resolution
+using the current divider position and output format. An active preview LUT is applied
+on the right. The filename includes `_Comparison`.
+
 PNG is the default. JPEG 90, JPEG 95 and AVIF (quality 60, AOM speed 6)
 use 4:4:4 chroma. WebP Standard uses quality 75 and method 4. WebP lossless
 uses method 6. TIFF uses 8-bit RGB and LZW compression. JPEG, TIFF, AVIF and

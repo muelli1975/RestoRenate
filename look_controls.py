@@ -271,6 +271,8 @@ class LookControls:
         look = Look(self.hover or self.key.get(), round(self.strength.get())) if active else None
         basis = self.view.after_image if self.result else self.view.before_image
         self.view.preview_look(basis if look is not None else None, look)
+        comparable = self.available and (self.result or look is not None)
+        self.app.compare_save.configure(state='normal' if comparable else 'disabled')
         self.app.after_heading.configure(text=translate('LUT-Vorschau' if active else 'Nachher'),
                                          fg=GOLD_LIGHT if active else TEXT)
 
@@ -290,6 +292,7 @@ GUIDE_COLUMNS = (
         ('Ansicht und Ergebnisse', (
             ('Trennlinie mit der linken Maustaste ziehen', 'Vorher und Nachher vergleichen'),
             ('← / →', 'Nach einem Klick ins Vorschaubild die Trennlinie verschieben'),
+            ('Vergleich speichern', 'Ganzes Bild mit der aktuellen Teilung im Ausgabeformat speichern'),
             ('Mausrad', 'Ansichtszoom'),
             ('Mitteltaste + Ziehen', 'Vergrößerte Ansicht verschieben'),
             ('Strg + 1', '100-%-Ansicht'),
