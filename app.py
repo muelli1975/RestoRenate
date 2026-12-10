@@ -708,7 +708,7 @@ class Application:
     def fit_compare_headings(self):
         measure = self.result_caption.font.measure
         width = max(measure(translate(heading)) for heading in ('Vorher', 'Nachher', 'LUT-Vorschau')) + 4
-        self.compare_header.columnconfigure(0, minsize=width)
+        self.compare_header.columnconfigure(0, minsize=width + self.compare_save.winfo_reqwidth() + 4)
         self.compare_header.columnconfigure(3, minsize=width)
 
     def build_result_navigation(self, right):
