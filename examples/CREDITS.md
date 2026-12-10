@@ -42,11 +42,19 @@ Guillermo Kahlo, 16. Oktober 1932 / 16 October 1932. Gemeinfreies Porträt / Pub
 
 # Karin Stilke mit Federhut / Karin Stilke in a feathered hat
 
-Imre von Santhò fotografierte Karin Stilke mit einem breitrandigen schwarzen Filzhut mit Federflügel (Hutmodell Piorkowska-Kutz), Berlin, 1936–1945. Museum für Kunst und Gewerbe Hamburg, Schenkung Karin Stilke, Inv. P1995.231. Das Museum kennzeichnet die Aufnahme als gemeinfrei. Für die Beispielsammlung ausgewählt. Die Bilddatei steht noch aus.
+Imre von Santhò fotografierte Karin Stilke mit einem breitrandigen schwarzen Filzhut mit Federflügel (Hutmodell Piorkowska-Kutz), Berlin, 1936–1945. Museum für Kunst und Gewerbe Hamburg, Schenkung Karin Stilke, Inv. P1995.231. Das Museum kennzeichnet die Aufnahme als gemeinfrei. Museums-JPEG, 762 × 1000 Pixel.
 
-Fashion photograph by Imre von Santhò, Berlin, 1936–1945. Gift of Karin Stilke. The museum marks the image as public domain. Selected for the collection, pending inclusion of the image file.
+Fashion photograph by Imre von Santhò, Berlin, 1936–1945. Gift of Karin Stilke. The museum marks the image as public domain. Museum JPEG, 762 × 1000 pixels.
 
 [Aufnahme und Rechteangabe / Photograph and rights information](https://www.mkg-hamburg.de/object/dc00045069)
+
+# Virginia Oldoini, Gräfin von Castiglione / Countess de Castiglione
+
+Pierre-Louis Pierson, *Scherzo di Follia*, 1863–1866. Silbergelatineabzug aus den 1940er-Jahren. The Metropolitan Museum of Art, Schenkung George Davis, 1948, Inv. 48.188. Gemeinfrei. JPEG, 2548 × 3804 Pixel.
+
+Photographed in 1863–66 and printed in the 1940s. The Met marks this photograph as public domain.
+
+[Museum und Rechteangabe / Museum and rights](https://www.metmuseum.org/art/collection/search/269214) · [JPEG bei Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Scherzo_di_Follia_MET_DP160060.jpg)
 
 # Mata Hari bei einem Auftritt / Mata Hari performing, um 1907
 

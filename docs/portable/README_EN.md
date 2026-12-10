@@ -152,10 +152,10 @@ result as a new input.
 The status shows the processing stage, the device used and the elapsed time
 for each result.
 
-On first launch RestoRenate opens Harry Houdini from the `examples` folder. The same folder contains portraits of Else Lasker-Schüler (1907), Walter Hasenclever (1917) and Frida Kahlo (1932), an Elberfeld suspension railway postcard and a photograph of punks at Parkpop in The Hague (1981). See `CREDITS.md` for image credits.
+On first launch RestoRenate opens Harry Houdini from the `test` folder. The same folder contains portraits of Else Lasker-Schüler (1907), Walter Hasenclever (1917) and Frida Kahlo (1932), an Elberfeld suspension railway postcard and a photograph of punks at Parkpop in The Hague (1981). Karin Stilke in a feathered hat and the Countess de Castiglione holding a frame to her eye are also included. See `CREDITS.md` for image credits.
 The image picker starts there and remembers your next input folder.
 Use “Save comparison” to the left of “After” to export the full frame at result resolution
-using the current divider position and output format. An active preview LUT is applied
+using the current divider position and output format. The export includes the divider and the Before and After labels. An active preview LUT is applied
 on the right. The filename includes `_Comparison`.
 
 PNG is the default. JPEG 90, JPEG 95 and AVIF (quality 60, AOM speed 6)

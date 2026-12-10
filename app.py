@@ -362,7 +362,7 @@ class Application:
         self.window.bind('<Control-Key-1>', lambda event: self.compare.full_size())
         self.window.bind('<Prior>', lambda event: self.browse_results(event, -1))
         self.window.bind('<Next>', lambda event: self.browse_results(event, 1))
-        sample = ROOT / 'examples' / 'Harry_Houdini.jpg'
+        sample = ROOT / 'test' / 'Harry_Houdini.jpg'
         if first_start and sample.is_file():
             self.pick_sources(sample)
         else:

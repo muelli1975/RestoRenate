@@ -21,6 +21,8 @@ PHOTOS = (
      '3342686e235f1a1649e30245ae8a3caabf696004'),
     ('Walter_Hasenclever_1917.jpg', '4/48/Walter_Hasenclever_by_Hugo_Erfurth,_1917.jpg',
      '58ce9bf39661068d326b6ff784d73e9edf375881'),
+    ('Castiglione_Scherzo_di_Follia.jpg', 'd/d4/Scherzo_di_Follia_MET_DP160060.jpg',
+     '0b6b34ae7f8259570f3e4ce1e062230db776e6ac'),
     ('Frida_Kahlo_1932.jpg', 'c/c0/Guillermo_Kahlo,_Frida_Kahlo,_1932.jpg',
      '9a963e9eba981401b18e6257fb9bc3fac217f3ad'),
 )
@@ -42,7 +44,7 @@ def read_photo(request):
 
 
 def bundle_examples(package):
-    examples = package / 'examples'
+    examples = package / 'test'
     shutil.copytree(ROOT / 'examples', examples, dirs_exist_ok=True)
     for filename, path, expected_hash in PHOTOS:
         request = Request(COMMONS + path,

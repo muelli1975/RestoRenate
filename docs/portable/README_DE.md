@@ -169,10 +169,10 @@ das angezeigte Ergebnis als Eingabebild.
 Der Status zeigt den Verarbeitungsschritt, das verwendete Gerät und die
 verstrichene Zeit pro Ergebnis.
 
-Beim ersten Start öffnet RestoRenate Harry Houdini aus dem Ordner `examples`. Dort findest du auch Porträts von Else Lasker-Schüler (1907), Walter Hasenclever (1917) und Frida Kahlo (1932), eine Ansichtskarte der Elberfelder Schwebebahn und die Punks beim Parkpop in Den Haag (1981). Die Bildnachweise stehen in `CREDITS.md`.
+Beim ersten Start öffnet RestoRenate Harry Houdini aus dem Ordner `test`. Dort findest du auch Porträts von Else Lasker-Schüler (1907), Walter Hasenclever (1917) und Frida Kahlo (1932), eine Ansichtskarte der Elberfelder Schwebebahn und die Punks beim Parkpop in Den Haag (1981). Hinzu kommen Karin Stilke mit Federhut und die Gräfin von Castiglione mit dem Bilderrahmen vor dem Auge. Die Bildnachweise stehen in `CREDITS.md`.
 Die Bildauswahl startet dort und merkt sich danach deinen zuletzt gewählten Eingabeordner.
 „Vergleich speichern“ links neben „Nachher“ speichert das ganze Bild mit der aktuellen
-Position der Trennlinie in Ergebnisauflösung und im gewählten Ausgabeformat. Ein aktiver
+Position der Trennlinie in Ergebnisauflösung und im gewählten Ausgabeformat. Die Trennlinie und die Beschriftungen „Vorher“ und „Nachher“ werden mitgespeichert. Ein aktiver
 Vorschau-Look wird rechts angewendet. Die Datei erhält den Zusatz `_Comparison`.
 
 PNG ist voreingestellt. JPEG 90, JPEG 95 und AVIF (Qualität 60, AOM-Speed 6)

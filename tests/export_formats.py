@@ -32,9 +32,11 @@ for filename, size in (
     ('Schwebebahn_Elberfeld.jpg', (2197, 1397)),
     ('Parkpop_Den_Haag_1981.jpg', (3676, 2427)),
     ('Walter_Hasenclever_1917.jpg', (1104, 1281)),
+    ('Karin_Stilke_Federhut.jpg', (762, 1000)),
+    ('Castiglione_Scherzo_di_Follia.jpg', (2548, 3804)),
     ('Frida_Kahlo_1932.jpg', (694, 1000)),
 ):
-    with Image.open(root / 'examples' / filename) as example:
+    with Image.open(root / 'test' / filename) as example:
         assert example.format == 'JPEG' and example.size == size, filename
         example.load()
 
@@ -43,7 +45,31 @@ with Image.new('RGB', (4, 3), 'red') as before, Image.new('RGB', (8, 6), 'blue')
         with compose_comparison(before, after, fraction) as combined:
             assert combined.size == after.size
             for x in range(combined.width):
-                assert combined.getpixel((x, 3)) == ((255, 0, 0) if x < split else (0, 0, 255))
+                expected = (255, 0, 0) if x < split else (0, 0, 255)
+                pixel = combined.getpixel((x, 3))
+                if 0 < split < combined.width and abs(x - split) <= 1:
+                    if x == split:
+                        assert min(pixel) >= 230
+                    else:
+                        assert 150 <= max(pixel) <= 170
+                else:
+                    assert pixel == expected
+
+# Labels belong in the lower corners of their visible side and follow the UI language.
+from language import configure_language
+from PIL import ImageChops
+with Image.new('RGB', (480, 320), 'gray') as flat:
+    for position in (0, 0.5, 1):
+        configure_language('de')
+        with compose_comparison(flat, flat, position) as german:
+            configure_language('en')
+            with compose_comparison(flat, flat, position) as english:
+                delta = ImageChops.difference(german, english)
+                for box, visible in (((0, 260, 200, 320), position > 0),
+                                     ((280, 260, 480, 320), position < 1)):
+                    assert bool(delta.crop(box).getbbox()) == visible
+                    assert bool(ImageChops.difference(german, flat).crop(box).getbbox()) == visible
+                assert delta.crop((0, 0, 480, 250)).getbbox() is None
 
 with TemporaryDirectory() as temporary:
     directory = Path(temporary)

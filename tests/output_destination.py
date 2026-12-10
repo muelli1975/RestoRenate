@@ -26,7 +26,7 @@ def check_output_destination():
             try:
                 gui = app.Application(window)
                 assert gui.output_in_source.get()
-                examples = app.ROOT / 'examples'
+                examples = app.ROOT / 'test'
                 assert gui.sources == [examples / 'Harry_Houdini.jpg']
                 assert gui.compare.before_image.size == (1420, 1111)
                 assert gui.output_entry.get() == str(examples / 'output')
