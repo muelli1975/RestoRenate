@@ -632,11 +632,12 @@ class Application:
         self.after_heading = tk.Label(top, text=translate('Nachher'), fg=INK, bg=PANEL, width=1, anchor='e')
         self.after_heading.grid(row=0, column=3, sticky='ew')
         self.compare_save = self.labelled(ttk.Button, top, 'Vergleich speichern', style='Input.TButton',
-                                         command=self.export_comparison, state='disabled')
+                                         command=self.export_comparison, state='disabled', width=-1)
         self.compare_save.grid(row=0, column=2, padx=(0, 4))
         attach_tooltip(self.compare_save, lambda: translate('Ganzes Bild mit der aktuellen Teilung im Ausgabeformat speichern'))
         self.result_caption = FittedCaption(top, self.caption, fg=MUTED, bg=PANEL, anchor='center')
         self.result_caption.grid(row=0, column=1, sticky='ew', padx=8)
+        top.bind('<Configure>', self.fit_compare_headings)
         self.fit_compare_headings()
         self.compare = Comparison(right)
         self.compare.pack(fill='both', expand=True)
@@ -705,8 +706,14 @@ class Application:
             self.setup_notice.grid_configure(row=int(compact), column=0 if compact else 1,
                                              columnspan=3 if compact else 1)
 
-    def fit_compare_headings(self):
+    def fit_compare_headings(self, _event=None):
         measure = self.result_caption.font.measure
+        # Keep room for the filename and dimensions in compact windows.
+        caption = translate('Vergleich speichern')
+        if self.compare_header.winfo_width() < measure('0' * 85):
+            caption = '⇩'
+        if self.compare_save.cget('text') != caption:
+            self.compare_save.configure(text=caption)
         width = max(measure(translate(heading)) for heading in ('Vorher', 'Nachher', 'LUT-Vorschau')) + 4
         self.compare_header.columnconfigure(0, minsize=width + self.compare_save.winfo_reqwidth() + 4)
         self.compare_header.columnconfigure(3, minsize=width)
