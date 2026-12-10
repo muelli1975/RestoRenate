@@ -178,7 +178,6 @@ ENGLISH = {
     'ComfyUI wird gestartet …': 'Starting ComfyUI …',
     'ComfyUI-Komponenten fehlen: ': 'Missing ComfyUI components: ',
     'Das ComfyUI-Archiv hat eine unerwartete Ordnerstruktur.': 'The ComfyUI archive has an unexpected directory layout.',
-    'Das eingebettete Farbprofil konnte nicht nach sRGB umgerechnet werden.': 'The embedded color profile could not be converted to sRGB.',
     'Dateipfade mit Zeilenumbrüchen werden von ExifTool nicht unterstützt.': 'ExifTool does not support file paths containing line breaks.',
     'Der Ordner enthält keine unterstützten Bilder.': 'The folder contains no supported images.',
     'Der Start von ComfyUI dauerte zu lange. Details: logs/backend.log': 'ComfyUI took too long to start. See logs/backend.log for details.',
