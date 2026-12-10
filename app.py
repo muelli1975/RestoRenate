@@ -228,17 +228,23 @@ class FittedCaption(tk.Label):
             if measure('…') > width:
                 text = ''
             else:
+                filename, separator, dimensions = text.rpartition(' · ')
+                suffix = 0
+                if separator and dimensions.endswith(' px'):
+                    suffix = len(filename.rsplit(' ', 1)[-1]) + len(separator + dimensions)
+
+                def elide(count):
+                    right = min(count, max(suffix, count // 2))
+                    return text[:count - right] + '…' + (text[-right:] if right else '')
+
                 lo, hi = 0, len(text)
                 while lo < hi:
                     count = (lo + hi + 1) // 2
-                    right = count // 2
-                    candidate = text[:(count + 1) // 2] + '…' + (text[-right:] if right else '')
-                    if measure(candidate) <= width:
+                    if measure(elide(count)) <= width:
                         lo = count
                     else:
                         hi = count - 1
-                right = lo // 2
-                text = text[:(lo + 1) // 2] + '…' + (text[-right:] if right else '')
+                text = elide(lo)
         if self.cget('text') != text:
             self.configure(text=text)
 
