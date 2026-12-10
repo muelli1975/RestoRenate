@@ -253,7 +253,7 @@ class FittedCaption(tk.Label):
 class Application:
     def __init__(self, window):
         self.window = window
-        sample = ROOT / 'test' / 'Harry_Houdini.jpg'
+        sample = ROOT / 'test' / '1898_Houdini_Harry.jpg'
         show_sample = not SETTINGS.exists() and sample.is_file()
         self.config = read_settings()
         self.language = configure_language(self.config.get('language'))

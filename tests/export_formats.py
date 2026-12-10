@@ -27,21 +27,32 @@ assert list(FORMATS) == ['PNG', 'JPEG 90', 'JPEG 95', 'TIFF', 'AVIF', 'WebP Stan
 assert normalize_output_format('JPEG 95 · 4:4:4') == 'JPEG 95'
 
 examples = {
-    'Else_Lasker-Schueler_Prinz_Jussuf.jpg': (1000, 1602),
-    'Koeln_Warnschild_1945.jpg': (2119, 1649),
-    'Harry_Houdini.jpg': (1420, 1111),
-    'Else_Lasker-Schueler_1907.jpg': (1558, 2327),
-    'Schwebebahn_Elberfeld.jpg': (2197, 1397),
-    'Parkpop_Den_Haag_1981.jpg': (3676, 2427),
-    'Walter_Hasenclever_1917.jpg': (1104, 1281),
-    'Karin_Stilke_Federhut.jpg': (762, 1000),
-    'Castiglione_Scherzo_di_Follia.jpg': (2548, 3804),
-    'Frida_Kahlo_1932.jpg': (694, 1000),
-    'Schiphol_Modeschau_1950.jpg': (2543, 3265),
-    'Clarksdale_Jitterbug_1939.png': (1144, 710),
+    '1863-1866_Castiglione_Scherzo_di_Follia.jpg': (2548, 3804),
+    '1880_Bernhardt_Sarah_im_Sarg.jpg': (1600, 2324),
+    '1898_Houdini_Harry.jpg': (1420, 1111),
+    '1900_Elberfeld_Schwebebahn.jpg': (2197, 1397),
+    '1906_Mata_Hari.jpg': (1200, 1800),
+    '1907_Lasker-Schueler_Else.jpg': (1558, 2327),
+    '1910_Lasker-Schueler_Else_Prinz_Jussuf.jpg': (1000, 1602),
+    '1914_Lichtenstein_Alfred.jpg': (620, 900),
+    '1914_Trakl_Georg.jpg': (933, 1310),
+    '1915_Stramm_August.jpg': (977, 1389),
+    '1917_Hasenclever_Walter.jpg': (1104, 1281),
+    '1921_Hegesa_Grit.jpg': (1525, 2048),
+    '1923-1924_Kafka_Franz.jpg': (1992, 2656),
+    '1927_Herrmann-Neisse_Max.jpg': (1458, 2000),
+    '1932_Kahlo_Frida.jpg': (694, 1000),
+    '1936-1945_Stilke_Karin_Federhut.jpg': (762, 1000),
+    '1939_Clarksdale_Jitterbug.png': (1144, 710),
+    '1945_Koeln_Warnschild.jpg': (2119, 1649),
+    '1950_Schiphol_Modeschau.jpg': (2543, 3265),
+    '1981_Den_Haag_Parkpop.jpg': (3676, 2427),
 }
 sample_folder = root / 'test'
 assert {p.name for p in sample_folder.iterdir() if p.is_file()} == {*examples, 'CREDITS.md'}
+assert not (root / 'examples').exists()
+credits = (sample_folder / 'CREDITS.md').read_text(encoding='utf-8')
+assert [line.strip('`') for line in credits.splitlines() if line.startswith('`')] == sorted(examples)
 for filename, size in examples.items():
     with Image.open(sample_folder / filename) as example:
         assert example.format == Image.registered_extensions()[Path(filename).suffix], filename
