@@ -27,7 +27,7 @@ def check_output_destination():
                 gui = app.Application(window)
                 assert gui.output_in_source.get()
                 examples = app.ROOT / 'test'
-                assert gui.sources == [examples / 'Harry_Houdini.jpg']
+                assert gui.sources == [examples / '1898_Houdini_Harry.jpg']
                 assert gui.compare.before_image.size == (1420, 1111)
                 if gui.current_method == app.MICROSOFT:
                     assert gui.microsoft_colorization() == app.DDCOLOR

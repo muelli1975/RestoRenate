@@ -80,6 +80,10 @@ def build(base, output, platform, smoke_dir, base_sha256=None):
         for name in ('LICENSE', 'THIRD_PARTY.txt'):
             shutil.copy2(ROOT / name, package / name)
         (package / 'assets/dismiss-circle.png').unlink(missing_ok=True)
+        # Replace the photo folders inherited from the verified base archive.
+        for name in ('examples', 'test'):
+            if (package / name).is_dir():
+                shutil.rmtree(package / name)
         from bundle_examples import bundle_examples
         bundle_examples(package)
         shutil.copytree(ROOT / 'assets/luts', package / 'assets/luts', dirs_exist_ok=True)
