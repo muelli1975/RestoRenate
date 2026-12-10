@@ -26,9 +26,14 @@ def quantization(image, quality):
 assert list(FORMATS) == ['PNG', 'JPEG 90', 'JPEG 95', 'TIFF', 'AVIF', 'WebP Standard', 'WebP verlustfrei']
 assert normalize_output_format('JPEG 95 · 4:4:4') == 'JPEG 95'
 
-with Image.open(root / 'examples' / 'Harry_Houdini.jpg') as example:
-    assert example.size == (1420, 1111)
-    example.load()
+for filename, size in (
+    ('Harry_Houdini.jpg', (1420, 1111)),
+    ('Else_Lasker-Schueler_1907.jpg', (1558, 2327)),
+    ('Schwebebahn_Elberfeld.jpg', (2197, 1397)),
+):
+    with Image.open(root / 'examples' / filename) as example:
+        assert example.format == 'JPEG' and example.size == size, filename
+        example.load()
 
 with Image.new('RGB', (4, 3), 'red') as before, Image.new('RGB', (8, 6), 'blue') as after:
     for fraction, split in [(0, 0), (0.25, 2), (0.5, 4), (1, 8)]:

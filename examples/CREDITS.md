@@ -5,3 +5,19 @@
 Public domain. Original JPEG, 1420 × 1111 pixels. Gemeinfreie Originalaufnahme aus der McManus-Young Collection der Library of Congress.
 
 [Original photograph and rights information](https://commons.wikimedia.org/wiki/File:Harry_Houdini.jpg) · [Library of Congress](https://www.loc.gov/pictures/resource/cph.3b01762/)
+
+# Else Lasker-Schüler
+
+Porträt, 1907. Fotografie ohne Urheberangabe. Quelle des Scans laut Wikimedia Commons: Jürgen Schebera, *Damals im Romanischen Café*, Ullstein. Gemeinfreies Original, 1558 × 2327 Pixel.
+
+Portrait, 1907. Photographer unknown. Wikimedia Commons identifies the original as public domain.
+
+[Porträt und Rechteangabe / Original and rights information](https://commons.wikimedia.org/wiki/File:ElseLaskerSch%C3%BCler1907.jpg)
+
+# Schwebebahn an der Döppersberger Brücke
+
+Ansichtskarte, Elberfeld, um 1900. Max Biegel, Elberfeld. Sammlung *10.000 Ansichtskarten von Deutschland um 1900*, Zeno.org, Nr. 20000680389. Gemeinfreies Original, 2197 × 1397 Pixel.
+
+Postcard showing the suspension railway at the Döppersberger Brücke in Elberfeld, circa 1900. Public domain.
+
+[Ansichtskarte und Rechteangabe / Original and rights information](https://commons.wikimedia.org/wiki/File:Wuppertal,_Nordrhein-Westfalen_-_Schwebebahn_an_der_D%C3%B6ppersberger_Br%C3%BCcke_%28Zeno_Ansichtskarten%29.jpg) · [Zeno.org](http://www.zeno.org/nid/20000680389)

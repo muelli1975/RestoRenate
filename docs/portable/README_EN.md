@@ -152,7 +152,7 @@ result as a new input.
 The status shows the processing stage, the device used and the elapsed time
 for each result.
 
-On first launch RestoRenate opens Harry Houdini from the `examples` folder.
+On first launch RestoRenate opens Harry Houdini from the `examples` folder. The same folder contains a 1907 portrait of Else Lasker-Schüler, an Elberfeld suspension railway postcard and the image credits in `CREDITS.md`.
 The image picker starts there and remembers your next input folder.
 Use “Save comparison” to the left of “After” to export the full frame at result resolution
 using the current divider position and output format. An active preview LUT is applied
