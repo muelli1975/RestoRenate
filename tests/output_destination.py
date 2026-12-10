@@ -26,12 +26,15 @@ def check_output_destination():
             try:
                 gui = app.Application(window)
                 assert gui.output_in_source.get()
-                assert gui.output_entry.get() == ''
+                examples = app.ROOT / 'examples'
+                assert gui.sources == [examples / 'Harry_Houdini.jpg']
+                assert gui.compare.before_image.size == (1420, 1111)
+                assert gui.output_entry.get() == str(examples / 'output')
                 assert gui.output_entry.instate(['readonly'])
 
                 with patch.object(app.filedialog, 'askopenfilename', return_value=str(first / 'image.png')) as dialog:
                     gui.choose_photo()
-                    assert dialog.call_args.kwargs['initialdir'] == str(app.ROOT)
+                    assert dialog.call_args.kwargs['initialdir'] == str(examples)
                 assert gui.output_entry.get() == str(first / 'output')
                 with patch.object(app.filedialog, 'askdirectory', return_value=str(second)) as dialog:
                     gui.choose_folder()
@@ -92,6 +95,7 @@ def check_output_destination():
             try:
                 gui = app.Application(window)
                 assert gui.output_in_source.get()
+                assert not gui.sources
                 with patch.object(app.filedialog, 'askdirectory', return_value=str(second)) as dialog:
                     gui.choose_folder()
                     assert dialog.call_args.kwargs['initialdir'] == str(first)
