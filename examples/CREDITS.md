@@ -69,3 +69,19 @@ Marion Post Wolcott fotografierte an einem Samstagabend im November 1939 in eine
 Marion Post Wolcott photographed the dancers on a Saturday evening in November 1939. The included PNG is a 1144 × 710 px detail with the edge of the negative visible. Library of Congress, Prints and Photographs Division, FSA/OWI Collection, LC-DIG-fsa-8c36090. Gemeinfrei / Public domain.
 
 [Aufnahme und Rechteangabe / Photograph and rights information](https://www.loc.gov/item/2017801848/) · [Digitalisat des Negativs / Scan of the negative](https://www.loc.gov/resource/fsa.8c36090/)
+
+# Else Lasker-Schüler als Prinz Jussuf / Else Lasker-Schüler as Prince Yussuf
+
+Atelier Becker & Maaß, Berlin, um 1910. Else Lasker-Schüler mit Flöte in der Rolle des Fakirs von Theben, 1912 als Frontispiz in *Mein Herz* veröffentlicht. Das Atelier wurde von der Fotografin Marie Boehm (1863–1953) geführt. Original-JPEG der verlinkten Commons-Fassung, 1000 × 1602 Pixel.
+
+Berlin studio portrait, circa 1910. Published as the frontispiece of *Mein Herz* in 1912. The archive credit is Becker & Maaß. Commons marks the image as public domain in the United States on the basis of its publication date.
+
+[Digitalisat und Rechteangabe / Image and rights](https://commons.wikimedia.org/wiki/File:Else_Lasker-Sch%C3%BCler_as_Prince_Yussuf.jpg) · [Ateliernachweis, Abb. 4.15 / Studio attribution, fig. 4.15](https://api.pageplace.de/preview/DT0400.9781501336164_A39024718/preview-9781501336164_A39024718.pdf#page=13) · [Ateliergeschichte / Studio history](https://fotogeschichte.info/bisher-erschienen/hefte-ab-176/176/tamara-block-marie-boehm-und-das-berliner-fotoatelier-becker-maass-1896-1933-forschung)
+
+# Warnschild am Kölner Dom / Warning sign at Cologne Cathedral
+
+Köln, 4. April 1945. Der US-Soldat Luther E. Boger liest ein Warnschild auf dem Weg zum Rhein. Dienstliche Aufnahme der U.S. Army. Digitale Bearbeitung der Commons-Fassung durch W.wolny. JPEG, 2119 × 1649 Pixel.
+
+Cologne, 4 April 1945. Corporal Luther E. Boger reads a warning sign on a street leading to the Rhine. Official U.S. Army photograph, public domain in the United States. Digital post-processing by Commons contributor W.wolny.
+
+[Foto, Originalbeschriftung und Rechteangabe / Image, original caption and rights](https://commons.wikimedia.org/wiki/File:Warning_sign_in_cologne.jpg)
