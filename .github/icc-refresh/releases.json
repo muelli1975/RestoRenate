@@ -1,0 +1,254 @@
+[
+  {
+    "tag": "v1.0-macos-preview",
+    "source": "1e70d53fd713443290ad1e01b2f01992cf118e32",
+    "id": 445299115,
+    "draft": true,
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "RestoRenate_macOS_AppleSilicon_Preview.zip",
+        "id": 759045743,
+        "digest": "677918c511bce3e56a24e7889790d9339a0954c0a917a6c088e69d0716d57f06",
+        "label": "RestoRenate_1.0_macOS_AppleSilicon.zip"
+      },
+      {
+        "name": "SHA256SUMS.txt",
+        "id": 759045730,
+        "digest": "e45bd4a96532d2d2bba6d5b6a8038142820cd921f88a6d813817faae4731de16",
+        "label": ""
+      }
+    ]
+  },
+  {
+    "tag": "v1.0-linux-preview",
+    "source": "671bbfc3ef7eada6c706e147c617770c54390458",
+    "id": 445267156,
+    "draft": true,
+    "prerelease": true,
+    "assets": [
+      {
+        "name": "RestoRenate_Linux_x64_Preview.tar.gz",
+        "id": 759045732,
+        "digest": "dc9ac7bbe455111be2dd046c05a116a529b1e6214398e6e895f44bd70084c1ce",
+        "label": "RestoRenate_1.0_Linux_x64.tar.gz"
+      },
+      {
+        "name": "SHA256SUMS.txt",
+        "id": 759045728,
+        "digest": "f9569ee9838a4635d51f913808eb3bdec64ca202de0369e657d3a3f56521bcf7",
+        "label": ""
+      }
+    ]
+  },
+  {
+    "tag": "v1.5",
+    "source": "2d43e0ff3ec8082dbb6d63de3f0412227f09f553",
+    "id": 472101076,
+    "draft": false,
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "RestoRenate_1.5_Linux_x64.tar.gz",
+        "id": 844951842,
+        "digest": "a89160bbe2912e02d2932bc37c91eb01e69030838c355e087ce515216506e764",
+        "label": ""
+      },
+      {
+        "name": "RestoRenate_1.5_macOS_AppleSilicon.zip",
+        "id": 844951834,
+        "digest": "16ec77effd1510dd9923861e05269e2a01fd124a14d18db05154172688eacc77",
+        "label": ""
+      },
+      {
+        "name": "RestoRenate_1.5_Windows_x64.zip",
+        "id": 844951841,
+        "digest": "dfdb8d1242b008c2e1fcfd78113d53e143a791ccc7b536fe8044cd1038e086aa",
+        "label": ""
+      },
+      {
+        "name": "SHA256SUMS.txt",
+        "id": 844951835,
+        "digest": "cf85aa6290f3ba5986f7afc790cb8e2ad7f0d93db42c8f6e9b1412e62c1995eb",
+        "label": ""
+      }
+    ]
+  },
+  {
+    "tag": "v1.4",
+    "source": "244835a05f2fc7a99badc936ab1ee629b85bc2c4",
+    "id": 453078965,
+    "draft": false,
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "RestoRenate_1.4_Linux_x64.tar.gz",
+        "id": 782989302,
+        "digest": "2571ff6fb9e8e9b28499967e8a95c56a2358a738b694f2b719c2bccaf49a6695",
+        "label": ""
+      },
+      {
+        "name": "RestoRenate_1.4_macOS_AppleSilicon.zip",
+        "id": 782989289,
+        "digest": "e3ee722a2a7241a27b51aeb61815d6c15a66f8d4ecabe413811e980c0f64e7f3",
+        "label": ""
+      },
+      {
+        "name": "RestoRenate_1.4_Windows_x64.zip",
+        "id": 782989291,
+        "digest": "9be6b071433941c557469c62a3d3679911f60e6e2f47992e63631baee803a9a5",
+        "label": ""
+      },
+      {
+        "name": "SHA256SUMS.txt",
+        "id": 782989298,
+        "digest": "b333216e385ac19cc79a7a497fa033f487946d0e6fd9f10ff1bb8c2c28c95b00",
+        "label": ""
+      }
+    ]
+  },
+  {
+    "tag": "v1.3",
+    "source": "f3426fd4da89f4ac8e308d482e9c75e300e51b14",
+    "id": 448515329,
+    "draft": false,
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "RestoRenate_1.3_Linux_x64.tar.gz",
+        "id": 759045783,
+        "digest": "9d7e57175f58341ed882237452e1053051da8f48d2b1d0b31a783504f1d2b244",
+        "label": ""
+      },
+      {
+        "name": "RestoRenate_1.3_macOS_AppleSilicon.zip",
+        "id": 759045780,
+        "digest": "ebb7661538e570b2e1a6e4840f30401960be4d6c7a92227af6bdbf56c2327f3e",
+        "label": ""
+      },
+      {
+        "name": "RestoRenate_1.3_Windows_x64.zip",
+        "id": 771964193,
+        "digest": "ea15daa9812596ccd552f12c31505d4ea686a36b325b07dfdcbaa2733b5bb86f",
+        "label": ""
+      },
+      {
+        "name": "SHA256SUMS.txt",
+        "id": 771964347,
+        "digest": "590ba8feb37be3c37747ef7c9a21d5e189ede089249fea140f7122e8265cf1a8",
+        "label": ""
+      }
+    ]
+  },
+  {
+    "tag": "v1.2",
+    "source": "b7f0c74064f1f628fba71450f22b2fb73cfcbd5e",
+    "id": 447399038,
+    "draft": false,
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "RestoRenate_1.2_Linux_x64.tar.gz",
+        "id": 759046050,
+        "digest": "dc96db726b6d77439bf75d8391a0e7a554948dd8c56ea271585e63be052c14c1",
+        "label": ""
+      },
+      {
+        "name": "RestoRenate_1.2_macOS_AppleSilicon.zip",
+        "id": 759046124,
+        "digest": "6bac89a2b05e97c6b73d6345959788c49744da6441798b66dd2f3a8a312a7e7c",
+        "label": ""
+      },
+      {
+        "name": "RestoRenate_1.2_Windows_x64.zip",
+        "id": 771964681,
+        "digest": "dacf0f839b47ed16bcc988404968a5ae522133e1e656214bb0bf12fbbd04887f",
+        "label": ""
+      },
+      {
+        "name": "SHA256SUMS.txt",
+        "id": 771964877,
+        "digest": "e9fef8a38c22ff0cb95c00d11aa913cba67eef03f9b64f79ffcb9590c9411234",
+        "label": ""
+      }
+    ]
+  },
+  {
+    "tag": "v1.1",
+    "source": "9459a4272f6f9749aa8dffa414076aaf44bd98ef",
+    "id": 446267952,
+    "draft": false,
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "RestoRenate_1.1_Linux_x64.tar.gz",
+        "id": 759046245,
+        "digest": "9aac9df650a8a8a5d7b7246b18348321a854c6a59f3a47a9ab088904e1361461",
+        "label": ""
+      },
+      {
+        "name": "RestoRenate_1.1_macOS_AppleSilicon.zip",
+        "id": 759046347,
+        "digest": "1c2c8067b915e7b03735f6532270a2ada9093ab0a65c61a1905d243f374b3b11",
+        "label": ""
+      },
+      {
+        "name": "RestoRenate_1.1_Windows_x64.zip",
+        "id": 771965166,
+        "digest": "b1a2990adccc5d4c3af953dceebea6823ec7c98a130b28458054d8ef300b5c77",
+        "label": ""
+      },
+      {
+        "name": "SHA256SUMS.txt",
+        "id": 771965339,
+        "digest": "19863bb7d8ae1db590464cc39dcc5b4927ca0ef7d38e670dae4a90f5db237a8b",
+        "label": ""
+      }
+    ]
+  },
+  {
+    "tag": "v1.0",
+    "source": "bafd8f4d67d3561927cb9ee57fc5d279425b3bff",
+    "id": 445238723,
+    "draft": false,
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "ddcolor_paper.onnx",
+        "id": 747278398,
+        "digest": "d637c9c5b68cf8d9801cbe4a1c504a492dd766736ad8bd2472a92ddaa026967d",
+        "label": ""
+      },
+      {
+        "name": "ddcolor_paper_LICENSE.txt",
+        "id": 747276723,
+        "digest": "ce560ea7d8f8c7d941f1059ed53ea40c92b5a732b4892e993414b1dd78bfcaae",
+        "label": ""
+      },
+      {
+        "name": "RestoRenate_1.0_Linux_x64_Preview.tar.gz",
+        "id": 759046564,
+        "digest": "dc9ac7bbe455111be2dd046c05a116a529b1e6214398e6e895f44bd70084c1ce",
+        "label": ""
+      },
+      {
+        "name": "RestoRenate_1.0_macOS_AppleSilicon_Preview.zip",
+        "id": 759046604,
+        "digest": "677918c511bce3e56a24e7889790d9339a0954c0a917a6c088e69d0716d57f06",
+        "label": ""
+      },
+      {
+        "name": "RestoRenate_1.0_Windows_x64.zip",
+        "id": 771965613,
+        "digest": "81c894f560d12d3c91904e2b9417d8add4cd6cec50151c03ae3baf888249ae5b",
+        "label": ""
+      },
+      {
+        "name": "SHA256SUMS.txt",
+        "id": 771965751,
+        "digest": "effd6ca2e1396155d5d37776f27fd97e98606a68dc89238a3fc6a48e89cefd50",
+        "label": ""
+      }
+    ]
+  }
+]
