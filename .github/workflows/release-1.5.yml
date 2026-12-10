@@ -1,6 +1,7 @@
 name: Publish RestoRenate 1.5
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths: ['.github/workflows/release-1.5.yml']
@@ -15,7 +16,7 @@ concurrency:
 
 jobs:
   release:
-    if: github.event.head_commit.message == 'Release RestoRenate 1.5'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'Release RestoRenate 1.5')
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
@@ -83,6 +84,10 @@ jobs:
           release=$(release_info)
           if [[ "$release" == '{}' ]]; then
             gh release create "$tag" dist/* --target "$GITHUB_SHA" --title "RestoRenate 1.5" --notes-file "$notes" --draft
+          elif jq -e '.draft == false' <<< "$release" >/dev/null; then
+            test "$(gh api "repos/$GH_REPO/branches/main" --jq '.commit.sha')" = "$GITHUB_SHA"
+            python3 scripts/release_assets.py dist "$notes"
+            exit 0
           else
             jq -e --arg sha "$GITHUB_SHA" '
               .draft and .target_commitish == $sha

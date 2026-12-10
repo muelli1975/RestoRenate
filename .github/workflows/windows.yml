@@ -57,6 +57,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'LUT check failed' }
           & "$root/runtime/python/python.exe" tests/edit_models.py $root
           if ($LASTEXITCODE -ne 0) { throw 'Edit model checks failed' }
+          & "$root/runtime/python/python.exe" tests/test_import_profiles.py --package $root
+          if ($LASTEXITCODE -ne 0) { throw 'Packaged photo import checks failed' }
           & "$root/runtime/python/python.exe" tests/export_formats.py $root
           if ($LASTEXITCODE -ne 0) { throw 'Export format checks failed' }
       - uses: actions/upload-artifact@v4

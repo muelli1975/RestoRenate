@@ -12,7 +12,7 @@ internal = root / '_internal'
 sys.path[:0] = [str(internal), str(root)]
 
 from comparison import compose_comparison
-from imaging import FORMATS, exiftool_executable, normalize_output_format, save_result
+from imaging import FORMATS, exiftool_executable, normalize_output_format, open_photo, save_result
 
 
 def quantization(image, quality):
@@ -26,22 +26,26 @@ def quantization(image, quality):
 assert list(FORMATS) == ['PNG', 'JPEG 90', 'JPEG 95', 'TIFF', 'AVIF', 'WebP Standard', 'WebP verlustfrei']
 assert normalize_output_format('JPEG 95 · 4:4:4') == 'JPEG 95'
 
-for filename, size in (
-    ('Harry_Houdini.jpg', (1420, 1111)),
-    ('Else_Lasker-Schueler_1907.jpg', (1558, 2327)),
-    ('Schwebebahn_Elberfeld.jpg', (2197, 1397)),
-    ('Parkpop_Den_Haag_1981.jpg', (3676, 2427)),
-    ('Walter_Hasenclever_1917.jpg', (1104, 1281)),
-    ('Karin_Stilke_Federhut.jpg', (762, 1000)),
-    ('Castiglione_Scherzo_di_Follia.jpg', (2548, 3804)),
-    ('Frida_Kahlo_1932.jpg', (694, 1000)),
-    ('Schiphol_Modeschau_1950.jpg', (2543, 3265)),
-    ('Clarksdale_Jitterbug_1939.png', (1144, 710)),
-):
-    with Image.open(root / 'test' / filename) as example:
+examples = {
+    'Harry_Houdini.jpg': (1420, 1111),
+    'Else_Lasker-Schueler_1907.jpg': (1558, 2327),
+    'Schwebebahn_Elberfeld.jpg': (2197, 1397),
+    'Parkpop_Den_Haag_1981.jpg': (3676, 2427),
+    'Walter_Hasenclever_1917.jpg': (1104, 1281),
+    'Karin_Stilke_Federhut.jpg': (762, 1000),
+    'Castiglione_Scherzo_di_Follia.jpg': (2548, 3804),
+    'Frida_Kahlo_1932.jpg': (694, 1000),
+    'Schiphol_Modeschau_1950.jpg': (2543, 3265),
+    'Clarksdale_Jitterbug_1939.png': (1144, 710),
+}
+sample_folder = root / 'test'
+assert {p.name for p in sample_folder.iterdir() if p.is_file()} == {*examples, 'CREDITS.md'}
+for filename, size in examples.items():
+    with Image.open(sample_folder / filename) as example:
         assert example.format == Image.registered_extensions()[Path(filename).suffix], filename
         assert example.size == size, filename
-        example.load()
+    with open_photo(sample_folder / filename)[0] as photo:
+        assert photo.mode == 'RGB' and photo.size == size, filename
 
 with Image.new('RGB', (4, 3), 'red') as before, Image.new('RGB', (8, 6), 'blue') as after:
     for fraction, split in [(0, 0), (0.25, 2), (0.5, 4), (1, 8)]:

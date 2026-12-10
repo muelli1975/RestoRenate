@@ -6,7 +6,15 @@ import unittest
 
 from PIL import Image, ImageCms
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+if __name__ == '__main__' and '--package' in sys.argv:
+    option = sys.argv.index('--package')
+    internal = Path(sys.argv.pop(option + 1)).resolve() / '_internal'
+    sys.argv.pop(option)
+    if not (internal / 'imaging.py').is_file():
+        raise FileNotFoundError(internal / 'imaging.py')
+    sys.path.insert(0, str(internal))
+else:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from imaging import SRGB, open_photo
 
 
@@ -22,6 +30,12 @@ class ImportProfileTests(unittest.TestCase):
         image = Image.new('L', (8, 8), 93)
         with self.assertNoLogs('imaging', level='WARNING'):
             result = round_trip(image, 'JPEG', SRGB.tobytes())
+        self.assertEqual(result.tobytes(), image.convert('RGB').tobytes())
+
+    def test_gray_jpeg_without_profile(self):
+        image = Image.new('L', (8, 8), 93)
+        with self.assertNoLogs('imaging', level='WARNING'):
+            result = round_trip(image, 'JPEG', None)
         self.assertEqual(result.tobytes(), image.convert('RGB').tobytes())
 
     def test_lab_profile_is_applied(self):

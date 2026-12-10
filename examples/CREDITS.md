@@ -69,11 +69,3 @@ Marion Post Wolcott fotografierte an einem Samstagabend im November 1939 in eine
 Marion Post Wolcott photographed the dancers on a Saturday evening in November 1939. The included PNG is a 1144 × 710 px detail with the edge of the negative visible. Library of Congress, Prints and Photographs Division, FSA/OWI Collection, LC-DIG-fsa-8c36090. Gemeinfrei / Public domain.
 
 [Aufnahme und Rechteangabe / Photograph and rights information](https://www.loc.gov/item/2017801848/) · [Digitalisat des Negativs / Scan of the negative](https://www.loc.gov/resource/fsa.8c36090/)
-
-# Mata Hari bei einem Auftritt / Mata Hari performing, um 1907
-
-Gewünschte Aufnahme, 1372 × 1982 Pixel. Die deutsche Wikipedia führt den Urheber als unbekannt und kennzeichnet das Bild als „vermutlich gemeinfrei“. Die eingebetteten Metadaten nennen Associated Press als Bildagentur. Ein eindeutiger Gemeinfreiheitsnachweis für diese Aufnahme steht aus. Die Datei ist deshalb für die Auswahl vorgemerkt und wird nicht mitgeliefert.
-
-Requested portrait, circa 1907. The German Wikipedia lists the photographer as unknown and public-domain status as presumed. The embedded credit names Associated Press. Distribution is pending confirmation of the photograph’s public-domain status.
-
-[Dateibeschreibung und Rechtehinweis / File and rights information](https://de.wikipedia.org/wiki/Datei:Mata_hari_1907.jpg) · [Original-JPEG](https://upload.wikimedia.org/wikipedia/de/d/df/Mata_hari_1907.jpg)
