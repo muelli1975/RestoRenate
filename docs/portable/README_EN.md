@@ -67,7 +67,8 @@ variants, the fixed seed is incremented by one per variant for each image.
 The prompt for the next job can be edited while
 the current job runs.
 “Cancel” ends the current job. “Stop after image” or “Stop after variant”
-lets the current result finish. A completion sound plays after a successful job.
+lets the current result finish. This option is available while another image or variant
+remains. A completion sound plays after a successful job.
 
 ## Methods and hardware
 

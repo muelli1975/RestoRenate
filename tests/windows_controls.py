@@ -6,6 +6,7 @@ from queue import Queue
 import sys
 from threading import Event, Thread
 from time import monotonic, sleep
+from unittest.mock import patch
 import tkinter as tk
 from tkinter import font, ttk
 
@@ -126,6 +127,34 @@ def check_native_menus(gui):
             assert any(r >= 175 and 115 <= g < r and b < g - 25 for r, g, b in screenshot.convert('RGB').getdata())
 
 
+def check_stop_after_result(gui):
+    gui.action = 'run'
+    gui.busy(True)
+    try:
+        # Process the real queue without registering a second periodic poll.
+        with patch.object(gui.window, 'after'):
+            gui.events.put(('begin', None))
+            gui.poll()
+            assert gui.stop_button.instate(['disabled'])
+            for more_results in (False, True, False):
+                assert gui.begin_result(more_results)
+                gui.events.put(('image_started', monotonic()))
+                gui.poll()
+                assert gui.stop_button.instate(['!disabled' if more_results else 'disabled'])
+                assert gui.start_button.instate(['!disabled'])
+            gui.stop()  # A late click during the final result must be harmless.
+            assert not gui.stop_after.is_set()
+            assert gui.begin_result(True)
+            gui.stop()
+            assert gui.stop_after.is_set() and not gui.begin_result(False)
+    finally:
+        gui.more_results = False
+        gui.stop_after.clear()
+        gui.image_started = None
+        gui.action = None
+        gui.busy(False)
+
+
 def check_closed_upscaler(gui):
     window, button = gui.window, gui.upscale_options
     previous_size, previous_upscaler = gui.size.get(), gui.upscaler.get()
@@ -183,6 +212,7 @@ try:
     assert style.lookup('Vertical.TScrollbar', 'arrowcolor') == app.MUTED
     assert style.lookup('Vertical.TScrollbar', 'background', ('active',)) == app.HOVER_BG
     check_field_focus(gui, native_focus)
+    check_stop_after_result(gui)
     check_closed_upscaler(gui)
     check_native_menus(gui)
 finally:

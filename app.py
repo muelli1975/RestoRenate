@@ -10,7 +10,7 @@ from pathlib import Path
 from queue import Empty, Queue
 import secrets
 import sys
-from threading import Event, Thread
+from threading import Event, Lock, Thread
 import time
 import tkinter as tk
 from tkinter import filedialog, font, messagebox, simpledialog, ttk
@@ -292,6 +292,8 @@ class Application:
         self.seed_value = tk.StringVar(value='')
         self.events = Queue()
         self.cancelled, self.stop_after = Event(), Event()
+        self.stop_lock = Lock()
+        self.more_results = False
         self.preload_cancelled = None
         self.preload_progress = None
         self.preload_download_paths = frozenset()
@@ -2077,18 +2079,26 @@ class Application:
             text=translate('Abbrechen') if value else 'Start',
             state='disabled' if (self.cancelled.is_set() if value else self.preload_installing) else 'normal',
         )
-        self.stop_button.configure(
-            text=self.stop_label(),
-            state='normal' if value and self.action == 'run' else 'disabled',
-        )
+        self.stop_button.configure(text=self.stop_label(), state='disabled')
         self.update_seed()
         self.navigation()
 
     def stop_label(self):
         return translate('Nach Variante stoppen') if self.current_method not in NO_PROMPT and self.variant_count > 1 else translate('Nach Bild stoppen')
 
+    def begin_result(self, more_results):
+        # Decide the click and the transition to the final result under the same lock.
+        with self.stop_lock:
+            if self.stop_after.is_set() or self.cancelled.is_set():
+                return False
+            self.more_results = more_results
+            return True
+
     def stop(self):
-        self.stop_after.set()
+        with self.stop_lock:
+            if not self.more_results or self.cancelled.is_set():
+                return
+            self.stop_after.set()
         self.stop_button.configure(text=translate('Stopp vorgemerkt'), state='disabled')
 
     def notify_setup(self, text):
@@ -2157,7 +2167,7 @@ class Application:
                     seeds = random_source.sample(range(2**63 - 1), variants)
                 staged_id = secrets.token_hex(16)
                 for variant, seed in enumerate(seeds, 1):
-                    if self.stop_after.is_set() or self.cancelled.is_set():
+                    if not self.begin_result(index < len(sources) or variant < variants):
                         break
                     prefix = translate('Bild {0}/{1}', index, len(sources))
                     if variants > 1:
@@ -2217,6 +2227,8 @@ class Application:
             else:
                 self.events.put(('error', str(exc)))
         finally:
+            with self.stop_lock:
+                self.more_results = False
             try:
                 if self.cancelled.is_set():
                     self.backend.close()
@@ -2247,14 +2259,15 @@ class Application:
                 elif kind == 'begin':
                     self.action = 'run'
                     self.progress_bar.set(None)
-                    if not self.cancelled.is_set() and not self.stop_after.is_set():
-                        self.stop_button.configure(text=self.stop_label(), state='normal')
                 elif kind == 'progress':
                     self.progress_bar.set(value)
                 elif kind == 'device':
                     self.device.set_message(*value)
                 elif kind == 'image_started':
                     self.image_started = value
+                    if self.action == 'run' and not self.stop_after.is_set():
+                        enabled = self.more_results and not self.cancelled.is_set()
+                        self.stop_button.configure(state='normal' if enabled else 'disabled')
                 elif kind == 'result':
                     self.progress_bar.set(100)
                     self.update_elapsed()

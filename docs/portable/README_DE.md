@@ -76,7 +76,8 @@ lesen. Bei mehreren Varianten zählt die App vom festen Seed aus pro Bild
 jeweils um eins hoch. Während eines Auftrags lässt sich
 der Prompt für den nächsten Auftrag bearbeiten. „Abbrechen“ beendet den
 laufenden Auftrag. „Nach Bild stoppen“ beziehungsweise „Nach Variante
-stoppen“ lässt das aktuelle Ergebnis fertig werden. Nach einem erfolgreich
+stoppen“ lässt das aktuelle Ergebnis fertig werden und ist verfügbar, solange
+noch ein weiteres Bild oder eine weitere Variante folgt. Nach einem erfolgreich
 abgeschlossenen Auftrag ertönt der Abschlusston.
 
 ## Verfahren und Hardware
