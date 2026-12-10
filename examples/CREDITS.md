@@ -39,3 +39,11 @@ Hugo Erfurth, 1917. Gemeinfreies Porträt / Public-domain portrait, 1104 × 1281
 Guillermo Kahlo, 16. Oktober 1932 / 16 October 1932. Gemeinfreies Porträt / Public-domain portrait, 694 × 1000 px. Bildquelle / Image source: Museo Frida Kahlo, via Wikimedia Commons.
 
 [Porträt und Bildnachweis / Photograph and credits](https://commons.wikimedia.org/wiki/File:Guillermo_Kahlo,_Frida_Kahlo,_1932.jpg)
+
+# Karin Stilke mit Federhut / Karin Stilke in a feathered hat
+
+Imre von Santhò fotografierte Karin Stilke mit einem breitrandigen schwarzen Filzhut mit Federflügel (Hutmodell Piorkowska-Kutz), Berlin, 1936–1945. Museum für Kunst und Gewerbe Hamburg, Schenkung Karin Stilke, Inv. P1995.231. Das Museum kennzeichnet die Aufnahme als gemeinfrei. Für die Beispielsammlung ausgewählt. Die Bilddatei steht noch aus.
+
+Fashion photograph by Imre von Santhò, Berlin, 1936–1945. Gift of Karin Stilke. The museum marks the image as public domain. Selected for the collection, pending inclusion of the image file.
+
+[Aufnahme und Rechteangabe / Photograph and rights information](https://www.mkg-hamburg.de/object/dc00045069)
