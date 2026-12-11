@@ -552,5 +552,27 @@
       "revision": "f24b3061b7f350b81e1907bdcfc27f71fb4ff3f3",
       "source_path": "torch_cache/checkpoints/dinov2_vitl14_pretrain.pth"
     }
+  ],
+  "mini-photo-colorizer-v3": [
+    {
+      "path": "models/colorization/mini_photo_colorizer_v3.onnx",
+      "size": 16039257,
+      "sha256": "911fb777328fcfbeeb89cc25dca70092cf2de4686ede1edd44a8ccebc89ea341",
+      "url": "https://huggingface.co/User-2468/mini-unet-colorizer/resolve/cb6993c9d8e03aa99c2717f5a20f0c7fb7ac2c5c/colorizer.onnx"
+    }
+  ],
+  "pixrestore-s": [
+    {
+      "path": "models/pixrestore/pixrestore-s.safetensors",
+      "size": 128709340,
+      "sha256": "13c10ca30fa865977de393457e731db9f2469159dbd69c85fb3c79b3edf06895",
+      "url": "https://huggingface.co/VCLab-PolyU/PixRestore/resolve/a5fe719a0c517422cff9f7a4895ab303e2320d51/pixrestore-s/clean_weights/ema_model.safetensors"
+    },
+    {
+      "path": "models/pixrestore/dinov2_vits14_pretrain.pth",
+      "size": 88283115,
+      "sha256": "b938bf1bc15cd2ec0feacfe3a1bb553fe8ea9ca46a7e1d8d00217f29aef60cd9",
+      "url": "https://dl.fbaipublicfiles.com/dinov2/dinov2_vits14/dinov2_vits14_pretrain.pth"
+    }
   ]
 }

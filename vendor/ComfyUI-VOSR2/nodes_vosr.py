@@ -77,7 +77,9 @@ class VOSR2Upscale(io.ComfyNode):
 class VOSR2Extension(ComfyExtension):
     @override
     async def get_node_list(self) -> list[type[io.ComfyNode]]:
+        from .pixrestore_node import PixRestoreS
         return [
+            PixRestoreS,
             VOSR2ModelLoader,
             VOSR2Upscale,
         ]

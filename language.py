@@ -320,6 +320,8 @@ ENGLISH = {
     'Kolorieren · DDColor ModelScope': 'Colorize · DDColor ModelScope',
     'Kolorieren · DDColor Paper': 'Colorize · DDColor Paper',
     'Kolorieren · DDColor Artistic': 'Colorize · DDColor Artistic',
+    'Kolorieren · Mini Photo Colorizer v3': 'Colorize · Mini Photo Colorizer v3',
+    '{0} wird eingerichtet …': 'Setting up {0} …',
     'Kolorieren · DDColor Tiny': 'Colorize · DDColor Tiny',
     'Kolorieren · DeOldify Stable': 'Colorize · DeOldify Stable',
     'Kolorieren · DeOldify Artistic': 'Colorize · DeOldify Artistic',

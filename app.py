@@ -34,10 +34,10 @@ from portable_setup import (AMD, COMPUTE_DEVICES, CPU, DEFAULT_COMPUTE, GPU_HINT
 from nunchaku_setup import NUNCHAKU_CAPABILITIES, NUNCHAKU_GPU_REQUIRED
 from preload_models import PreloadProgress, choose_preloads, format_download_size, preload_label
 from methods import (CLEARREALITY, COLORIZATION_METHODS, COLORIZATION_NAMES, CPU_METHODS, DDCOLOR, DEFAULT_METHOD, LANCZOS, LICENSES,
-                     METHODS, METHOD_MENU_SECTIONS, MICROSOFT, NATIVE_METHODS, NO_PROMPT, QWEN2509_NUNCHAKU,
+                     METHODS, METHOD_MENU_SECTIONS, MICROSOFT, PIXRESTORE, NATIVE_METHODS, NO_PROMPT, QWEN2509_NUNCHAKU,
                      TWO_IMAGE_METHODS, UPSCALE_LICENSES, UPSCALE_MENU_SECTIONS, UPSCALERS, UPSCALING, VOSR2,
                      available_methods, resolve_upscaler, uses_comfy)
-from sizes import (CUSTOM_SIZES, MAX_SIDE, NO_RESCALE, SIZE_CHOICES, ULTRA_HD, method_size,
+from sizes import (CUSTOM_SIZES, MAX_SIDE, NO_RESCALE, SAME_SIZE, SIZE_CHOICES, ULTRA_HD, method_size,
                    needs_enlargement, output_size, restoration_size, size_choices)
 from photo_colors import Colorizer
 from progress_track import ProgressTrack
@@ -335,9 +335,9 @@ class Application:
         saved_scales = processing.get('scaling')
         self.scaling = {}
         if isinstance(saved_scales, dict):
-            self.scaling = {key: saved_scales[key] for key in ('restoration', 'colorization', UPSCALING)
+            self.scaling = {key: saved_scales[key] for key in ('restoration', 'colorization', UPSCALING, PIXRESTORE)
                             if isinstance(saved_scales.get(key), dict)}
-        self.size_ids = {translate(choice): choice for choice in SIZE_CHOICES}
+        self.size_ids = {translate(choice): choice for choice in (*SIZE_CHOICES, SAME_SIZE)}
         self.size, self.side_pixels, self.upscaler = tk.StringVar(), tk.StringVar(), tk.StringVar()
         self.inactive_upscaler = tk.StringVar(value=translate('Aus'))
         self.dimensions = tk.StringVar()
@@ -518,7 +518,7 @@ class Application:
         self.upscale_menu = SelectionMenu(self.upscale_options, self.upscaler, **dict(menu_colors, disabledforeground=GOLD))
         self.upscale_options.configure(menu=self.upscale_menu)
         self.upscale_options.grid(row=1, column=0, sticky='ew', padx=(0, field_gap))
-        self.upscale_hints = ModelHints(self.upscale_options, lambda: self.upscaler.get() if self.size_choice() != NO_RESCALE else None, lambda: self.language)
+        self.upscale_hints = ModelHints(self.upscale_options, lambda: self.upscaler.get() if self.can_select_upscaler() else None, lambda: self.language)
         self.upscale_hints.bind_menu(self.upscale_menu)
         self.refresh_upscale_menu()
         size_row = tk.Frame(scaling, bg=PANEL)
@@ -1501,6 +1501,8 @@ class Application:
 
     def scaling_group(self):
         method = self.current_method
+        if method == PIXRESTORE:
+            return PIXRESTORE
         if method in COLORIZATION_METHODS:
             return 'colorization'
         return UPSCALING if method == UPSCALING else 'restoration'
@@ -1557,9 +1559,12 @@ class Application:
             photo = ' · ' + translate('Bild {0}/{1}', self.sources.index(self.preview_source) + 1, len(self.sources))
         self.dimensions.set(translate('Eingabe {0} × {1} px · {2}{3}', input_width, input_height, output, photo))
 
+    def can_select_upscaler(self):
+        return self.current_method != PIXRESTORE and self.size_choice() != NO_RESCALE
+
     def update_size_controls(self):
         self.size_widget.configure(values=tuple(map(translate, size_choices(self.current_method))))
-        rescale = self.size_choice() != NO_RESCALE
+        rescale = self.can_select_upscaler()
         self.upscale_options.configure(
             textvariable=self.upscaler if rescale else self.inactive_upscaler,
             state='disabled' if self.action or not rescale else 'normal',
@@ -1598,7 +1603,7 @@ class Application:
         self.stop_button.configure(text=self.stop_label())
         self.microsoft_options.grid_remove()
         self.prompt_heading.set(translate('Restaurierung') if method == MICROSOFT else 'Prompt')
-        if method in NATIVE_METHODS:
+        if method in NATIVE_METHODS or method == PIXRESTORE:
             self.prompt_heading_widget.grid_remove()
         else:
             self.prompt_heading_widget.grid()
@@ -2078,7 +2083,7 @@ class Application:
         self.update_output_controls()
         self.size_widget.configure(state='disabled' if value else 'readonly')
         self.update_microsoft_colorization()
-        self.upscale_options.configure(state='disabled' if value or self.size_choice() == NO_RESCALE else 'normal')
+        self.upscale_options.configure(state='disabled' if value or not self.can_select_upscaler() else 'normal')
         self.format_widget.configure(state='disabled' if value else 'readonly')
         self.start_button.configure(
             text=translate('Abbrechen') if value else 'Start',
@@ -2468,7 +2473,7 @@ class Application:
         self.prompt_heading.set(translate('Restaurierung') if self.current_method == MICROSOFT else 'Prompt')
         self.preset_widget.configure(values=self.preset_names())
         self.preset.set(self.preset_labels.get(preset, translate(preset)))
-        self.size_ids = {translate(choice): choice for choice in SIZE_CHOICES}
+        self.size_ids = {translate(choice): choice for choice in (*SIZE_CHOICES, SAME_SIZE)}
         self.size.set(translate(size))
         self.inactive_upscaler.set(translate('Aus'))
         self.update_size_controls()

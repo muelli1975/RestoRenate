@@ -32,7 +32,7 @@ from method_graphs import (
 )
 from methods import (COLORIZATION_METHODS, DEFAULT_METHOD, FIBO2_TURBO, FIRERED_METHODS, FLUX2, FLUX3,
                      FLUX_METHODS, LANCZOS,
-                     METHOD_FILENAME_LABELS, MICROSOFT, NATIVE_METHODS, NUNCHAKU_LOADER, QWEN_METHODS, REALESRGAN,
+                     METHOD_FILENAME_LABELS, MICROSOFT, PIXRESTORE, NATIVE_METHODS, NUNCHAKU_LOADER, QWEN_METHODS, REALESRGAN,
                      SEEDVR2, UPSCALE_FILENAME_LABELS, UPSCALE_FILES, UPSCALE_SCALES, VOSR2,
                      TWO_IMAGE_METHODS, UPSCALING, model_files, resolve_upscaler)
 from portable_setup import SetupCancelled, contained
@@ -63,6 +63,7 @@ PHASES = {
     'ImageUpscaleWithModel': 'Bild wird hochskaliert',
     'VOSR2ModelLoader': 'Upscaler wird geladen',
     'VOSR2Upscale': 'Bild wird hochskaliert',
+    'PixRestoreS': 'Bild wird bearbeitet',
     'SeedVR2Preprocess': 'Hochskalierung wird vorbereitet',
     'SeedVR2PostProcessing': 'Hochskalierung wird abgeschlossen',
     'VAEEncodeTiled': 'Bild wird kodiert',
@@ -73,6 +74,7 @@ SAMPLER_NODES = ('KSampler', 'SamplerCustomAdvanced')
 STEP_UNITS = {
     'KSampler': 'Schritt', 'SamplerCustomAdvanced': 'Schritt', 'ImageUpscaleWithModel': 'Kachel',
     'VOSR2Upscale': 'Kachel',
+    'PixRestoreS': 'Kachel',
     'FotoRestaurierungMicrosoft': 'Phase', 'FotoRestaurierungGesichter': 'Phase',
 }
 VOSR_PHASES = {'decode': 'Bild wird dekodiert', 'color_alignment': 'Farben werden angeglichen'}
@@ -376,7 +378,7 @@ def restore(client, models, source, folder, output_format, exiftool, prompt, see
         return save_result(result, source, folder, output_format, dpi, exiftool,
                            settings=settings, graph=graph, definitions=definitions, labels=labels)
 
-    native = method in NATIVE_METHODS
+    native = method in NATIVE_METHODS or method == PIXRESTORE
     if native:
         if method in COLORIZATION_METHODS:
             status(translate('Bild wird koloriert …'))
@@ -386,7 +388,7 @@ def restore(client, models, source, folder, output_format, exiftool, prompt, see
             prepared = original
         crop = (0, 0, *prepared.size)
         record['working_size'] = prepared.size
-        if upscaler == LANCZOS or not needs_enlargement(prepared.size, expected):
+        if method != PIXRESTORE and (upscaler == LANCZOS or not needs_enlargement(prepared.size, expected)):
             with prepared:
                 return export(prepared, LANCZOS if prepared.size != expected else None)
     else:
@@ -444,6 +446,14 @@ def restore(client, models, source, folder, output_format, exiftool, prompt, see
             model_name = models[key]
         if native:
             graph = standalone_upscale_graph(name)
+            if method == PIXRESTORE:
+                preview = graph[RESULT_NODE]['inputs']
+                graph['41'] = {'class_type': 'PixRestoreS', 'inputs': {
+                    'image': preview['images'], 'model': models['pixrestore'],
+                    'width': expected[0], 'height': expected[1], 'seed': 42,
+                }}
+                preview['images'] = ['41', 0]
+                model_name = None
         else:
             graph = restoration_graph(method, models, name, record['working_size'], crop, prompt, seed, scratches, faces,
                                       second_image=reference.name if reference is not None else None)
@@ -455,7 +465,7 @@ def restore(client, models, source, folder, output_format, exiftool, prompt, see
                 append_vosr2(graph, model_name, scale, upscale_seed)
             else:
                 append_upscale(graph, model_name)
-        if choice != NO_RESCALE:
+        if choice != NO_RESCALE and method != PIXRESTORE:
             set_output_size(graph, RESULT_NODE, expected)
         timing['prepare'] = round(time.monotonic() - started, 2)
         graph_started = time.monotonic()

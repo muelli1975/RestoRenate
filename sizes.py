@@ -4,9 +4,10 @@ from math import ceil, floor, sqrt
 
 from language import translate
 from methods import (COLORIZATION_METHODS, FIBO2_TURBO, FLUX_METHODS, GGUF_METHODS, MICROSOFT,
-                     NATIVE_METHODS, QWEN2509_NUNCHAKU, UPSCALING)
+                     NATIVE_METHODS, PIXRESTORE, QWEN2509_NUNCHAKU, UPSCALING)
 
 NO_RESCALE = 'Ohne Nachskalierung'
+SAME_SIZE = '1×'
 DOUBLE_SIZE = '2×'
 QUADRUPLE_SIZE = '4×'
 FULL_HD = '1080 px Bildhöhe'
@@ -28,12 +29,16 @@ KONTEXT_RESOLUTIONS = (
 
 
 def size_choices(method):
+    if method == PIXRESTORE:
+        return (SAME_SIZE, DOUBLE_SIZE, QUADRUPLE_SIZE)
     return SIZE_CHOICES[1:] if method == UPSCALING else SIZE_CHOICES
 
 
 def method_size(method, requested):
     if requested in size_choices(method):
         return requested
+    if method == PIXRESTORE:
+        return SAME_SIZE
     return NO_RESCALE if method in COLORIZATION_METHODS else ULTRA_HD
 
 
@@ -72,7 +77,7 @@ def restoration_canvas(original, method):
 
 
 def restoration_size(original, method):
-    if method in NATIVE_METHODS:
+    if method in NATIVE_METHODS or method == PIXRESTORE:
         return original
     if method == MICROSOFT:
         return limited_size(original, max_side=2048)
@@ -96,7 +101,7 @@ def needs_enlargement(current, target):
 
 def output_size(original, choice=ULTRA_HD, side_pixels=2160, *, method):
     width, height = original
-    if choice == NO_RESCALE:
+    if choice in (NO_RESCALE, SAME_SIZE):
         result = restoration_size(original, method)
     else:
         if choice in (DOUBLE_SIZE, QUADRUPLE_SIZE):

@@ -343,8 +343,8 @@ def check_layout(source, language):
             assert gui.processing_menu.entrycget(1, 'label') == app.translate('Detailrekonstruktion')
             menu = gui.method_menu
             headings = ('Bearbeiten', 'Kolorieren', 'Nur hochskalieren') if language == 'de' else ('Edit', 'Colorize', 'Upscale only')
-            assert menu_labels(menu) == [headings[0], METHODS[FIBO2_TURBO], 'FireRed', 'FLUX', METHODS[MICROSOFT],
-                                         'Qwen', headings[1], 'DDColor', 'DeOldify', headings[2]]
+            assert menu_labels(menu) == [headings[0], METHODS[FIBO2_TURBO], 'FireRed', 'FLUX', METHODS[MICROSOFT], 'PixRestore-S',
+                                         'Qwen', headings[1], 'DDColor', 'DeOldify', 'Mini Photo Colorizer v3', headings[2]]
             assert menu.entrycget(headings[0], 'state') == menu.entrycget(headings[1], 'state') == 'disabled'
             assert all(str(menu.entrycget(heading, 'activebackground')) == str(menu.cget('background'))
                        for heading in headings[:2])

@@ -13,7 +13,7 @@ import uuid
 
 from language import translate
 from cpu_threads import THREAD_VARIABLES, choose_cpu_threads, cpu_thread_override
-from methods import DEFAULT_METHOD, GGUF_METHODS, MICROSOFT, QWEN2509_NUNCHAKU, VOSR2
+from methods import DEFAULT_METHOD, GGUF_METHODS, MICROSOFT, PIXRESTORE, QWEN2509_NUNCHAKU, VOSR2
 from microsoft_setup import NODE_NAME
 from nunchaku_setup import NUNCHAKU_NODE
 from portable_setup import (CPU, GGUF_NODE, GPU_HINTS, NVIDIA, ROOT, VOSR2_NODE, SetupCancelled,
@@ -70,7 +70,7 @@ class Backend:
         atexit.register(self.close)
 
     def start(self, paths, notify=print, cancelled=lambda: False, method=DEFAULT_METHOD, upscaler=None):
-        vosr2 = upscaler == VOSR2
+        vosr2 = upscaler == VOSR2 or method == PIXRESTORE
         if (self.process is not None and self.process.poll() is None and
                 self.method == method and self.vosr2 == vosr2):
             return self.url

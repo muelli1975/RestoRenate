@@ -22,7 +22,7 @@ import zipfile
 from language import translate
 from download_https import open_download
 from methods import (COLORIZATION_METHODS, DEFAULT_METHOD, GGUF_METHODS, MICROSOFT,
-                     QWEN2509_NUNCHAKU, VOSR2, model_specs, resolve_upscaler, uses_comfy)
+                     PIXRESTORE, QWEN2509_NUNCHAKU, VOSR2, model_specs, resolve_upscaler, uses_comfy)
 from nunchaku_setup import (NUNCHAKU_GPU_REQUIRED, install_nunchaku, nunchaku_ready)
 from microsoft_setup import install_microsoft, microsoft_ready
 from portable_paths import CODE, ROOT
@@ -53,7 +53,7 @@ GGUF_NODE = 'ComfyUI-GGUF'
 GGUF_PACKAGE = 'gguf==0.19.0'
 GGUF_SETUP = '6ea2651e7df66d7585f6ffee804b20e92fb38b8a/' + GGUF_PACKAGE
 VOSR2_NODE = 'ComfyUI-VOSR2'
-VOSR2_SETUP = '6a21810b3f4f1a0ffc477c55330db0ac03c671f0-restorenate2'
+VOSR2_SETUP = '6a21810b3f4f1a0ffc477c55330db0ac03c671f0-restorenate3'
 RECEIPTS_LOCK = threading.RLock()
 DOWNLOAD_LOCKS = {}
 DOWNLOAD_LOCKS_GUARD = threading.Lock()
@@ -151,6 +151,7 @@ class Setup:
         self.method = method
         self.faces = method == MICROSOFT and faces
         self.upscaler = resolve_upscaler(method, upscaler)
+        self.needs_restoration_nodes = method == PIXRESTORE or self.upscaler == VOSR2
         self.comfy = uses_comfy(method, self.upscaler)
         optional = json.loads((code / 'method_downloads.json').read_text(encoding='utf-8'))
         if UNIX_RUNTIME and method == MICROSOFT:
@@ -535,7 +536,7 @@ class Setup:
         return (not paths or not self.runtime_ready()
                 or self.backend_state.get('dependencies_signature') != self.signature
                 or (self.method in GGUF_METHODS and not self.gguf_ready(paths[1]))
-                or (self.upscaler == VOSR2 and not self.vosr2_ready(paths[1]))
+                or (self.needs_restoration_nodes and not self.vosr2_ready(paths[1]))
                 or (bool(self.nunchaku_runtime) and not nunchaku_ready(self, paths[1]))
                 or (self.method == MICROSOFT and not self.microsoft_dependencies_ready()))
 
@@ -557,7 +558,7 @@ class Setup:
         paths = self.paths()
         return (self.backend_state.get('setup_signature') == self.signature and paths is not None and self.runtime_ready() and
                 (self.method not in GGUF_METHODS or self.gguf_ready(paths[1])) and
-                (self.upscaler != VOSR2 or self.vosr2_ready(paths[1])) and
+                (not self.needs_restoration_nodes or self.vosr2_ready(paths[1])) and
                 (not self.nunchaku_runtime or nunchaku_ready(self, paths[1])) and
                 (self.method != MICROSOFT or (self.microsoft_dependencies_ready() and microsoft_ready(self, paths[1]))))
 
@@ -751,8 +752,8 @@ class Setup:
             self.persist()
         if self.nunchaku_runtime and not nunchaku_ready(self, comfy):
             install_nunchaku(self, python, comfy)
-        if self.upscaler == VOSR2 and not self.vosr2_ready(comfy):
-            self.notify(translate('VOSR 2.0 wird eingerichtet …'))
+        if self.needs_restoration_nodes and not self.vosr2_ready(comfy):
+            self.notify(translate('{0} wird eingerichtet …', PIXRESTORE if self.method == PIXRESTORE else VOSR2))
             shutil.copytree(self.root / 'vendor' / VOSR2_NODE, comfy / 'custom_nodes' / VOSR2_NODE,
                             dirs_exist_ok=True, ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
             self.backend_state['vosr2_setup'] = VOSR2_SETUP

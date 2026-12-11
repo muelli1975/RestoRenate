@@ -1,4 +1,6 @@
-# RestoRenate 1.5
+# RestoRenate 1.6 Test
+
+Under **Method**, select **PixRestore-S** directly below Microsoft. The default 1× preserves the image dimensions. Choose 2× or 4× for a larger result. PixRestore-S works without a prompt. **Mini Photo Colorizer v3** appears under **Colorize** in the same menu and runs on the CPU using ONNX. Both methods download their models on first use.
 
 Portable edition
 

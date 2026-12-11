@@ -1,4 +1,6 @@
-# RestoRenate 1.5
+# RestoRenate 1.6 Test
+
+**PixRestore-S** steht unter **Verfahren** direkt unter Microsoft. Bei 1× bleibt die Bildgröße erhalten. Für ein größeres Ergebnis stehen 2× und 4× zur Wahl. PixRestore-S arbeitet ohne Prompt. **Mini Photo Colorizer v3** steht im selben Menü unter **Kolorieren** und läuft als ONNX-Modell auf der CPU. Beide Verfahren laden ihre Modelle bei der ersten Verwendung.
 
 Portable Ausgabe
 

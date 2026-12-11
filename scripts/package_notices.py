@@ -52,6 +52,7 @@ def render(files):
     entry('vendor/RestoRenate-Nunchaku/LICENCE.txt', '[ComfyUI-nunchaku](https://github.com/nunchux-ai/ComfyUI-nunchaku) · Qwen loader and supporting modules · Apache-2.0')
     entry('vendor/FotoRestaurierung-Microsoft/backend/LICENSE', '[Bringing Old Photos Back to Life](https://github.com/microsoft/Bringing-Old-Photos-Back-to-Life) · Microsoft and the [Haoming02 adaptation](https://github.com/Haoming02/BOP-B2L-Backend) · MIT')
     entry('vendor/ComfyUI-VOSR2/LICENSE', '[ComfyUI-VOSR2](https://github.com/ylchen333/ComfyUI-VOSR2) · ylchen333 · loader and inference code adapted for verified local downloads and progress reporting. Includes Qwen/Wan VAE and DINOv2 code · Apache-2.0')
+    entry('vendor/ComfyUI-VOSR2/pixrestore/NOTICE.md', '[PixRestore](https://github.com/csslc/PixRestore) · restoration inference code and upstream credits')
     entry('licenses/EVA-MIT.txt', 'EVA-02 rotary embeddings · BAAI · MIT')
     entry('licenses/rotary-embedding-torch-MIT.txt', 'rotary-embedding-torch · Phil Wang · MIT')
     entry('assets/luts/CREDITS.md', 'Lookup tables · authors, sources and licenses')

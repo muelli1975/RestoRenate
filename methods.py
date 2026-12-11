@@ -21,30 +21,33 @@ TWO_IMAGE_METHODS = (FIBO2_TURBO, *FLUX_METHODS, *QWEN_METHODS, *FIRERED_METHODS
 GGUF_METHODS = (*QWEN2509_GGUF_METHODS, *QWEN2511_GGUF_METHODS, *FIRERED_METHODS)
 NUNCHAKU_LOADER = 'NunchakuQwenImageDiTLoader'
 MICROSOFT = 'microsoft'
+PIXRESTORE = 'PixRestore-S'
 DDCOLOR = 'ddcolor'
 DDCOLOR_PAPER = 'ddcolor-paper'
 DDCOLOR_ARTISTIC = 'ddcolor-artistic'
 DDCOLOR_TINY = 'ddcolor-tiny'
+MINI_COLOR = 'mini-photo-colorizer-v3'
 DEOLDIFY_STABLE = 'deoldify-stable'
 DEOLDIFY_ARTISTIC = 'deoldify-artistic'
 DDCOLOR_METHODS = (DDCOLOR, DDCOLOR_PAPER, DDCOLOR_ARTISTIC, DDCOLOR_TINY)
 DEOLDIFY_METHODS = (DEOLDIFY_STABLE, DEOLDIFY_ARTISTIC)
-COLORIZATION_METHODS = (*DDCOLOR_METHODS, *DEOLDIFY_METHODS)
+COLORIZATION_METHODS = (*DDCOLOR_METHODS, *DEOLDIFY_METHODS, MINI_COLOR)
 UPSCALING = 'upscaling'
 NATIVE_METHODS = (*COLORIZATION_METHODS, UPSCALING)
-NO_PROMPT = (MICROSOFT, *NATIVE_METHODS)
+NO_PROMPT = (MICROSOFT, PIXRESTORE, *NATIVE_METHODS)
 CPU_METHODS = (FIBO2_TURBO, FLUX2, QWEN2509_LIGHTNING_4, QWEN2511_LIGHTNING_4, *NO_PROMPT)
 METHOD_MENU_SECTIONS = (
     ('Bearbeiten', (
         (None, (FIBO2_TURBO,)),
         ('FireRed', FIRERED_METHODS),
         ('FLUX', FLUX_METHODS),
-        (None, (MICROSOFT,)),
+        (None, (MICROSOFT, PIXRESTORE)),
         ('Qwen', QWEN_METHODS),
     )),
     ('Kolorieren', (
         ('DDColor', DDCOLOR_METHODS),
         ('DeOldify', DEOLDIFY_METHODS),
+        (None, (MINI_COLOR,)),
     )),
 )
 ULTRASHARP_ORIGINAL = '4× UltraSharp'
@@ -125,6 +128,8 @@ METHODS = {
     FIRERED_LIGHTNING: 'FireRed Image Edit 1.1 · Lightning (8 Schritte)',
     FIRERED_BASE: 'FireRed Image Edit 1.1',
     MICROSOFT: 'Microsoft · Bringing Old Photos Back to Life',
+    PIXRESTORE: 'PixRestore-S',
+    MINI_COLOR: 'Kolorieren · Mini Photo Colorizer v3',
     DDCOLOR: 'Kolorieren · DDColor ModelScope',
     DDCOLOR_PAPER: 'Kolorieren · DDColor Paper',
     DDCOLOR_ARTISTIC: 'Kolorieren · DDColor Artistic',
@@ -146,6 +151,8 @@ METHOD_FILENAME_LABELS = {
     FIRERED_LIGHTNING: 'FireRed-1.1-8step',
     FIRERED_BASE: 'FireRed-1.1',
     MICROSOFT: 'Microsoft',
+    PIXRESTORE: 'PixRestore-S',
+    MINI_COLOR: 'Mini-Photo-Colorizer-v3',
     DDCOLOR: 'DDColor-ModelScope',
     DDCOLOR_PAPER: 'DDColor-Paper',
     DDCOLOR_ARTISTIC: 'DDColor-Artistic',
@@ -178,7 +185,9 @@ LICENSES = {
     FLUX3: 'FLUX Kommunity License v1.0',
     **dict.fromkeys((*QWEN_METHODS, *FIRERED_METHODS), 'Apache 2.0'),
     MICROSOFT: 'MIT-Code',
+    PIXRESTORE: 'Apache 2.0',
     UPSCALING: 'siehe gewähltes Modell',
+    MINI_COLOR: 'Apache 2.0',
     DDCOLOR: 'Apache 2.0',
     DDCOLOR_PAPER: 'Apache 2.0',
     DDCOLOR_ARTISTIC: 'Apache 2.0',
@@ -274,6 +283,7 @@ MODEL_FILES = {
     },
     FIRERED_BASE: FIRERED_GGUF_FILES,
     MICROSOFT: {},
+    PIXRESTORE: {'pixrestore': ('PixRestoreS', 'model', PIXRESTORE)},
     **{method: {} for method in NATIVE_METHODS},
 }
 
@@ -289,6 +299,8 @@ def uses_comfy(method, upscaler):
 
 
 def resolve_upscaler(method, upscaler=None):
+    if method == PIXRESTORE:
+        return LANCZOS
     if isinstance(upscaler, str):
         upscaler = PREVIOUS_UPSCALER_NAMES.get(upscaler, upscaler)
     if upscaler in UPSCALERS:
@@ -304,10 +316,12 @@ def model_specs(manifest, optional, method, faces=False, upscaler=None):
     files = {Path(item['path']).name: item for item in manifest['models']}
     for group in optional.values():
         files.update((Path(item['path']).name, item) for item in group)
-    names = [entry[2] for entry in model_files(method, upscaler).values() if entry[2] != VOSR2_BUNDLE]
+    names = [entry[2] for entry in model_files(method, upscaler).values() if entry[2] not in (VOSR2_BUNDLE, PIXRESTORE)]
     if method == MICROSOFT or method in COLORIZATION_METHODS:
         names.extend(Path(item['path']).name for item in optional[method] if faces or not item.get('face_only'))
     specs = [files[name] for name in dict.fromkeys(names)]
-    if upscaler == VOSR2:
+    if method == PIXRESTORE:
+        specs.extend(optional['pixrestore-s'])
+    elif upscaler == VOSR2:
         specs.extend(optional['vosr2'])
     return specs

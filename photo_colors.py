@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageCms
 
-from methods import DDCOLOR, DEOLDIFY_METHODS
+from methods import DDCOLOR, DEOLDIFY_METHODS, MINI_COLOR
 
 SRGB = ImageCms.createProfile('sRGB')
 LAB = ImageCms.createProfile('LAB')
@@ -17,6 +17,7 @@ class Colorizer:
         import onnxruntime as ort
 
         self.model_name = Path(model_path).name
+        self.mini = method == MINI_COLOR
         self.deoldify = method in DEOLDIFY_METHODS
         options = ort.SessionOptions()
         options.enable_cpu_mem_arena = False
@@ -29,6 +30,9 @@ class Colorizer:
                           for side in (width, height))
 
     def process(self, original):
+        if self.mini:
+            from mini_color import colorize
+            return colorize(original, self.session, self.input.name)
         if self.deoldify:
             grayscale = original.convert('L').resize(self.size, Image.Resampling.LANCZOS).convert('RGB')
         elif self.grayscale_input:
