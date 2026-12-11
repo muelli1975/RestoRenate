@@ -76,4 +76,4 @@ Der Quellcode enthält die Anwendung, Downloadlisten und ComfyUI-Adapter. Die Bu
 
 ## Lizenz
 
-RestoRenates eigener Code steht unter der [MIT-Lizenz](LICENSE). Die Lizenzen für Fremdkomponenten und Modelle stehen in [THIRD_PARTY.txt](THIRD_PARTY.txt).
+RestoRenates eigener Code steht unter der [MIT-Lizenz](LICENSE). Die Lizenzen für Fremdkomponenten und Modelle stehen in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

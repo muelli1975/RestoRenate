@@ -189,7 +189,7 @@ keeps resumable downloads. After setup, processing runs locally and offline.
 NVIDIA and CPU share ComfyUI portable v0.44.0. AMD uses the separate
 v0.45.0 archive. Model files are shared. If a ComfyUI download fails, put the
 corresponding archive in downloads. RestoRenate verifies it before extraction.
-See THIRD_PARTY.txt for sources and licenses.
+See THIRD_PARTY_NOTICES.md for sources and licenses.
 
 logs/jobs.jsonl links results, crops, and rotations to their inputs. Selecting
 an image or folder again restores its available results. “Clear history …”
@@ -201,7 +201,7 @@ RESTORENATE_CPU_THREADS to use a fixed thread count for comparisons.
 ## New in 1.2
 
 FLUX 3 Image Klein INT8 uses 16 steps and a local prompt upsampler. It is
-available under “Download models …” in GPU modes. See `THIRD_PARTY.txt` for sources and licensing.
+available under “Download models …” in GPU modes. See `THIRD_PARTY_NOTICES.md` for sources and licensing.
 
 ## New in 1.1
 

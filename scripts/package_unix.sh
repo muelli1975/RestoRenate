@@ -16,7 +16,7 @@ esac
 
 mkdir -p "$root/_internal" "$root/runtime" "$root/tools"
 rm -f -- "$root/README.md" "$root/README_DE_EN.txt"
-cp Start.sh docs/portable/README_DE.md docs/portable/README_EN.md LICENSE THIRD_PARTY.txt "$root/"
+cp Start.sh docs/portable/README_DE.md docs/portable/README_EN.md LICENSE "$root/"
 cp -r assets vendor licenses "$root/"
 cp ./*.py constraints-comfy-unix.txt download_manifest.json method_downloads.json exiftool_restorenate.config "$root/_internal/"
 
@@ -45,6 +45,8 @@ git -C "$stage/comfy" archive --format=tar "$comfy_commit" | tar -xf - -C "$root
 
 "$python" -I scripts/bundle_examples.py "$root"
 "$python" -I scripts/bundle_upscalers.py "$root"
+
+"$python" -I scripts/package_notices.py "$root"
 
 chmod +x "$root/Start.sh"
 if [[ $(uname -s) == Darwin ]]; then

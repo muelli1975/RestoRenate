@@ -210,7 +210,7 @@ NVIDIA und CPU teilen sich das portable ComfyUI v0.44.0. AMD verwendet das
 separate v0.45.0-Archiv. Die Modelldateien werden gemeinsam genutzt. Bei einem
 fehlgeschlagenen Download kann das passende ComfyUI-Archiv manuell unter
 downloads abgelegt werden. RestoRenate prüft es vor dem Entpacken. Quellen
-und Lizenzen stehen in THIRD_PARTY.txt.
+und Lizenzen stehen in THIRD_PARTY_NOTICES.md.
 
 logs/jobs.jsonl verknüpft die Ergebnisse, Beschnitte und Drehungen mit ihrer
 Eingabe. Bei erneuter Auswahl eines Bilds oder Ordners lädt die App
@@ -224,7 +224,7 @@ RESTORENATE_CPU_THREADS setzt für Vergleiche eine feste Threadzahl.
 
 FLUX 3 Image Klein INT8 arbeitet in 16 Schritten mit einem lokalen
 Prompt-Umschreiber. Das Modell ist in den GPU-Modi über „Modelle vorab laden …“
-verfügbar. Quellen und Lizenz stehen in `THIRD_PARTY.txt`.
+verfügbar. Quellen und Lizenz stehen in `THIRD_PARTY_NOTICES.md`.
 
 ## Neu in 1.1
 

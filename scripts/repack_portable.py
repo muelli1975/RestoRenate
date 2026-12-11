@@ -77,8 +77,7 @@ def build(base, output, platform, smoke_dir, base_sha256=None):
             (package / name).unlink(missing_ok=True)
         for name in ('README_DE.md', 'README_EN.md'):
             shutil.copy2(ROOT / 'docs/portable' / name, package / name)
-        for name in ('LICENSE', 'THIRD_PARTY.txt'):
-            shutil.copy2(ROOT / name, package / name)
+        shutil.copy2(ROOT / 'LICENSE', package / 'LICENSE')
         (package / 'assets/dismiss-circle.png').unlink(missing_ok=True)
         # Replace the photo folders inherited from the verified base archive.
         for name in ('examples', 'test'):
@@ -98,6 +97,8 @@ def build(base, output, platform, smoke_dir, base_sha256=None):
             bundle = package / 'RestoRenate.app'
             shutil.copy2(ROOT / 'scripts/macos/Info.plist', bundle / 'Contents/Info.plist')
             subprocess.run(['codesign', '--force', '--sign', '-', str(bundle)], check=True)
+        from package_notices import write_package
+        write_package(package)
         temporary_output = output.with_name(output.name + '.part')
         try:
             if platform == 'linux':

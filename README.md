@@ -76,4 +76,4 @@ The source includes the desktop app, download manifests and ComfyUI adapters. [G
 
 ## License
 
-RestoRenate's own code uses the [MIT License](LICENSE). See [THIRD_PARTY.txt](THIRD_PARTY.txt) for component and model licenses.
+RestoRenate's own code uses the [MIT License](LICENSE). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for component and model licenses.
