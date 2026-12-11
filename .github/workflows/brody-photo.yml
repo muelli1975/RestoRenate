@@ -1,0 +1,20 @@
+name: Update the Louis Brody photograph in release 1.5
+on:
+  push:
+    branches: [release/1.5-brody-photo]
+    paths: ['.github/brody-refresh/**', '.github/workflows/brody-photo.yml']
+permissions:
+  contents: write
+concurrency:
+  group: restorenate-release-1.5
+  cancel-in-progress: false
+jobs:
+  photo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -u .github/brody-refresh/update.py
