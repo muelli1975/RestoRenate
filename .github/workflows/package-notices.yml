@@ -1,0 +1,20 @@
+name: Update notices in published packages
+on:
+  push:
+    branches: [release/package-notices-1.0-1.5]
+    paths: ['.github/notice-refresh/**', '.github/workflows/package-notices.yml']
+permissions:
+  contents: write
+concurrency:
+  group: restorenate-release-1.5
+  cancel-in-progress: false
+jobs:
+  notices:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -u .github/notice-refresh/update.py
