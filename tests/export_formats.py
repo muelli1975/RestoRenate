@@ -109,19 +109,22 @@ with Image.new('RGB', (480, 320), 'gray') as flat:
                     assert bool(ImageChops.difference(german, flat).crop(box).getbbox()) == visible
                 assert delta.crop((0, 0, 480, 250)).getbbox() is None
 
-# Check the actual glyphs after shrinking the export to a phone's viewing width.
-for size in ((1920, 1080), (1080, 1440)):
-    with Image.new('RGB', size, 'gray') as flat:
-        for language in ('de', 'en'):
-            configure_language(language)
+# Rotating an export keeps both corner labels identical at the same short edge.
+for language in ('de', 'en'):
+    configure_language(language)
+    portrait_corners = []
+    for width, height in ((1080, 1920), (1920, 1080), (1080, 1080)):
+        with Image.new('RGB', (width, height), 'gray') as flat:
             with compose_comparison(flat, flat, 0.5) as combined:
-                phone_size = (390, round(combined.height * 390 / combined.width))
-                with combined.resize(phone_size, Image.Resampling.LANCZOS) as phone:
-                    for left, right in ((0, 180), (210, 390)):
-                        corner = phone.crop((left, phone.height - 44, right, phone.height))
-                        letters = corner.convert('L').point(lambda p: 255 if p >= 200 else 0)
-                        bounds = letters.getbbox()
-                        assert bounds and 10 <= bounds[3] - bounds[1] <= 15, (size, language, bounds)
+                for index, left in enumerate((0, width - 260)):
+                    with combined.crop((left, height - 120, left + 260, height)) as corner:
+                        if width < height:
+                            letters = corner.convert('L').point(lambda p: 255 if p >= 200 else 0)
+                            bounds = letters.getbbox()
+                            assert bounds and 30 <= bounds[3] - bounds[1] <= 40, (language, bounds)
+                            portrait_corners.append(corner.tobytes())
+                        else:
+                            assert corner.tobytes() == portrait_corners[index], (language, width, height)
 
 with TemporaryDirectory() as temporary:
     directory = Path(temporary)
