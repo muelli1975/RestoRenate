@@ -26,7 +26,11 @@ def changes(names, read):
     expected = {PREFIX + p.name for p in source.iterdir() if p.suffix in ('.jpg', '.png')}
     assert len(photos) == 30 and photos - {OLD} | {NEW} == expected
     assert sha256(read(OLD)).hexdigest() == '6db6da65dcd7547508996852e07541e34d0af4eda9d31abba88d9a8806403f03'
-    assert sha256(read(CREDITS)).hexdigest() == 'd99cc24b0cede1e5faca55f414fb4bb55b2f0227553cf59a6ec2bcd2c6aeb87d'
+    previous = read(CREDITS)
+    assert sha256(previous.replace(b'\r\n', b'\n')).hexdigest() == 'd99cc24b0cede1e5faca55f414fb4bb55b2f0227553cf59a6ec2bcd2c6aeb87d'
+    if b'\r\n' in previous:
+        assert previous.count(b'\n') == previous.count(b'\r\n')
+        references = references.replace(b'\n', b'\r\n')
     picture = (source / '1925_Brody_Louis.png').read_bytes()
     assert sha256(picture).hexdigest() == '0fd977ce595915b6c312918bf40d0d97cdab530fadfae84c79b8a54b6d94e8f6'
     return {OLD: (NEW, picture), CREDITS: (CREDITS, references)}
