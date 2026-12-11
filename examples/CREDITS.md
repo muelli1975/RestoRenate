@@ -198,11 +198,11 @@ Fashion photograph by Yva, dated 1925–1938 in the museum catalogue. The museum
 
 `1925_Brody_Louis.png`
 
-Porträt des Schauspielers von Yva, um 1925 laut Commons. Gemeinfrei. Verwendet wird die hellere Fassung aus der *Jüdischen Rundschau*, März 2017, S. 26 (Bildnachweis dort: Das Verborgene Museum). Der historische Abdruck in *Das Deutsche Lichtbild*, Jahresschau 1930, S. 75, nennt Yva und den Namen „Lewis Brody“.
+Porträt des Schauspielers von Yva, um 1925 laut Commons. Gemeinfrei. Bildquelle ist der Abdruck in *Das Deutsche Lichtbild*, Jahresschau 1930, S. 75. Die Bildunterschrift nennt „Yva“ und „Lewis Brody“. Der randfreie Ausschnitt aus dem Seitenscan misst 945 × 1301 Pixel. Die Tonwerte des Scans wurden beibehalten.
 
-Portrait by Yva, circa 1925 according to Commons. Public domain. The 703 × 970 px image comes from *Jüdische Rundschau*, March 2017, p. 26, which credits Das Verborgene Museum. The same photograph appeared in the 1930 yearbook on p. 75.
+Portrait by Yva, circa 1925 according to Commons. Public domain. Cropped directly from the reproduction on p. 75 of the 1930 *Das Deutsche Lichtbild* annual, captioned “Yva” and “Lewis Brody”. The 945 × 1301 px crop preserves the tones of the scan.
 
-[Bildquelle / Image source, S. 26](https://juedischerundschau.de/issue.2017-03.pdf#page=26) · [Historischer Abdruck / Historical publication, S. 75](https://archive.org/details/bcps-41517-1930-das-deutsche-lichtbi/page/n102/mode/1up) · [Datierung / Dating](https://commons.wikimedia.org/wiki/File:Louis_Brody_by_Yva.jpg)
+[Bildquelle / Image source, S. 75](https://archive.org/details/bcps-41517-1930-das-deutsche-lichtbi/page/n102/mode/1up) · [Datierung / Dating](https://commons.wikimedia.org/wiki/File:Louis_Brody_by_Yva.jpg)
 
 ## Yva, Selbstporträt / Self-portrait
 

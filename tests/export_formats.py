@@ -48,7 +48,7 @@ examples = {
     '1925-1938_Yva_Strandanzug.jpg': (784, 1000),
     '1925-1938_Yva_Wollmantel.jpg': (709, 1000),
     '1925-1938_Yva_Zartgraues_Complet.jpg': (709, 1000),
-    '1925_Brody_Louis.png': (703, 970),
+    '1925_Brody_Louis.png': (945, 1301),
     '1926_Yva_Selbstportraet.jpg': (944, 1287),
     '1927_Herrmann-Neisse_Max.jpg': (1458, 2000),
     '1932_Kahlo_Frida.jpg': (694, 1000),
