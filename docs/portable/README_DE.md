@@ -171,7 +171,7 @@ das angezeigte Ergebnis als Eingabebild.
 Der Status zeigt den Verarbeitungsschritt, das verwendete Gerät und die
 verstrichene Zeit pro Ergebnis.
 
-Beim ersten Start öffnet RestoRenate Harry Houdini aus dem Ordner `test`. Für Houdini ist der Prompt „Restaurieren und kolorieren 1“ vorausgewählt. Beim CPU-Start mit Microsoft-Restaurierung ist die Kolorierung mit DDColor-ModelScope aktiviert. Der Ordner enthält 20 historische Aufnahmen. Sortiere nach Dateinamen für die chronologische Reihenfolge. Bei gleichem Jahr folgt der Name. `CREDITS.md` enthält die Datierungen, Quellen und Rechteangaben in derselben Reihenfolge.
+Beim ersten Start öffnet RestoRenate Harry Houdini aus dem Ordner `test`. Für Houdini ist der Prompt „Restaurieren und kolorieren 1“ vorausgewählt. Beim CPU-Start mit Microsoft-Restaurierung ist die Kolorierung mit DDColor-ModelScope aktiviert. Der Ordner enthält 30 historische Aufnahmen. Sortiere nach Dateinamen für die chronologische Reihenfolge. Bei gleichem Jahr folgt der Name. `CREDITS.md` enthält die Datierungen, Quellen und Rechteangaben in derselben Reihenfolge.
 Die Bildauswahl startet dort und merkt sich danach deinen zuletzt gewählten Eingabeordner.
 „Vergleich speichern“ links neben „Nachher“ speichert das ganze Bild mit der aktuellen
 Position der Trennlinie in Ergebnisauflösung und im gewählten Ausgabeformat. Die Trennlinie und die Beschriftungen „Vorher“ und „Nachher“ werden mitgespeichert. Ein aktiver

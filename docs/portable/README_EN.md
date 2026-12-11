@@ -154,7 +154,7 @@ result as a new input.
 The status shows the processing stage, the device used and the elapsed time
 for each result.
 
-On first launch RestoRenate opens Harry Houdini from the `test` folder. Houdini opens with the “Restore and colorize 1” prompt selected. When starting in CPU mode with Microsoft restoration, DDColor-ModelScope colorization is enabled. The folder contains 20 historical photographs. Sort by filename to browse by year, then by name. `CREDITS.md` lists dates, sources and rights information in the same order.
+On first launch RestoRenate opens Harry Houdini from the `test` folder. Houdini opens with the “Restore and colorize 1” prompt selected. When starting in CPU mode with Microsoft restoration, DDColor-ModelScope colorization is enabled. The folder contains 30 historical photographs. Sort by filename to browse by year, then by name. `CREDITS.md` lists dates, sources and rights information in the same order.
 The image picker starts there and remembers your next input folder.
 Use “Save comparison” to the left of “After” to export the full frame at result resolution
 using the current divider position and output format. The export includes the divider and the Before and After labels. An active preview LUT is applied

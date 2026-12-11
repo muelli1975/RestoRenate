@@ -18,6 +18,16 @@ Aufnahme um 1880. Der Scan stammt aus Sarah Bernhardts *Memories of My Life* (D.
 
 [Aufnahme und Rechteangabe / Photograph and rights](https://commons.wikimedia.org/wiki/File:Sarah_Bernhardt_in_her_coffin.jpg)
 
+## Khalil Gibran mit Buch / Kahlil Gibran with Book
+
+`1896_Gibran_Khalil_mit_Buch.jpg`
+
+F. Holland Day, 1896. Platinabzug, Alfred Stieglitz Collection, The Metropolitan Museum of Art, Inv. 33.43.151. Die verwendete Bilddatei ist unter CC0 1.0 freigegeben.
+
+Platinum print by F. Holland Day, 1896. The digital image is available under CC0 1.0. 2847 × 3898 px.
+
+[Museum](https://www.metmuseum.org/art/collection/search/267551) · [Bilddatei und CC0 / Image and CC0](https://commons.wikimedia.org/wiki/File:Kahlil_Gibran_with_Book_MET_DP114605.jpg)
+
 ## Harry Houdini
 
 `1898_Houdini_Harry.jpg`
@@ -66,6 +76,16 @@ Berlin studio portrait, circa 1910. Published as the frontispiece of *Mein Herz*
 
 [Digitalisat und Rechteangabe / Image and rights](https://commons.wikimedia.org/wiki/File:Else_Lasker-Sch%C3%BCler_as_Prince_Yussuf.jpg) · [Ateliernachweis, Abb. 4.15 / Studio attribution, fig. 4.15](https://api.pageplace.de/preview/DT0400.9781501336164_A39024718/preview-9781501336164_A39024718.pdf#page=13) · [Ateliergeschichte / Studio history](https://fotogeschichte.info/bisher-erschienen/hefte-ab-176/176/tamara-block-marie-boehm-und-das-berliner-fotoatelier-becker-maass-1896-1933-forschung)
 
+## Georg Heym
+
+`1912_Heym_Georg.jpg`
+
+Fotograf und Aufnahmejahr unbekannt. Die Jahreszahl im Dateinamen bezeichnet das spätestmögliche Aufnahmejahr, Heyms Todesjahr. Gemeinfreie Commons-Fassung. Im April 1930 mit Bildnachweis „Verlag Kurt Wolff, München“ abgedruckt.
+
+Unknown photographer and date, taken by 1912. Public domain. The same portrait appeared in Der Wanderer im Riesengebirge, April 1930, p. 55. 377 × 520 px.
+
+[Bilddatei / Image](https://commons.wikimedia.org/wiki/File:Georg_Heym.jpg) · [Abdruck / Publication, S. 55](https://jbc.jelenia-gora.pl/Content/35551/wanderer_1930-04.pdf#page=9)
+
 ## Alfred Lichtenstein
 
 `1914_Lichtenstein_Alfred.jpg`
@@ -113,6 +133,86 @@ Alexander Binder, 1921. Veröffentlicht in / published in *Die Dame*, Heft / iss
 Letztes bekanntes fotografisches Porträt, wahrscheinlich Berlin, September 1923. Commons gibt 1923–1924 als Datierung an. / Last known photographic portrait, probably Berlin, September 1923. Commons dates it to 1923–1924. Fotograf unbekannt / photographer unknown. Kafka-Bildarchiv. Gemeinfrei laut Commons / public domain per Commons.
 
 [Aufnahme und Rechteangabe / Photograph and rights](https://commons.wikimedia.org/wiki/File:Franz_Kafka,_1923.jpg)
+
+## Karin Stilke mit brauner Filzkappe / Karin Stilke in a brown felt cap
+
+`1925-1938_Stilke_Karin_Filzkappe.jpg`
+
+Yva (Else Ernestine Neuländer-Simon), 1925–1938. Museum für Kunst und Gewerbe Hamburg, Inv. P1995.152. Das Museum kennzeichnet die Aufnahme als gemeinfrei.
+
+Fashion photograph by Yva, dated 1925–1938 in the museum catalogue. The museum marks the image as public domain. 704 × 1000 px.
+
+[Museum, Bilddatei und Rechte / Museum, image and rights](https://www.mkg-hamburg.de/object/mkg-e00144609)
+
+## Hochsommer-Abendkleid aus geblümtem Chiffon / High-summer evening dress in floral chiffon
+
+`1925-1938_Yva_Hochsommer_Abendkleid.jpg`
+
+Yva (Else Ernestine Neuländer-Simon), 1925–1938. Museum für Kunst und Gewerbe Hamburg, Inv. P1995.187. Das Museum kennzeichnet die Aufnahme als gemeinfrei.
+
+Fashion photograph by Yva, dated 1925–1938 in the museum catalogue. The museum marks the image as public domain. 636 × 1000 px.
+
+[Museum, Bilddatei und Rechte / Museum, image and rights](https://www.mkg-hamburg.de/object/mkg-e00144465)
+
+## Modell Jantzen / Jantzen design
+
+`1925-1938_Yva_Modell_Jantzen.jpg`
+
+Yva (Else Ernestine Neuländer-Simon), 1925–1938. Museum für Kunst und Gewerbe Hamburg, Inv. P1995.156. Das Museum kennzeichnet die Aufnahme als gemeinfrei.
+
+Fashion photograph by Yva, dated 1925–1938 in the museum catalogue. The museum marks the image as public domain. 729 × 1000 px.
+
+[Museum, Bilddatei und Rechte / Museum, image and rights](https://www.mkg-hamburg.de/object/mkg-e00144408)
+
+## Strandanzug für Motorboot und Wochenende / Beach suit for motorboating and weekends
+
+`1925-1938_Yva_Strandanzug.jpg`
+
+Yva (Else Ernestine Neuländer-Simon), 1925–1938. Museum für Kunst und Gewerbe Hamburg, Inv. P1995.158. Das Museum kennzeichnet die Aufnahme als gemeinfrei.
+
+Fashion photograph by Yva, dated 1925–1938 in the museum catalogue. The museum marks the image as public domain. 784 × 1000 px.
+
+[Museum, Bilddatei und Rechte / Museum, image and rights](https://www.mkg-hamburg.de/object/mkg-e00144411)
+
+## Schwarzer Wollmantel mit Fuchsbesatz / Black wool coat with fox trim
+
+`1925-1938_Yva_Wollmantel.jpg`
+
+Yva (Else Ernestine Neuländer-Simon), 1925–1938. Museum für Kunst und Gewerbe Hamburg, Inv. P1995.169. Das Museum kennzeichnet die Aufnahme als gemeinfrei.
+
+Fashion photograph by Yva, dated 1925–1938 in the museum catalogue. The museum marks the image as public domain. 709 × 1000 px.
+
+[Museum, Bilddatei und Rechte / Museum, image and rights](https://www.mkg-hamburg.de/object/mkg-e00144443)
+
+## Zartgraues Complet mit eingefärbtem Fuchs / Light grey ensemble with dyed fox fur
+
+`1925-1938_Yva_Zartgraues_Complet.jpg`
+
+Yva (Else Ernestine Neuländer-Simon), 1925–1938. Museum für Kunst und Gewerbe Hamburg, Inv. P1995.171. Das Museum kennzeichnet die Aufnahme als gemeinfrei.
+
+Fashion photograph by Yva, dated 1925–1938 in the museum catalogue. The museum marks the image as public domain. 709 × 1000 px.
+
+[Museum, Bilddatei und Rechte / Museum, image and rights](https://www.mkg-hamburg.de/object/mkg-e00144450)
+
+## Louis Brody
+
+`1925_Brody_Louis.jpg`
+
+Porträt des Schauspielers von Yva, um 1925 laut Commons. Gemeinfrei. In Das Deutsche Lichtbild, Jahresschau 1930, S. 75 mit „Yva, Berlin“ und dem Namen „Lewis Brody“ veröffentlicht.
+
+Portrait by Yva, circa 1925 according to Commons. Public domain. The 1930 yearbook reproduces this photograph on p. 75. 334 × 465 px.
+
+[Bilddatei / Image](https://commons.wikimedia.org/wiki/File:Louis_Brody_by_Yva.jpg) · [Abdruck / Publication, S. 75](https://archive.org/details/bcps-41517-1930-das-deutsche-lichtbi/page/n102/mode/1up)
+
+## Yva, Selbstporträt / Self-portrait
+
+`1926_Yva_Selbstportraet.jpg`
+
+Selbstporträt von Yva. Gemeinfreie Aufnahme, 1926 in Moderne Welt, Jg. 8, Heft 9, S. 15 veröffentlicht.
+
+Self-portrait by Yva, published in Moderne Welt in 1926, p. 15. Public domain. 944 × 1287 px.
+
+[Bilddatei / Image](https://unregardoblique.com/wp-content/uploads/2023/03/moderne-welt-1926-jahrgang-8-heft-9-onb-yva-self-portrait.jpg) · [ÖNB, Abdruck / Publication](https://anno.onb.ac.at/cgi-content/anno-plus?aid=dmw&datum=19260809&seite=17) · [Rechte / Rights](https://commons.wikimedia.org/wiki/File:Yva_Selbstportraet.jpg)
 
 ## Max Herrmann-Neiße
 
