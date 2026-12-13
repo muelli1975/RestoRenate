@@ -181,13 +181,14 @@ def check_microsoft_colorization_controls(gui):
 def check_preload(window, root):
     def setup(_root, *, method, faces, upscaler, compute):
         files = [{'path': f'models/{method}/{upscaler}', 'size': 10}]
-        if method == MICROSOFT and faces:
-            files.append({'path': 'downloads/face_checkpoints.zip', 'size': 10})
-        pending = {spec['path']: 10 for spec in files if not spec['path'].startswith('models/microsoft/')}
-        return SimpleNamespace(
-            models=files, comfy=False, remaining_downloads=lambda: pending,
-            valid=lambda spec: spec['path'] not in pending,
-        )
+        if method == MICROSOFT:
+            present = _root / files[0]['path']
+            present.parent.mkdir(parents=True, exist_ok=True)
+            present.write_bytes(b'm' * 10)
+            if faces:
+                files.append({'path': 'downloads/face_checkpoints.zip', 'size': 10})
+        pending = {spec['path']: 10 for spec in files if not (_root/spec['path']).is_file()}
+        return SimpleNamespace(models=files, comfy=False, remaining_downloads=lambda: pending)
 
     with patch('preload_models.Setup', side_effect=setup):
         dialog = PreloadDialog(window, root, app.CPU, False)
@@ -212,7 +213,7 @@ def check_preload(window, root):
         dialog.destroy()
 
 
-def check_preload_verification(window, root, wait_for):
+def check_preload_verification(window, root):
     root.mkdir()
     for name in ('download_manifest.json', 'method_downloads.json'):
         copy2(CODE / name, root / name)
@@ -230,15 +231,6 @@ def check_preload_verification(window, root, wait_for):
             file = file.with_suffix('.onnx.part')
         file.write_bytes(b'x' * len(content) if method == DDCOLOR_PAPER else content)
 
-    allow_first = Event()
-    allow_rest = Event()
-    digest = app.Setup.digest
-
-    def delayed_digest(setup, path, spec):
-        gate = allow_first if spec == models[DDCOLOR_ARTISTIC] else allow_rest
-        assert gate.wait(8)
-        return digest(setup, path, spec)
-
     def create_setup(*args, **kwargs):
         setup = app.Setup(*args, **kwargs)
         method = kwargs.get('method')
@@ -247,30 +239,22 @@ def check_preload_verification(window, root, wait_for):
         return setup
 
     with (patch('preload_models.Setup', side_effect=create_setup),
-          patch.object(app.Setup, 'digest', delayed_digest),
-          patch.object(app.Setup, 'stream', side_effect=AssertionError('Unexpected download')) as stream):
+          patch.object(app.Setup, 'digest', side_effect=AssertionError('List opened a model')),
+          patch.object(app.Setup, 'stream', side_effect=AssertionError('Unexpected download'))):
         dialog = PreloadDialog(window, root, app.CPU, False)
         try:
-            assert dialog.verification_timer is not None
-            assert all(not dialog.methods[method].get() for method in models)
-            dialog.methods[DDCOLOR].set(True)
+            assert all(dialog.methods[m].get() for m in (DDCOLOR, DDCOLOR_ARTISTIC, DDCOLOR_PAPER))
+            assert not dialog.methods[DDCOLOR_TINY].get()
             dialog.methods[DDCOLOR].set(False)
-            allow_first.set()
-            wait_for(dialog.methods[DDCOLOR_ARTISTIC].get)
-            assert dialog.verification_timer is not None
-            allow_rest.set()
-            wait_for(lambda: dialog.verification_timer is None)
-            assert dialog.methods[DDCOLOR_ARTISTIC].get()
-            assert all(not dialog.methods[method].get() for method in models if method != DDCOLOR_ARTISTIC)
-            setup = app.Setup(root, compute=app.CPU)
-            assert setup.valid(models[DDCOLOR]) and setup.valid(models[DDCOLOR_ARTISTIC])
-            assert not setup.valid(models[DDCOLOR_PAPER]) and not setup.valid(models[DDCOLOR_TINY])
-            assert (root / models[DDCOLOR_PAPER]['path']).read_bytes() == b'x' * models[DDCOLOR_PAPER]['size']
-            stream.assert_not_called()
+            window.update()
+            assert not dialog.methods[DDCOLOR].get()
         finally:
-            allow_first.set()
-            allow_rest.set()
             dialog.destroy()
+    setup = app.Setup(root, compute=app.CPU)
+    assert not any(setup.valid(spec) for spec in models.values())
+    assert setup.download(models[DDCOLOR], local_only=True) is not None
+    assert setup.download(models[DDCOLOR_PAPER], local_only=True) is None
+    assert not setup.valid(models[DDCOLOR_PAPER])
 
 
 def check_background_preload(gui, wait_for):
@@ -375,7 +359,7 @@ def test_gui(root):
         assert window.title() == f'{app.APP_NAME} – {app.APP_VERSION}'
         window.update()
         check_preload(window, root)
-        check_preload_verification(window, root / 'model-verification', wait_for)
+        check_preload_verification(window, root / 'model-verification')
         check_background_preload(gui, wait_for)
         assert gui.preview_switch.cget('text') == app.translate('Ergebnisse')
         assert gui.preview_switch.instate(['disabled'])
