@@ -83,6 +83,43 @@ DESCRIPTIONS = {
 }
 
 
+def pointer_work_area(widget, x, y):
+    if widget.tk.call('tk', 'windowingsystem') == 'win32':
+        import ctypes
+        from ctypes import wintypes
+
+        class MonitorInfo(ctypes.Structure):
+            _fields_ = [('size', wintypes.DWORD), ('monitor', wintypes.RECT),
+                        ('work', wintypes.RECT), ('flags', wintypes.DWORD)]
+
+        user32 = ctypes.windll.user32
+        nearest = user32.MonitorFromPoint
+        nearest.argtypes = (wintypes.POINT, wintypes.DWORD)
+        nearest.restype = wintypes.HANDLE
+        info = MonitorInfo()
+        info.size = ctypes.sizeof(info)
+        monitor = nearest(wintypes.POINT(x, y), 2)
+        if monitor and user32.GetMonitorInfoW(wintypes.HANDLE(monitor), ctypes.byref(info)):
+            return info.work.left, info.work.top, info.work.right, info.work.bottom
+    left, top = widget.winfo_vrootx(), widget.winfo_vrooty()
+    return left, top, left + widget.winfo_vrootwidth(), top + widget.winfo_vrootheight()
+
+
+def position_tooltip(window, control):
+    """Use Scalerina's cursor offsets and flip each axis independently."""
+    window.update_idletasks()
+    px, py = control.winfo_pointerxy()
+    left, top, right, bottom = pointer_work_area(control, px, py)
+    width, height = window.winfo_reqwidth(), window.winfo_reqheight()
+    x, y = px + 14, py + 18
+    if left <= px < right and x + width > right:
+        x = max(left, px - width - 14)
+    if top <= py < bottom and y + height > bottom:
+        y = max(top, py - height - 18)
+    # Tk interprets a leading minus as an offset from the opposite edge.
+    window.geometry(f"+{x}+{y}")
+
+
 class ModelHints:
     """Show a non-focusable hint beside the highlighted row or selected control."""
     def __init__(self, control, selected, language):
@@ -121,13 +158,7 @@ class ModelHints:
         text = DESCRIPTIONS[self.key][int(self.language() == "en")]
         tk.Label(window, text=text, fg="#eee9df", bg="#25231f", padx=10, pady=7,
                  wraplength=325, justify="left").pack()
-        window.update_idletasks()
-        width, height = window.winfo_reqwidth(), window.winfo_reqheight()
-        x = control.winfo_rootx() + control.winfo_width() + 8
-        if x + width > control.winfo_screenwidth():
-            x = max(0, control.winfo_rootx() - width - 8)
-        y = min(control.winfo_pointery() + 18, control.winfo_screenheight() - height)
-        window.geometry(f"+{x}+{max(0, y)}")
+        position_tooltip(window, control)
         window.deiconify()
 
     def bind_menu(self, menu):
