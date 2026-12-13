@@ -1,0 +1,62 @@
+name: Correct cursor hints and model verification in affected packages
+on:
+  push:
+    branches: [release/model-hints-preload]
+permissions:
+  contents: read
+concurrency:
+  group: restorenate-hints-release-refresh
+  cancel-in-progress: false
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ['1.2', '1.4', '1.5']
+        platform: [windows, linux, macos]
+        include:
+          - {platform: linux, runner: ubuntu-24.04}
+          - {platform: macos, runner: macos-15}
+          - {platform: windows, runner: windows-2022}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - if: matrix.platform == 'windows'
+        run: python -m pip install PyInstaller==6.22.2
+      - run: python .github/hints-refresh/repack.py ${{ matrix.platform }} v${{ matrix.version }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hints-${{ matrix.platform }}-${{ matrix.version }}
+          path: candidates/
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: hints-*
+          path: staged
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python .github/hints-refresh/publish.py
