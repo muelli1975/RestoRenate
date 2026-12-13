@@ -148,9 +148,14 @@ class PreloadDialog(tk.Toplevel):
         self.bind('<Return>', lambda event: self.apply())
         self.protocol('WM_DELETE_WINDOW', self.destroy)
         if self.local_models:
+            complete = sorted((paths for _, paths in self.pending_checks.values()),
+                              key=lambda paths: sum(self.local_models[path]['size'] for path in paths))
+            # Finish small, complete selections before checking partial selections.
+            order = dict.fromkeys(path for paths in complete for path in paths)
+            order.update(self.local_models)
             self.verification_timer = self.after(75, self.poll_verification)
             Thread(target=verify_local_models, daemon=True,
-                   args=(self.root, self.compute, self.local_models,
+                   args=(self.root, self.compute, order,
                          self.verification_cancelled, self.verification_results)).start()
         self.update_total()
 
