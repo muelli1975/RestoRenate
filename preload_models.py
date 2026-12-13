@@ -7,7 +7,7 @@ from methods import (FIRERED_BASE, FIRERED_LIGHTNING, LANCZOS, LICENSES, METHODS
                      QWEN2509_BASE, QWEN2509_LIGHTNING_4, QWEN2509_NUNCHAKU,
                      QWEN2511_BASE, QWEN2511_LIGHTNING_4, UPSCALE_LICENSES, UPSCALERS,
                      UPSCALING, available_methods)
-from portable_setup import CPU, NVIDIA, Setup, compute_label
+from portable_setup import CPU, NVIDIA, Setup, compute_label, contained, file_size
 from progress_track import ProgressTrack
 from theme import APP_BG, BORDER, GOLD, MUTED, PANEL_BG, TEXT, checkbox
 
@@ -44,6 +44,12 @@ def format_download_size(size):
     if size < 1e6:
         return f'{size / 1e3:.1f} kB'
     return f'{size / 1e6:.1f} MB' if size < 1e9 else f'{size / 1e9:.1f} GB'
+
+
+def models_present(root, models):
+    """The list reports presence. Setup verifies contents before use."""
+    return bool(models) and all(file_size(contained(root, spec['path'])) == spec['size']
+                                for spec in models)
 
 
 class PreloadDialog(tk.Toplevel):
@@ -150,7 +156,7 @@ class PreloadDialog(tk.Toplevel):
         base_files = {spec['path'] for spec in self.download_plan(base)[0].models} if base else set()
         models = [spec for spec in setup.models
                   if spec['path'] not in base_files and not spec['path'].endswith('.whl')]
-        return bool(models) and all(setup.valid(spec) for spec in models)
+        return models_present(self.root, models)
 
     def update_microsoft(self):
         if not self.methods[MICROSOFT].get():

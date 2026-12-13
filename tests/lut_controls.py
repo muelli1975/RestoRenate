@@ -92,14 +92,15 @@ def test_metadata(root, exiftool):
 
 def check_preload(window, root):
     def setup(_root, *, method, faces, upscaler, compute):
-        files = [{'path': f'models/{method}/{upscaler}'}]
-        if method == MICROSOFT and faces:
-            files.append({'path': 'downloads/face_checkpoints.zip'})
-        pending = {spec['path']: 10 for spec in files if not spec['path'].startswith('models/microsoft/')}
-        return SimpleNamespace(
-            models=files, comfy=False, remaining_downloads=lambda: pending,
-            valid=lambda spec: spec['path'] not in pending,
-        )
+        files = [{'path': f'models/{method}/{upscaler}', 'size': 10}]
+        if method == MICROSOFT:
+            present = _root / files[0]['path']
+            present.parent.mkdir(parents=True, exist_ok=True)
+            present.write_bytes(b'm' * 10)
+            if faces:
+                files.append({'path': 'downloads/face_checkpoints.zip', 'size': 10})
+        pending = {spec['path']: 10 for spec in files if not (_root/spec['path']).is_file()}
+        return SimpleNamespace(models=files, comfy=False, remaining_downloads=lambda: pending)
 
     with patch('preload_models.Setup', side_effect=setup):
         dialog = PreloadDialog(window, root, app.CPU, False)
