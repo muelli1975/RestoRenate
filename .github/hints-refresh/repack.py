@@ -34,20 +34,14 @@ def extract(archive, target, platform):
 
 
 def apply_source(package, plan, work):
-    code = package / '_internal'
+    code = package / '_internal' if (package / '_internal' / 'app.py').exists() else package
     name = plan['module'] + '.py'
     filename = code / name
-    original = subprocess.check_output(['git', 'show', plan['tag'] + ':' + name])
     fixed = subprocess.check_output(['git', 'show', plan['source'] + ':' + name])
     old = filename.read_bytes()
-    newline = b'\r\n' if b'\r\n' in old else b'\n'
-    candidates = [work / p for p in ('shipped', 'tagged', 'patched')]
-    for path, data in zip(candidates, (old, original, fixed), strict=True):
-        path.write_bytes(data.replace(b'\r\n', b'\n'))
-    merged = subprocess.check_output(['git', 'merge-file', '-p', *candidates])
-    compile(merged, str(filename), 'exec')
-    assert merged != candidates[0].read_bytes()
-    filename.write_bytes(merged.replace(b'\n', newline))
+    assert hashlib.sha256(old.replace(b'\r\n', b'\n')).hexdigest() == plan['original']
+    compile(fixed, str(filename), 'exec')
+    filename.write_bytes(fixed.replace(b'\n', b'\r\n') if b'\r\n' in old else fixed)
     return sha256(filename)
 
 
@@ -58,7 +52,14 @@ def build(platform, tag):
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
-        subprocess.run(['gh', 'release', 'download', tag, '-p', name, '-D', work], check=True)
+        for attempt in range(3):
+            try:
+                subprocess.run(['gh', 'release', 'download', tag, '-p', name, '-D', work], check=True)
+                break
+            except subprocess.CalledProcessError:
+                (work / name).unlink(missing_ok=True)
+                if attempt == 2:
+                    raise
         archive = work / name
         assert sha256(archive) == plan['files'][name], archive
         stage = work / 'stage'
@@ -77,7 +78,7 @@ def build(platform, tag):
             subprocess.run(['tar', '-C', stage, '-czf', output, 'RestoRenate'], check=True)
         shutil.rmtree(stage)
         extract(output, stage, platform)
-        assert sha256(package / '_internal' / (plan['module']+'.py')) == expected
+        assert sha256(next(package.rglob(plan['module']+'.py'))) == expected
         runtime = 'runtime/python/python.exe' if platform == 'windows' else 'runtime/python/bin/python3.12'
         subprocess.run([package / runtime, '-I', '-B', HERE / 'smoke.py', package, plan['module']], check=True)
         if platform == 'windows':
