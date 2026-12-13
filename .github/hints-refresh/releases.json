@@ -22,17 +22,5 @@
       "RestoRenate_1.4_Windows_x64.zip": "32bcb9121905c7fbdb3542f3b144dc57706d90408e539beebd01e90309bd5d8c",
       "SHA256SUMS.txt": "f5fb29e8271d0e9ce9561a0d2f6d6e8b84f0f3b1342672eb55eb986a68588421"
     }
-  },
-  {
-    "tag": "v1.2",
-    "id": 447399038,
-    "source": "7852def2e956a86ae50c42db941cf9522f811fc5",
-    "module": "preload_models",
-    "files": {
-      "RestoRenate_1.2_Linux_x64.tar.gz": "e839e14261e730698486f02385a543e2db5ae506a374832d04af86443dec454b",
-      "RestoRenate_1.2_macOS_AppleSilicon.zip": "74afec4d82c3627ef073ad603e53a537826c951e20ee5f4b2192b2ae1e37af96",
-      "RestoRenate_1.2_Windows_x64.zip": "5c0fa5afa08013bfe3a2157112adbcd9a87ff3931c5bca42f259d595092db0b7",
-      "SHA256SUMS.txt": "694c33105c42c8bbb0eb8f61bd6cc1fc6f31537216e2bea9ae2c01b11231f63e"
-    }
   }
 ]

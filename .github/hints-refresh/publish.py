@@ -9,7 +9,7 @@ from release_assets import api, replace_assets
 repo = os.environ['GITHUB_REPOSITORY']
 assert repo == 'muelli1975/RestoRenate'
 plans = json.loads((HERE / 'releases.json').read_text())
-assert {p['tag'] for p in plans} == {'v1.2', 'v1.4', 'v1.5'}
+assert {p['tag'] for p in plans} == {'v1.4', 'v1.5'}
 prepared = []
 for plan in plans:
     tag = plan['tag']
@@ -34,8 +34,7 @@ for plan in plans:
     sums = Path(tag+'.txt')
     sums.write_text(''.join(sorted(checksums)), encoding='ascii')
     files['SHA256SUMS.txt'] = sums
-    title = ('Modellprüfung / Model verification' if tag == 'v1.2'
-             else 'Modellhinweise am Mauszeiger / Model hints near the pointer')
+    title = 'Modellhinweise am Mauszeiger / Model hints near the pointer'
     notes += f"\n\n[{title}](https://github.com/{repo}/commit/{plan['source']})\n"
     prepared.append((release, files, notes))
 

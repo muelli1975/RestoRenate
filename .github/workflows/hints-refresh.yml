@@ -1,4 +1,4 @@
-name: Correct cursor hints and model verification in affected packages
+name: Correct cursor hints in affected packages
 on:
   push:
     branches: [release/model-hints-preload]
@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        version: ['1.2', '1.4', '1.5']
+        version: ['1.4', '1.5']
         platform: [windows, linux, macos]
         include:
           - {platform: linux, runner: ubuntu-24.04}
