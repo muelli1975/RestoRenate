@@ -2,6 +2,7 @@
 from hashlib import sha256
 import json
 from pathlib import Path
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
@@ -12,7 +13,7 @@ import release_assets
 
 
 class RefreshTests(unittest.TestCase):
-    def rehearse(self, corrupt_download=False):
+    def rehearse(self, corrupt_download=False, interrupted=False):
         with TemporaryDirectory() as tmp:
             folder = Path(tmp)
             for platform in ('Windows_x64.zip', 'macOS_AppleSilicon.zip', 'Linux_x64.tar.gz'):
@@ -40,6 +41,7 @@ class RefreshTests(unittest.TestCase):
                     self.assertNotIn(name, [current for current, _ in items.values()])
                     items[ident] = (name, items[ident][1])
 
+            attempts = []
             def gh(_, operation, tag, *args):
                 self.assertEqual(tag, 'v1.5')
                 if operation == 'upload':
@@ -48,6 +50,11 @@ class RefreshTests(unittest.TestCase):
                 else:
                     _, name, _, destination = args
                     destination.mkdir(exist_ok=True)
+                    attempts.append(name)
+                    if interrupted and len(attempts) == 1:
+                        (destination / name).write_bytes(b'partial')
+                        raise subprocess.CalledProcessError(1, 'gh')
+                    self.assertFalse((destination / name).exists())
                     data = dict(items.values())[name]
                     (destination / name).write_bytes(b'damaged' if corrupt_download else data)
 
@@ -63,6 +70,13 @@ class RefreshTests(unittest.TestCase):
                     release_assets.refresh_15(folder, 'new notes')
                     self.assertEqual(dict(items.values()), {p.name: p.read_bytes() for p in files})
                     self.assertEqual(release['body'], 'new notes')
+                    if interrupted:
+                        self.assertEqual(attempts[0], attempts[1])
+                        self.assertCountEqual(attempts[1:], [p.name for p in files])
+
+    def test_interrupted_verification_download(self):
+        with patch.object(release_assets.time, 'sleep'):
+            self.rehearse(interrupted=True)
 
     def test_all_downloads_and_notes(self):
         self.rehearse()

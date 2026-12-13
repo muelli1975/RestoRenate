@@ -6,6 +6,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import time
 from tempfile import TemporaryDirectory
 
 
@@ -51,7 +52,15 @@ def replace_assets(release, files, notes, stage):
             promoted[key] = staged[key]
         api(repo + "/releases/" + str(release["id"]), "PATCH", body=notes)
         for key, file in files.items():
-            gh("release", "download", tag, "-p", key, "-D", stage / "verify")
+            for attempt in range(4):
+                try:
+                    gh("release", "download", tag, "-p", key, "-D", stage / "verify")
+                    break
+                except subprocess.CalledProcessError:
+                    (stage / "verify" / key).unlink(missing_ok=True)
+                    if attempt == 3:
+                        raise
+                    time.sleep(3 * (attempt + 1))
             if file_hash(stage / "verify" / key) != file_hash(file):
                 raise ValueError(f"Published download mismatch for {key}")
             (stage / "verify" / key).unlink()

@@ -8,8 +8,8 @@ from release_assets import api, replace_assets
 
 repo = os.environ['GITHUB_REPOSITORY']
 assert repo == 'muelli1975/RestoRenate'
-plans = json.loads((HERE / 'releases.json').read_text())
-assert {p['tag'] for p in plans} == {'v1.4', 'v1.5'}
+plans = [p for p in json.loads((HERE / 'releases.json').read_text()) if p['tag'] == 'v1.4']
+assert {p['tag'] for p in plans} == {'v1.4'}
 prepared = []
 for plan in plans:
     tag = plan['tag']
