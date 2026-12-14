@@ -29,16 +29,16 @@ from imaging import EXTENSIONS, FORMATS, collect, exiftool_executable, normalize
 from local_backend import Backend, BackendStartError
 from look_controls import LookControls, open_controls
 from looks import Look, catalog
-from portable_setup import (AMD, COMPUTE_DEVICES, CPU, DEFAULT_COMPUTE, GPU_HINTS, LINUX, NVIDIA,
+from portable_setup import (AMD, COMPUTE_DEVICES, CPU, DEFAULT_COMPUTE, GPU_HINTS, LINUX, NVIDIA, SR_REQUIRED,
                             UNIX_RUNTIME, ComputeUnavailable, Setup, SetupCancelled, compute_label)
 from nunchaku_setup import NUNCHAKU_CAPABILITIES, NUNCHAKU_GPU_REQUIRED
 from preload_models import PreloadProgress, choose_preloads, format_download_size, preload_label
 from methods import (CLEARREALITY, COLORIZATION_METHODS, COLORIZATION_NAMES, CPU_METHODS, DDCOLOR, DEFAULT_METHOD, LANCZOS, LICENSES,
                      METHODS, METHOD_MENU_SECTIONS, MICROSOFT, NATIVE_METHODS, NO_PROMPT, QWEN2509_NUNCHAKU,
-                     TWO_IMAGE_METHODS, UPSCALE_LICENSES, UPSCALE_MENU_SECTIONS, UPSCALERS, UPSCALING, VOSR2,
+                     TWO_IMAGE_METHODS, UPSCALE_LICENSES, UPSCALE_MENU_SECTIONS, UPSCALERS, UPSCALING, VOSR2, KANDINSKY,
                      available_methods, resolve_upscaler, uses_comfy)
 from sizes import (CUSTOM_SIZES, MAX_SIDE, NO_RESCALE, SIZE_CHOICES, ULTRA_HD, method_size,
-                   needs_enlargement, output_size, restoration_size, size_choices)
+                   needs_enlargement, output_size, restoration_size, size_choices, enlargement_size, usable_for_upscale)
 from photo_colors import Colorizer
 from progress_track import ProgressTrack
 from prompt_menu import PromptMenu
@@ -525,6 +525,10 @@ class Application:
         size_row.grid(row=1, column=1, sticky='ew')
         self.size_widget = ttk.Combobox(size_row, textvariable=self.size, state='readonly', width=1)
         self.size_widget.pack(side='left', fill='x', expand=True)
+        self.scale_button = ttk.Menubutton(size_row,textvariable=self.size,style='Input.TMenubutton')
+        self.scale_menu = SelectionMenu(self.scale_button,self.size,**menu_colors)
+        self.scale_button.configure(menu=self.scale_menu)
+        self.controls.append(self.scale_button)
         self.side_entry = ttk.Entry(size_row, textvariable=self.side_pixels, width=6)
         self.size_widget.bind('<<ComboboxSelected>>', self.scaling_changed)
         self.side_entry.bind('<FocusOut>', self.scaling_changed)
@@ -854,6 +858,8 @@ class Application:
         for heading, upscalers in UPSCALE_MENU_SECTIONS:
             menu.add_heading(translate(heading))
             for upscaler in upscalers:
+                if upscaler == KANDINSKY and self.active_compute != NVIDIA:
+                    continue
                 menu.add_choice(upscaler, upscaler, self.scaling_changed, menu=menu)
         menu.add_separator()
         menu.add_choice(LANCZOS, LANCZOS, self.scaling_changed, menu=menu)
@@ -966,6 +972,9 @@ class Application:
         self.backend.close()
         self.backend.compute = CPU
         self.active_compute = CPU
+        if self.upscaler.get() == KANDINSKY:
+            self.upscaler.set(LANCZOS)
+        self.refresh_upscale_menu()
         self.update_compute_label()
         self.method_ids = self.available_method_ids()
         self.refresh_method_menu()
@@ -979,6 +988,9 @@ class Application:
         setup = Setup(ROOT, **options, compute=self.active_compute)
         missing_nvidia = (setup.comfy and self.active_compute == NVIDIA and (os.name == 'nt' or LINUX)
                           and not nvidia_driver_available())
+        if upscaler == KANDINSKY and (self.active_compute != NVIDIA or missing_nvidia):
+            messagebox.showerror(translate('Berechnung'), translate(SR_REQUIRED), parent=self.window)
+            return None
         if self.current_method == QWEN2509_NUNCHAKU:
             if self.active_compute != NVIDIA or missing_nvidia:
                 messagebox.showerror(translate('Berechnung'), translate(NUNCHAKU_GPU_REQUIRED), parent=self.window)
@@ -1170,7 +1182,7 @@ class Application:
                                          dismiss_hidden=not failures)
             self.check_ready()
             if not self.action:
-                self.start_button.configure(state='normal')
+                self.update_dimensions()
 
     def pick_sources(self, selected, *, remember_input=True):
         if not selected:
@@ -1527,17 +1539,34 @@ class Application:
             values = standard if method == standard['method'] else {}
         self.size.set(translate(method_size(method, values.get('size'))))
         self.side_pixels.set(str(values.get('side_pixels') or 2160))
-        self.upscaler.set(resolve_upscaler(method, values.get('upscaler')))
+        chosen = resolve_upscaler(method, values.get('upscaler'))
+        if chosen == KANDINSKY and self.active_compute != NVIDIA:
+            chosen = resolve_upscaler(method)
+        self.upscaler.set(chosen)
 
     def size_choice(self):
         return method_size(self.current_method, self.size_ids.get(self.size.get()))
 
     def selected_size(self):
         choice = self.size_choice()
-        return choice, int(self.side_pixels.get()) if choice in CUSTOM_SIZES else 2160
+        if choice not in CUSTOM_SIZES:
+            return choice, 2160
+        value = self.side_pixels.get().strip()
+        if not value.isascii() or not value.isdecimal() or len(value) > 5:
+            raise ValueError(translate('Zielgröße ungültig'))
+        return choice, int(value)
 
     def update_dimensions(self, *args):
         choice = self.size_choice()
+        pure = self.current_method == UPSCALING
+        if pure:
+            for name in size_choices(UPSCALING):
+                entry = self.scale_menu.choices.get(translate(name))
+                if entry:
+                    menu, index = entry
+                    menu.entryconfigure(index, state='normal' if usable_for_upscale(self.preview_size, name) else 'disabled')
+        if not self.action:
+            self.start_button.configure(state='disabled' if self.preload_installing else 'normal')
         if choice in CUSTOM_SIZES:
             self.side_entry.pack(side='left', padx=(5, 0))
         else:
@@ -1547,9 +1576,15 @@ class Application:
             return
         input_width, input_height = self.preview_size
         try:
-            width, height = output_size(self.preview_size, *self.selected_size(), method=self.current_method)
-        except ValueError:
-            output = translate('Zielgröße ungültig')
+            selection = self.selected_size()
+            if pure:
+                width, height = enlargement_size(self.preview_size, *selection)
+            else:
+                width, height = output_size(self.preview_size, *selection, method=self.current_method)
+        except ValueError as exc:
+            output = str(exc) if pure else translate('Zielgröße ungültig')
+            if pure and not self.action:
+                self.start_button.configure(state='disabled')
         else:
             output = translate('Ausgabe {0} × {1} px', width, height)
         photo = ''
@@ -1558,7 +1593,19 @@ class Application:
         self.dimensions.set(translate('Eingabe {0} × {1} px · {2}{3}', input_width, input_height, output, photo))
 
     def update_size_controls(self):
-        self.size_widget.configure(values=tuple(map(translate, size_choices(self.current_method))))
+        choices = tuple(map(translate, size_choices(self.current_method)))
+        self.size_widget.configure(values=choices)
+        pure = self.current_method == UPSCALING
+        if pure and tuple(self.scale_menu.choices) != choices:
+            self.scale_menu.clear_entries()
+            for name in choices:
+                self.scale_menu.add_choice(name,name,self.scaling_changed,menu=self.scale_menu)
+            self.scale_menu.update_marks()
+        active, inactive = (self.scale_button,self.size_widget) if pure else (self.size_widget,self.scale_button)
+        inactive.pack_forget()
+        if not active.winfo_manager():
+            self.side_entry.pack_forget()
+            active.pack(side='left',fill='x',expand=True)
         rescale = self.size_choice() != NO_RESCALE
         self.upscale_options.configure(
             textvariable=self.upscaler if rescale else self.inactive_upscaler,
@@ -1920,7 +1967,15 @@ class Application:
             first_size = (1, 1)
         try:
             size_choice = self.selected_size()
-            output_size(first_size, *size_choice, method=self.current_method)
+            if self.current_method == UPSCALING:
+                # Check the whole batch before downloads or writes. Never silently omit a file.
+                for source in self.sources:
+                    try:
+                        enlargement_size(self.source_size(source), *size_choice)
+                    except (ValueError, OSError, SyntaxError) as exc:
+                        raise ValueError(f'{source.name} · {exc}') from exc
+            else:
+                output_size(first_size, *size_choice, method=self.current_method)
         except ValueError as exc:
             messagebox.showinfo(translate('Zielgröße'), str(exc), parent=self.window)
             return
@@ -2084,6 +2139,8 @@ class Application:
             text=translate('Abbrechen') if value else 'Start',
             state='disabled' if (self.cancelled.is_set() if value else self.preload_installing) else 'normal',
         )
+        if not value:
+            self.update_dimensions()
         self.stop_button.configure(text=self.stop_label(), state='disabled')
         self.update_seed()
         self.navigation()

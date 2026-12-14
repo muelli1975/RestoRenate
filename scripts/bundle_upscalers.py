@@ -7,14 +7,14 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from methods import LANCZOS, SEEDVR2, UPSCALERS, UPSCALING, VOSR2, model_specs
+from methods import LANCZOS, SEEDVR2, SEEDVR7, KANDINSKY, UPSCALERS, UPSCALING, VOSR2, model_specs
 
 
 def bundle_upscalers(package):
     manifest = json.loads((ROOT / 'download_manifest.json').read_bytes())
     optional = json.loads((ROOT / 'method_downloads.json').read_bytes())
     for name in UPSCALERS:
-        if name in (LANCZOS, SEEDVR2, VOSR2):
+        if name in (LANCZOS, SEEDVR2, SEEDVR7, KANDINSKY, VOSR2):
             continue
         for spec in model_specs(manifest, optional, UPSCALING, upscaler=name):
             relative = Path(spec['path'])

@@ -112,3 +112,22 @@ def output_size(original, choice=ULTRA_HD, side_pixels=2160, *, method):
     if max(result) > MAX_SIDE or result[0] * result[1] > MAX_PIXELS:
         raise ValueError(translate('Die Zielgröße überschreitet 16.384 px pro Seite oder 60 Megapixel.'))
     return result
+
+
+def enlargement_size(original, choice, side_pixels=2160):
+    # Validate only the dedicated Upscale command. Restoration, cropping and
+    # export can still resize to smaller or identical dimensions.
+    width, height = output_size(original, choice, side_pixels, method=UPSCALING)
+    if width <= original[0] or height <= original[1]:
+        raise ValueError(translate('Ziel muss größer als {0} × {1} px sein.', *original))
+    return width, height
+
+
+def usable_for_upscale(original, choice):
+    if not original or choice in CUSTOM_SIZES:
+        return True
+    try:
+        enlargement_size(original, choice)
+    except ValueError:
+        return False
+    return True

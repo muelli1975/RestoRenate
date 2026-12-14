@@ -2,7 +2,7 @@
 import tkinter as tk
 
 from methods import (ANIMESHARP, CLEARREALITY, FACEUP_DAT, LANCZOS, MULTIJPG, NOMOS2_HQ, NOMOS8K_DAT,
-                     PUREPHOTO, REALESRGAN, REALESRGAN_ANIME, REALWEBPHOTO, REMACRI, SEEDVR2, SIAX,
+                     PUREPHOTO, REALESRGAN, REALESRGAN_ANIME, REALWEBPHOTO, REMACRI, SEEDVR2, SEEDVR7, KANDINSKY, SIAX,
                      SWINIR_S, ULTRASHARP, ULTRASHARP_LITE, ULTRASHARP_ORIGINAL, VOSR2)
 
 # Match Scalerina’s wording for models available in both applications.
@@ -31,6 +31,14 @@ DESCRIPTIONS = {
     SEEDVR2: (
         "Generatives Modell zur Restaurierung von Bildern und Videos in einem Diffusionsschritt. Hier kommt die quantisierte 3B-Variante zum Einsatz.",
         "Generative model for restoring images and video in a single diffusion step. This app uses the quantized 3B variant."),
+    # https://huggingface.co/ByteDance-Seed/SeedVR2-7B
+    SEEDVR7: (
+        'Kann feine Strukturen in Haaren, Stoffen und Landschaften ergänzen. Wirkt bei manchen Fotos zurückhaltender als die 3B-Version. Gesichtszüge können sich verändern.',
+        'Can add texture to hair, fabrics and landscapes. On some photos the effect is subtler than with the 3B version. Facial features may change.'),
+    # https://github.com/kandinskylab/kandinsky-image-sr
+    KANDINSKY: (
+        'Arbeitet in Porträts feine Hautstrukturen und einzelne Haarsträhnen heraus. Kann die Webstruktur von Kleidung betonen. Kleine Schrift und Gesichtsdetails können sich verändern.',
+        'Brings out skin texture and individual strands of hair in portraits. Can emphasize the weave of clothing. Small text and facial details may change.'),
     # https://github.com/cswry/VOSR
     VOSR2: (
         "Generatives Modell für Einzelbilder. Rekonstruiert feine Strukturen in einem Schritt allein aus der Bildvorlage.",

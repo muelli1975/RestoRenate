@@ -1,4 +1,8 @@
-# RestoRenate 1.5
+# RestoRenate 1.6
+
+**1.6 test build** · Upscale only requires a larger target after cropping and rotation. For folders, RestoRenate checks every image before starting and names the first incompatible file. Factors 2× and 4× apply to each image independently. Other methods keep their existing size options.
+
+Detail reconstruction now includes SeedVR2 7B INT8 and Kandinsky ImageSR 2.0 Q8. SeedVR2 7B shares the 3B VAE. Kandinsky requires an NVIDIA GPU with native BF16 support and uses creativity 4. Both models download on demand and may change details. Compare faces and text in historical photos with the original.
 
 [Downloads and SHA-256](https://github.com/muelli1975/RestoRenate/releases/latest) · [Deutsch](README_DE.md) · [User guide](docs/portable/README_EN.md)
 

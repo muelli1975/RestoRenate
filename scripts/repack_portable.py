@@ -88,6 +88,8 @@ def build(base, output, platform, smoke_dir, base_sha256=None):
         shutil.copytree(ROOT / 'assets/luts', package / 'assets/luts', dirs_exist_ok=True)
         shutil.copytree(ROOT / 'licenses', package / 'licenses', dirs_exist_ok=True)
         shutil.copytree(ROOT / 'vendor/ComfyUI-VOSR2', package / 'vendor/ComfyUI-VOSR2', dirs_exist_ok=True)
+        shutil.copytree(ROOT / 'vendor/RestoRenateSR', package / 'vendor/RestoRenateSR', dirs_exist_ok=True,
+                        ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
         from bundle_upscalers import bundle_upscalers
         bundle_upscalers(package)
         if platform == 'windows':

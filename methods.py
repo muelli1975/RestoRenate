@@ -65,11 +65,15 @@ FACEUP_DAT = '4× FaceUpDAT'
 SWINIR_S = 'SwinIR-S 4×'
 LANCZOS = 'Lanczos'
 SEEDVR2 = 'SeedVR2 3B INT8'
+SEEDVR7 = 'SeedVR2 7B INT8'
+SEED_MODELS = (SEEDVR2, SEEDVR7)
+KANDINSKY = 'Kandinsky ImageSR 2.0 Q8'
+KANDINSKY_BUNDLE = 'ImageSR-2.0-Q8'
 VOSR2 = 'VOSR 2.0'
 VOSR2_BUNDLE = 'VOSR2'
 UPSCALE_MENU_SECTIONS = (
     ('Saubere Fotos und Porträts', (CLEARREALITY, PUREPHOTO, NOMOS2_HQ, FACEUP_DAT)),
-    ('Detailrekonstruktion', (SEEDVR2, VOSR2)),
+    ('Detailrekonstruktion', (*SEED_MODELS, VOSR2, KANDINSKY)),
     ('Kleine und komprimierte Fotos', (NOMOS8K_DAT, REALWEBPHOTO, MULTIJPG)),
     ('Allrounder', (REALESRGAN, SIAX, REMACRI, ULTRASHARP_ORIGINAL, ULTRASHARP, ULTRASHARP_LITE, SWINIR_S)),
     ('Zeichnungen und Anime', (REALESRGAN_ANIME, ANIMESHARP)),
@@ -109,6 +113,8 @@ UPSCALE_LICENSES = {
     MULTIJPG: 'CC BY 4.0',
     NOMOS8K_DAT: 'CC BY 4.0',
     SEEDVR2: 'Apache 2.0',
+    SEEDVR7: 'Apache 2.0',
+    KANDINSKY: 'MIT / Apache 2.0',
     VOSR2: 'Apache 2.0',
     FACEUP_DAT: 'CC BY 4.0',
     SWINIR_S: 'Apache 2.0',
@@ -168,6 +174,8 @@ UPSCALE_FILENAME_LABELS = {
     MULTIJPG: 'NomosUni-SPAN-MultiJPG-4x',
     NOMOS8K_DAT: 'Nomos8kDAT-4x',
     SEEDVR2: 'SeedVR2-3B-INT8',
+    SEEDVR7: 'SeedVR2-7B-INT8',
+    KANDINSKY: 'Kandinsky-ImageSR-2.0-Q8',
     VOSR2: 'VOSR-2.0',
     FACEUP_DAT: 'FaceUpDAT-4x',
     SWINIR_S: 'SwinIR-S-4x',
@@ -211,6 +219,11 @@ UPSCALE_FILES = {
         'upscale_seedvr2': ('UNETLoader', 'unet_name', 'seedvr2_3b_int8_convrot.safetensors'),
         'upscale_seedvr2_vae': ('VAELoader', 'vae_name', 'seedvr2_ema_vae_fp16.safetensors'),
     },
+    SEEDVR7: {
+        'upscale_seedvr2': ('UNETLoader', 'unet_name', 'seedvr2_7b_int8_convrot.safetensors'),
+        'upscale_seedvr2_vae': ('VAELoader', 'vae_name', 'seedvr2_ema_vae_fp16.safetensors'),
+    },
+    KANDINSKY: {'upscale_kandinsky': ('RestoRenateKandinskySR', 'model', KANDINSKY_BUNDLE)},
     VOSR2: {'upscale_vosr2': ('VOSR2ModelLoader', 'model', VOSR2_BUNDLE)},
     LANCZOS: {},
 }
@@ -304,10 +317,12 @@ def model_specs(manifest, optional, method, faces=False, upscaler=None):
     files = {Path(item['path']).name: item for item in manifest['models']}
     for group in optional.values():
         files.update((Path(item['path']).name, item) for item in group)
-    names = [entry[2] for entry in model_files(method, upscaler).values() if entry[2] != VOSR2_BUNDLE]
+    names = [entry[2] for entry in model_files(method, upscaler).values() if entry[2] not in (VOSR2_BUNDLE, KANDINSKY_BUNDLE)]
     if method == MICROSOFT or method in COLORIZATION_METHODS:
         names.extend(Path(item['path']).name for item in optional[method] if faces or not item.get('face_only'))
     specs = [files[name] for name in dict.fromkeys(names)]
     if upscaler == VOSR2:
         specs.extend(optional['vosr2'])
+    if upscaler == KANDINSKY:
+        specs.extend(optional['kandinsky'])
     return specs

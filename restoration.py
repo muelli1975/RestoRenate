@@ -27,13 +27,13 @@ from looks import apply_look
 from sizes import (NO_RESCALE, limited_size, method_size, needs_enlargement, output_size,
                    restoration_canvas, restoration_size)
 from method_graphs import (
-    RESULT_NODE, append_export, append_seedvr2, append_upscale, append_vosr2,
+    RESULT_NODE, append_export, append_kandinsky, append_seedvr2, append_upscale, append_vosr2,
     fibo2_graph, flux2_graph, flux3_graph, microsoft_graph, qwen_graph, standalone_upscale_graph,
 )
 from methods import (COLORIZATION_METHODS, DEFAULT_METHOD, FIBO2_TURBO, FIRERED_METHODS, FLUX2, FLUX3,
                      FLUX_METHODS, LANCZOS,
                      METHOD_FILENAME_LABELS, MICROSOFT, NATIVE_METHODS, NUNCHAKU_LOADER, QWEN_METHODS, REALESRGAN,
-                     SEEDVR2, UPSCALE_FILENAME_LABELS, UPSCALE_FILES, UPSCALE_SCALES, VOSR2,
+                     SEED_MODELS, KANDINSKY, UPSCALE_FILENAME_LABELS, UPSCALE_FILES, UPSCALE_SCALES, VOSR2,
                      TWO_IMAGE_METHODS, UPSCALING, model_files, resolve_upscaler)
 from portable_setup import SetupCancelled, contained
 
@@ -62,6 +62,7 @@ PHASES = {
     'UpscaleModelLoader': 'Upscaler wird geladen',
     'ImageUpscaleWithModel': 'Bild wird hochskaliert',
     'VOSR2ModelLoader': 'Upscaler wird geladen',
+    'RestoRenateKandinskySR': 'Bild wird hochskaliert',
     'VOSR2Upscale': 'Bild wird hochskaliert',
     'SeedVR2Preprocess': 'Hochskalierung wird vorbereitet',
     'SeedVR2PostProcessing': 'Hochskalierung wird abgeschlossen',
@@ -70,6 +71,7 @@ PHASES = {
 SAMPLER_NODES = ('KSampler', 'SamplerCustomAdvanced')
 STEP_UNITS = {
     'KSampler': 'Schritt', 'SamplerCustomAdvanced': 'Schritt', 'ImageUpscaleWithModel': 'Kachel',
+    'RestoRenateKandinskySR': 'Kachel',
     'VOSR2Upscale': 'Kachel',
     'FotoRestaurierungMicrosoft': 'Phase', 'FotoRestaurierungGesichter': 'Phase',
 }
@@ -428,15 +430,17 @@ def restore(client, models, source, folder, output_format, exiftool, prompt, see
         if use_model:
             if upscaler == REALESRGAN:
                 key = 'esrgan2' if all(end <= 2 * start for start, end in zip(current, expected)) else 'esrgan4'
-            elif upscaler == SEEDVR2:
+            elif upscaler in SEED_MODELS:
                 key = 'upscale_seedvr2'
             else:
                 key, = UPSCALE_FILES[upscaler]
             if upscaler == VOSR2:
                 scale = max(ceil(end / start) for start, end in zip(current, expected))
-            elif upscaler != SEEDVR2:
+            elif upscaler == KANDINSKY:
+                scale = 2 if all(end <= 2 * start for start, end in zip(current, expected)) else 4
+            elif upscaler not in SEED_MODELS:
                 scale = UPSCALE_SCALES[key]
-            render_pixels = expected[0] * expected[1] if upscaler == SEEDVR2 else current[0] * current[1] * scale**2
+            render_pixels = expected[0] * expected[1] if upscaler in SEED_MODELS else current[0] * current[1] * scale**2
             if render_pixels > 100_000_000:
                 raise ValueError(translate('Dieses Modell würde intern mehr als 100 Megapixel erzeugen. Wähle Lanczos oder eine kleinere Eingabedatei.'))
             model_name = models[key]
@@ -447,10 +451,12 @@ def restore(client, models, source, folder, output_format, exiftool, prompt, see
                                       second_image=reference.name if reference is not None else None)
         if use_model:
             upscale_seed = 42 if seed is None else seed
-            if upscaler == SEEDVR2:
+            if upscaler in SEED_MODELS:
                 append_seedvr2(graph, models, expected, upscale_seed)
             elif upscaler == VOSR2:
                 append_vosr2(graph, model_name, scale, upscale_seed)
+            elif upscaler == KANDINSKY:
+                append_kandinsky(graph, model_name, scale)
             else:
                 append_upscale(graph, model_name)
         if choice != NO_RESCALE:

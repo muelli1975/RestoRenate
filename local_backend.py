@@ -13,10 +13,10 @@ import uuid
 
 from language import translate
 from cpu_threads import THREAD_VARIABLES, choose_cpu_threads, cpu_thread_override
-from methods import DEFAULT_METHOD, GGUF_METHODS, MICROSOFT, QWEN2509_NUNCHAKU, VOSR2
+from methods import DEFAULT_METHOD, GGUF_METHODS, MICROSOFT, QWEN2509_NUNCHAKU, VOSR2, KANDINSKY, KANDINSKY_BUNDLE
 from microsoft_setup import NODE_NAME
 from nunchaku_setup import NUNCHAKU_NODE
-from portable_setup import (CPU, GGUF_NODE, GPU_HINTS, NVIDIA, ROOT, VOSR2_NODE, SetupCancelled,
+from portable_setup import (CPU, GGUF_NODE, GPU_HINTS, NVIDIA, ROOT, VOSR2_NODE, SR_NODE, SetupCancelled,
                             compute_label, contained, local_environment)
 from technical_logs import TechnicalLog, drain_process_log
 
@@ -65,18 +65,18 @@ class Backend:
         self.url = None
         self.log_reader = None
         self.method = None
-        self.vosr2 = False
+        self.sr_node = None
         self.cpu_threads = None
         atexit.register(self.close)
 
     def start(self, paths, notify=print, cancelled=lambda: False, method=DEFAULT_METHOD, upscaler=None):
-        vosr2 = upscaler == VOSR2
+        sr_node = {VOSR2: VOSR2_NODE, KANDINSKY: SR_NODE}.get(upscaler)
         if (self.process is not None and self.process.poll() is None and
-                self.method == method and self.vosr2 == vosr2):
+                self.method == method and self.sr_node == sr_node):
             return self.url
         self.close()
         self.method = method
-        self.vosr2 = vosr2
+        self.sr_node = sr_node
         python, comfy = paths
         with socket.socket() as reserve:
             reserve.bind(('127.0.0.1', 0))
@@ -108,8 +108,11 @@ class Backend:
         elif method == QWEN2509_NUNCHAKU:
             custom_nodes.append(NUNCHAKU_NODE)
             args.append('--disable-dynamic-vram')
-        if vosr2:
-            custom_nodes.append(VOSR2_NODE)
+        if sr_node:
+            custom_nodes.append(sr_node)
+        if sr_node == SR_NODE:
+            env.update(RESTORENATE_SR_TOOLS=str(comfy / 'custom_nodes' / SR_NODE / 'packages'),
+                       RESTORENATE_KANDINSKY_ROOT=str(self.root / 'models/kandinsky' / KANDINSKY_BUNDLE))
         if custom_nodes:
             args.extend(('--whitelist-custom-nodes', *custom_nodes))
         for name, directory in directories.items():

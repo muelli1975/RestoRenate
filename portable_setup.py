@@ -22,7 +22,7 @@ import zipfile
 from language import translate
 from download_https import open_download
 from methods import (COLORIZATION_METHODS, DEFAULT_METHOD, GGUF_METHODS, MICROSOFT,
-                     QWEN2509_NUNCHAKU, VOSR2, model_specs, resolve_upscaler, uses_comfy)
+                     QWEN2509_NUNCHAKU, VOSR2, KANDINSKY, model_specs, resolve_upscaler, uses_comfy)
 from nunchaku_setup import (NUNCHAKU_GPU_REQUIRED, install_nunchaku, nunchaku_ready)
 from microsoft_setup import install_microsoft, microsoft_ready
 from portable_paths import CODE, ROOT
@@ -52,6 +52,8 @@ GPU_HINTS = {
 GGUF_NODE = 'ComfyUI-GGUF'
 GGUF_PACKAGE = 'gguf==0.19.0'
 GGUF_SETUP = '6ea2651e7df66d7585f6ffee804b20e92fb38b8a/' + GGUF_PACKAGE
+SR_NODE = 'RestoRenateSR'
+SR_REQUIRED = 'Kandinsky ImageSR benötigt eine NVIDIA-Grafikkarte mit nativer BF16-Unterstützung.'
 VOSR2_NODE = 'ComfyUI-VOSR2'
 VOSR2_SETUP = '6a21810b3f4f1a0ffc477c55330db0ac03c671f0-restorenate2'
 RECEIPTS_LOCK = threading.RLock()
@@ -159,6 +161,10 @@ class Setup:
             optional[MICROSOFT] = [
                 spec for spec in optional[MICROSOFT] if not spec['path'].endswith('cp313-cp313-win_amd64.whl')
             ] + optional['microsoft-amd-wheels']
+        if self.upscaler == KANDINSKY:
+            wheels = {spec['path']: spec['sha256'] for spec in optional['kandinsky'] if spec['path'].endswith('.whl')}
+            self.sr_wheels = wheels
+            self.sr_version = hashlib.sha256(json.dumps(wheels,sort_keys=True).encode()).hexdigest()[:16]
         self.models = model_specs(self.manifest, optional, method, self.faces, self.upscaler)
         self.microsoft_wheels = [spec for spec in self.models if spec['path'].endswith('.whl')] if method == MICROSOFT else []
         self.nunchaku_runtime = optional['nunchaku-runtime'] if method == QWEN2509_NUNCHAKU else []
@@ -535,6 +541,7 @@ class Setup:
         return (not paths or not self.runtime_ready()
                 or self.backend_state.get('dependencies_signature') != self.signature
                 or (self.method in GGUF_METHODS and not self.gguf_ready(paths[1]))
+                or (self.upscaler == KANDINSKY and not self.sr_ready(paths[1]))
                 or (self.upscaler == VOSR2 and not self.vosr2_ready(paths[1]))
                 or (bool(self.nunchaku_runtime) and not nunchaku_ready(self, paths[1]))
                 or (self.method == MICROSOFT and not self.microsoft_dependencies_ready()))
@@ -542,6 +549,34 @@ class Setup:
     def gguf_ready(self, comfy):
         return (self.backend_state.get('gguf_setup') == GGUF_SETUP and
                 (comfy / 'custom_nodes' / GGUF_NODE / '__init__.py').is_file())
+
+    def sr_ready(self, comfy):
+        node = comfy / 'custom_nodes' / SR_NODE
+        return (self.compute == NVIDIA and self.backend_state.get('sr_setup') == self.sr_version and
+                (node / '__init__.py').is_file() and (node / 'packages' / 'kandinsky_image_sr').is_dir())
+
+    def setup_sr(self, comfy):
+        # Keep the optional pure Python wheels isolated from other Comfy workflows.
+        node = comfy / 'custom_nodes' / SR_NODE
+        node.mkdir(parents=True, exist_ok=True)
+        self.backend_state.pop('sr_setup', None)
+        self.persist()
+        with tempfile.TemporaryDirectory(dir=node) as temp:
+            packages = Path(temp) / 'packages'
+            for name, digest in self.sr_wheels.items():
+                self.check()
+                with contained(self.root, name).open('rb') as stream:
+                    if hashlib.file_digest(stream, 'sha256').hexdigest() != digest:
+                        raise ValueError(name)
+                    stream.seek(0)
+                    with zipfile.ZipFile(stream) as archive:
+                        archive.extractall(packages)
+            if (node / 'packages').is_dir():
+                shutil.rmtree(node / 'packages')
+            packages.rename(node / 'packages')
+        shutil.copy2(self.root / 'vendor' / SR_NODE / '__init__.py', node / '__init__.py')
+        self.backend_state['sr_setup'] = self.sr_version
+        self.persist()
 
     def vosr2_ready(self, comfy):
         return (self.backend_state.get('vosr2_setup') == VOSR2_SETUP and
@@ -557,6 +592,7 @@ class Setup:
         paths = self.paths()
         return (self.backend_state.get('setup_signature') == self.signature and paths is not None and self.runtime_ready() and
                 (self.method not in GGUF_METHODS or self.gguf_ready(paths[1])) and
+                (self.upscaler != KANDINSKY or self.sr_ready(paths[1])) and
                 (self.upscaler != VOSR2 or self.vosr2_ready(paths[1])) and
                 (not self.nunchaku_runtime or nunchaku_ready(self, paths[1])) and
                 (self.method != MICROSOFT or (self.microsoft_dependencies_ready() and microsoft_ready(self, paths[1]))))
@@ -660,6 +696,8 @@ class Setup:
 
     def ensure(self):
         self.check()
+        if self.upscaler == KANDINSKY and self.compute != NVIDIA:
+            raise ComputeUnavailable(translate(SR_REQUIRED))
         if self.nunchaku_runtime and (UNIX_RUNTIME or self.compute != NVIDIA):
             raise ComputeUnavailable(translate(NUNCHAKU_GPU_REQUIRED))
         if not self.comfy:
@@ -761,6 +799,8 @@ class Setup:
             self.check()
             self.notify(translate('Modelldatei {0}/{1} wird geprüft …', number, len(self.models)))
             self.download(spec)
+        if self.upscaler == KANDINSKY and not self.sr_ready(comfy):
+            self.setup_sr(comfy)
         self.ensure_color_runtime()
         if self.method == MICROSOFT:
             self.ensure_microsoft_dependencies(python)

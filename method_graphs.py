@@ -147,6 +147,14 @@ def append_seedvr2(graph, models, size, seed):
     preview['images'] = ['48', 0]
 
 
+def append_kandinsky(graph, bundle, factor):
+    preview = graph[RESULT_NODE]['inputs']
+    graph['40'] = {'class_type': 'RestoRenateKandinskySR', 'inputs': {
+        'image': preview['images'], 'model': bundle, 'factor': factor, 'creativity': 4,
+    }}
+    preview['images'] = ['40', 0]
+
+
 def append_vosr2(graph, bundle, scale, seed):
     preview = graph[RESULT_NODE]['inputs']
     graph['40'] = {'class_type': 'VOSR2ModelLoader', 'inputs': {'model': bundle, 'dtype': 'default'}}

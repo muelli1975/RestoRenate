@@ -16,7 +16,7 @@ sys.path.insert(0, str(root / '_internal' if (root / '_internal').is_dir() else 
 
 from export_metadata import editable_workflow, seed_from_metadata
 from methods import (CLEARREALITY, PUREPHOTO, DDCOLOR_TINY, FIBO2_TURBO, FLUX2, FLUX3, LANCZOS, METHODS, MICROSOFT, NOMOS2_HQ,
-                     MULTIJPG, NOMOS8K_DAT, SEEDVR2, UPSCALE_MENU_SECTIONS, UPSCALERS, UPSCALING,
+                     MULTIJPG, NOMOS8K_DAT, SEEDVR2, SEEDVR7, KANDINSKY, UPSCALE_MENU_SECTIONS, UPSCALERS, UPSCALING,
                      VOSR2, available_methods, model_files)
 from portable_setup import CPU, MACOS, MPS, NVIDIA, Setup
 from restoration import report_progress, restore, restoration_graph
@@ -100,6 +100,8 @@ def check_upscale_graphs(source, directory):
         MULTIJPG: ('ImageUpscaleWithModel', 13, 1),
         NOMOS8K_DAT: ('ImageUpscaleWithModel', 13, 1),
         SEEDVR2: ('SeedVR2PostProcessing', 48, 2),
+        SEEDVR7: ('SeedVR2PostProcessing', 48, 2),
+        KANDINSKY: ('RestoRenateKandinskySR', 40, 11),
         VOSR2: ('VOSR2Upscale', 41, 5),
     }
     for upscaler, (node_type, node_id, files) in choices.items():
@@ -115,22 +117,26 @@ def check_upscale_graphs(source, directory):
                                           size_choice=(CUSTOM_SIZE, expected[0]), upscaler=upscaler)
             graph = run.call_args.args[1]
             assert graph[str(node_id)]['class_type'] == node_type
-            if upscaler == SEEDVR2:
+            if upscaler in (SEEDVR2, SEEDVR7):
                 assert graph['44'] == {'class_type': 'VAEEncode', 'inputs': {'pixels': ['41', 0], 'vae': ['42', 0]}}
                 assert graph['47'] == {'class_type': 'VAEDecode', 'inputs': {'samples': ['46', 0], 'vae': ['42', 0]}}
                 assert graph['46']['inputs']['latent_image'] == ['44', 0]
                 assert graph['48']['inputs']['images'] == ['47', 0]
+                assert graph['43']['inputs']['unet_name'].endswith(('7b' if upscaler == SEEDVR7 else '3b') + '_int8_convrot.safetensors')
+            if upscaler == KANDINSKY:
+                assert graph['40']['inputs']['creativity'] == 4
+                assert graph['40']['inputs']['factor'] in (2,4)
             assert graph['80']['inputs']['image'] == [str(node_id), 0]
             assert graph['80']['inputs']['width'] == expected[0]
             assert graph['80']['inputs']['height'] == expected[1]
-            first_id = '40' if upscaler == SEEDVR2 else str(node_id)
+            first_id = '40' if upscaler in (SEEDVR2, SEEDVR7) else str(node_id)
             assert graph[first_id]['inputs']['image'] == (['4', 0] if method == UPSCALING else ['11', 0])
             assert not warning
             with Image.open(output) as result:
                 assert result.size == expected and 'workflow' in result.info
                 assert str(node_id) in json.loads(result.info['prompt'])
             assert set(models) <= record['settings']['models'].keys()
-    print('Four upscale models passed both export paths and model-manifest checks.')
+    print('Six upscale models passed both export paths and model-manifest checks.')
 
 
 def check_alignment(directory):
@@ -363,12 +369,12 @@ def check_layout(source, language):
             assert tuple(heading for heading, _ in UPSCALE_MENU_SECTIONS[:2]) == (
                 'Saubere Fotos und Porträts', 'Detailrekonstruktion',
             )
-            assert UPSCALERS[:2] == (CLEARREALITY, PUREPHOTO) and UPSCALE_MENU_SECTIONS[1][1] == (SEEDVR2, VOSR2)
+            assert UPSCALERS[:2] == (CLEARREALITY, PUREPHOTO) and UPSCALE_MENU_SECTIONS[1][1] == (SEEDVR2, SEEDVR7, VOSR2, KANDINSKY)
             assert menu_labels(upscale_menu) == [
                 value for heading, choices in UPSCALE_MENU_SECTIONS
-                for value in (app.translate(heading), *choices)
+                for value in (app.translate(heading), *choices) if value != KANDINSKY or compute==NVIDIA
             ] + [LANCZOS]
-            assert tuple(upscale_menu.choices) == UPSCALERS
+            assert tuple(upscale_menu.choices) == tuple(key for key in UPSCALERS if key != KANDINSKY or compute==NVIDIA)
             assert all(upscale_menu.entrycget(app.translate(heading), 'state') == 'disabled'
                        for heading, _ in UPSCALE_MENU_SECTIONS)
             upscale_menu.invoke(MULTIJPG)
@@ -405,6 +411,16 @@ def check_layout(source, language):
                       f'minimum {minimum}, method field {button.winfo_width()}x{button.winfo_height()} px, '
                       f'upscaler field {upscale_button.winfo_width()}x{upscale_button.winfo_height()} px, '
                       f'target size field {size_field.winfo_width()}x{size_field.winfo_height()} px.')
+            menu.invoke(headings[2])
+            window.update()
+            assert gui.scale_button.winfo_ismapped()
+            gui.size.set(app.translate(CUSTOM_SIZE))
+            gui.side_pixels.set(str(max(gui.preview_size)))
+            assert gui.start_button.instate(['disabled'])
+            gui.side_pixels.set(str(max(gui.preview_size)*2))
+            assert gui.start_button.instate(['!disabled'])
+            gui.size.set(app.translate(DOUBLE_SIZE))
+            assert gui.start_button.instate(['!disabled'])
             menu.invoke(METHODS[FIBO2_TURBO])
             assert has_choice_mark(menu, menu, METHODS[FIBO2_TURBO])
             assert menu.entrycget('FLUX', 'image') == str(menu.blank) and not has_choice_mark(menu, flux, 1)
@@ -417,7 +433,7 @@ def check_layout(source, language):
         try:
             dialog.update_idletasks()
             assert FLUX3 in dialog.methods
-            assert tuple(dialog.upscalers) == UPSCALERS[:-1]
+            assert tuple(dialog.upscalers) == tuple(key for key in UPSCALERS[:-1] if key != KANDINSKY or compute==NVIDIA)
             right_panel = dialog.winfo_children()[0].winfo_children()[1]
             assert [child.cget('text') for child in right_panel.winfo_children()
                     if isinstance(child, ttk.Label)] == ['Upscaler']
@@ -549,7 +565,7 @@ if __name__ == '__main__':
     if (root / '_internal').is_dir():
         expected = set()
         for name in UPSCALERS:
-            if name in (LANCZOS, SEEDVR2, VOSR2):
+            if name in (LANCZOS, SEEDVR2, SEEDVR7, KANDINSKY, VOSR2):
                 continue
             setup = Setup(root, method=UPSCALING, upscaler=name, compute=CPU)
             for spec in setup.models:

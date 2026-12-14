@@ -5,7 +5,7 @@ from tkinter import ttk
 from language import translate
 from methods import (FIRERED_BASE, FIRERED_LIGHTNING, LANCZOS, LICENSES, METHODS, MICROSOFT,
                      QWEN2509_BASE, QWEN2509_LIGHTNING_4, QWEN2509_NUNCHAKU,
-                     QWEN2511_BASE, QWEN2511_LIGHTNING_4, UPSCALE_LICENSES, UPSCALERS, UPSCALING,
+                     QWEN2511_BASE, QWEN2511_LIGHTNING_4, UPSCALE_LICENSES, UPSCALERS, UPSCALING, KANDINSKY,
                      available_methods)
 from portable_setup import CPU, NVIDIA, Setup, compute_label, contained, file_size
 from progress_track import ProgressTrack
@@ -108,6 +108,8 @@ class PreloadDialog(tk.Toplevel):
                     indent=OPTION_INDENT, command=self.select_faces,
                 )
         for upscaler in UPSCALERS:
+            if upscaler == KANDINSKY and compute != NVIDIA:
+                continue
             if upscaler != LANCZOS:
                 self.upscalers[upscaler] = self.option(right, upscaler, UPSCALE_LICENSES[upscaler],
                                                        request=(UPSCALING, False, upscaler), spacing=(0, 2))
