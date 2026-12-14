@@ -28,7 +28,7 @@ from export_metadata import editor_graph
 from imaging import LEGACY_RESULT_STEM_BYTES, exiftool_executable, numbered_stem, result_labels, save_result
 from looks import Look, apply_look, catalog
 from methods import (COLORIZATION_NAMES, DDCOLOR, DDCOLOR_ARTISTIC, DDCOLOR_PAPER, DDCOLOR_TINY,
-                     DEOLDIFY_STABLE, FIBO2_TURBO, LANCZOS, MICROSOFT, UPSCALING)
+                     DEOLDIFY_STABLE, FIBO2_TURBO, LANCZOS, MICROSOFT, SUPERSCALE_8, UPSCALING)
 from portable_paths import CODE
 from portable_setup import COMFY_CONSTRAINTS, UNIX_RUNTIME
 from preload_models import PreloadDialog
@@ -181,7 +181,7 @@ def check_microsoft_colorization_controls(gui):
 def check_preload(window, root):
     def setup(_root, *, method, faces, upscaler, compute):
         files = [{'path': f'models/{method}/{upscaler}', 'size': 10}]
-        if method == MICROSOFT:
+        if method == MICROSOFT or upscaler == SUPERSCALE_8:
             present = _root / files[0]['path']
             present.parent.mkdir(parents=True, exist_ok=True)
             present.write_bytes(b'm' * 10)
@@ -203,6 +203,15 @@ def check_preload(window, root):
         assert dialog.quoted_downloads == {'downloads/face_checkpoints.zip': 10}
         dialog.select_all(False)
         assert not base.get() and not dialog.faces.get() and not dialog.selection()
+        assert dialog.upscalers[SUPERSCALE_8].get() and SUPERSCALE_8 in dialog.installed_bundled
+        row = next(row for row in dialog.upscaler_panel.winfo_children()
+                   if row.winfo_children() and row.winfo_children()[0].cget('text') == SUPERSCALE_8)
+        control, link = row.winfo_children()
+        assert control.cget('state') == 'disabled' and link.cget('cursor') == 'hand2'
+        with patch('preload_models.webbrowser.open') as open_link:
+            window.update()
+            link.event_generate('<Button-1>')
+            open_link.assert_called_once_with('https://huggingface.co/uwg/upscaler/blob/main/ESRGAN/8x_NMKD-Superscale_150000_G.pth')
         assert dialog.submit.instate(['disabled'])
         dialog.faces.set(True)
         dialog.select_faces()

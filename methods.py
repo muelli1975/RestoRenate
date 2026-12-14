@@ -82,6 +82,7 @@ UPSCALE_MENU_SECTIONS = (
     ('Zeichnungen und Anime', (REALESRGAN_ANIME, ANIMESHARP)),
     ('Detailrekonstruktion', (VOSR2, *SEED_MODELS, KANDINSKY)),
 )
+BUNDLED_UPSCALERS = tuple(item for _, group in UPSCALE_MENU_SECTIONS[:-1] for item in group)
 UPSCALERS = (*(item for _, group in UPSCALE_MENU_SECTIONS for item in group), LANCZOS)
 # Existing settings and user presets store the former display labels.
 PREVIOUS_UPSCALER_NAMES = {
@@ -104,7 +105,7 @@ PREVIOUS_UPSCALER_NAMES = {
 UPSCALE_LICENSES = {
     NICKELBACK: 'GPL-3.0-only',
     SUPERSCALE_SP: 'WTFPL',
-    SUPERSCALE_8: 'Lizenz unbestätigt',
+    SUPERSCALE_8: 'Modellhinweise',
     REALESRGAN_X4: 'BSD 3-Clause',
     CLEARREALITY: 'Apache 2.0',
     PUREPHOTO: 'CC BY-SA 4.0',
@@ -205,6 +206,42 @@ LICENSES = {
     DDCOLOR_TINY: 'Apache 2.0',
     DEOLDIFY_STABLE: 'MIT',
     DEOLDIFY_ARTISTIC: 'MIT',
+}
+MODEL_PAGES = {
+    ULTRASHARP_ORIGINAL: 'https://huggingface.co/Kim2091/UltraSharp',
+    ULTRASHARP: 'https://huggingface.co/Kim2091/UltraSharpV2',
+    ULTRASHARP_LITE: 'https://huggingface.co/Kim2091/UltraSharpV2',
+    REALESRGAN: 'https://github.com/xinntao/Real-ESRGAN',
+    SIAX: 'https://openmodeldb.info/models/4x-NMKD-Siax-CX',
+    REMACRI: 'https://openmodeldb.info/models/4x-Remacri',
+    SWINIR_S: 'https://github.com/JingyunLiang/SwinIR',
+    CLEARREALITY: 'https://huggingface.co/Kim2091/ClearRealityV1',
+    PUREPHOTO: 'https://github.com/starinspace/StarinspaceUpscale',
+    REALESRGAN_X4: 'https://github.com/ai-forever/Real-ESRGAN',
+    NOMOS2_HQ: 'https://huggingface.co/Phips/4xNomos2_hq_mosr',
+    FACEUP_DAT: 'https://huggingface.co/Phips/4xFaceUpDAT',
+    SUPERSCALE_8: 'https://huggingface.co/uwg/upscaler/blob/main/ESRGAN/8x_NMKD-Superscale_150000_G.pth',
+    NICKELBACK: 'https://openmodeldb.info/models/4x-NickelbackFS',
+    NOMOS8K_DAT: 'https://huggingface.co/Phips/4xNomos8kDAT',
+    REALWEBPHOTO: 'https://huggingface.co/Phips/4xRealWebPhoto_v4_dat2',
+    MULTIJPG: 'https://huggingface.co/Phips/4xNomosUni_span_multijpg',
+    SUPERSCALE_SP: 'https://openmodeldb.info/models/4x-NMKD-Superscale',
+    REALESRGAN_ANIME: 'https://github.com/xinntao/Real-ESRGAN',
+    ANIMESHARP: 'https://huggingface.co/Kim2091/AnimeSharp',
+    SEEDVR2: 'https://huggingface.co/Comfy-Org/SeedVR2',
+    SEEDVR7: 'https://huggingface.co/Comfy-Org/SeedVR2',
+    KANDINSKY: 'https://huggingface.co/kandinskylab/Kandinsky-ImageSR-2.0#license',
+    VOSR2: 'https://huggingface.co/CSWRY/VOSR#license',
+    FIBO2_TURBO: 'https://huggingface.co/briaai/Fibo-2.0-edit-turbo',
+    FLUX2: 'https://huggingface.co/black-forest-labs/FLUX.2-klein-4B',
+    FLUX3: 'https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy',
+    MICROSOFT: 'https://github.com/microsoft/Bringing-Old-Photos-Back-to-Life#license',
+    QWEN2509_NUNCHAKU: 'https://huggingface.co/nunchaku-ai/nunchaku-qwen-image-edit-2509',
+    QWEN2509_BASE: 'https://huggingface.co/Qwen/Qwen-Image-Edit-2509',
+    QWEN2511_BASE: 'https://huggingface.co/Qwen/Qwen-Image-Edit-2511',
+    FIRERED_BASE: 'https://huggingface.co/FireRedTeam/FireRed-Image-Edit-1.1-ComfyUI',
+    **dict.fromkeys(DDCOLOR_METHODS, 'https://github.com/piddnad/DDColor#license'),
+    **dict.fromkeys(DEOLDIFY_METHODS, 'https://github.com/jantic/DeOldify#license'),
 }
 UPSCALE = ('UpscaleModelLoader', 'model_name', '4x-UltraSharpV2.safetensors')
 UPSCALE_LITE = ('UpscaleModelLoader', 'model_name', '4x-UltraSharpV2_Lite.safetensors')

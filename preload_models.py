@@ -1,16 +1,17 @@
 """Select portable model downloads before starting a restoration."""
 import tkinter as tk
+import webbrowser
 from tkinter import ttk
 
 from language import translate
 from model_hints import pointer_work_area
-from methods import (FIRERED_BASE, FIRERED_LIGHTNING, LANCZOS, LICENSES, METHODS, MICROSOFT,
+from methods import (BUNDLED_UPSCALERS, MODEL_PAGES, FIRERED_BASE, FIRERED_LIGHTNING, LANCZOS, LICENSES, METHODS, MICROSOFT,
                      QWEN2509_BASE, QWEN2509_LIGHTNING_4, QWEN2509_NUNCHAKU,
                      QWEN2511_BASE, QWEN2511_LIGHTNING_4, UPSCALE_LICENSES, UPSCALERS, UPSCALING, KANDINSKY,
                      available_methods)
 from portable_setup import CPU, NVIDIA, Setup, compute_label, contained, file_size
 from progress_track import ProgressTrack
-from theme import APP_BG, BORDER, GOLD, MUTED, PANEL_BG, TEXT, checkbox
+from theme import APP_BG, BORDER, GOLD, MUTED, PANEL_BG, TEXT, checkbox, set_control_state
 
 
 LIGHTNING_MODELS = {
@@ -68,6 +69,7 @@ class PreloadDialog(tk.Toplevel):
         self.methods = {}
         self.lightning = {}
         self.upscalers = {}
+        self.installed_bundled = set()
 
         viewport = tk.Frame(self, bg=APP_BG)
         viewport.pack(fill='both', expand=True)
@@ -165,9 +167,19 @@ class PreloadDialog(tk.Toplevel):
                   if spec['path'] not in base_files and not spec['path'].endswith('.whl')]
         value = tk.BooleanVar(self, models_present(self.root, models))
         control = checkbox(row, label, value, command or self.update_total)
+        if request[0] == UPSCALING and request[2] in BUNDLED_UPSCALERS and value.get():
+            self.installed_bundled.add(request[2])
+            set_control_state(control, 'disabled')
+            control.configure(text_color_disabled=TEXT)
         control.pack(side='left')
         if license_label:
-            tk.Label(row, text=license_label, bg=PANEL_BG, fg=MUTED, padx=6).pack(side='right')
+            note = tk.Label(row, text=license_label, bg=PANEL_BG, fg=MUTED, padx=6)
+            note.pack(side='right')
+            method, faces, upscaler = request
+            url = ('https://dlib.net/face_landmark_detection.py.html' if faces else
+                   MODEL_PAGES[upscaler if method == UPSCALING else method])
+            note.configure(cursor='hand2')
+            note.bind('<Button-1>', lambda _, url=url: webbrowser.open(url))
         return value
 
     def download_plan(self, request):
@@ -200,8 +212,11 @@ class PreloadDialog(tk.Toplevel):
 
     def select_all(self, selected):
         loras = [lora for _, lora in self.lightning.values()]
-        for value in (*self.methods.values(), *self.upscalers.values(), *loras, self.faces):
+        for value in (*self.methods.values(), *loras, self.faces):
             value.set(selected)
+        for name, value in self.upscalers.items():
+            if name not in self.installed_bundled:
+                value.set(selected)
         self.update_total()
 
     def selection(self):
@@ -210,7 +225,7 @@ class PreloadDialog(tk.Toplevel):
         methods = [method for method, value in self.methods.items() if value.get() and method not in lightning]
         methods.extend(lightning.values())
         return preload_requests(methods,
-                                (upscaler for upscaler, value in self.upscalers.items() if value.get()),
+                                (upscaler for upscaler, value in self.upscalers.items() if value.get() and upscaler not in self.installed_bundled),
                                 faces=self.faces.get())
 
     def update_total(self):
@@ -239,7 +254,7 @@ class PreloadDialog(tk.Toplevel):
         transfer = (translate('Noch etwa {0} Download', format_download_size(remaining_bytes)) if remaining_bytes
                     else translate('Keine Downloads erforderlich'))
         if not requests:
-            transfer = translate('Keine Auswahl')
+            transfer = translate('Keine Downloads erforderlich' if self.installed_bundled else 'Keine Auswahl')
         elif runtime is not None and runtime[0] is None and not runtime[1]:
             transfer = translate('Noch etwa {0} Modelldownload', format_download_size(remaining_bytes)) if remaining_bytes else translate('Keine Modelle herunterzuladen')
         self.total.set(translate('Berechnung: {0}', compute_label(self.compute)) + ' · ' + transfer)

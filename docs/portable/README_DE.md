@@ -204,7 +204,7 @@ Die Basisvarianten heißen im Dateinamen `Qwen-2509`, `Qwen-2511` und
 
 Vor dem Start nennt die App die fehlenden Komponenten und fragt, ob sie diese vorbereiten soll.
 „Modelle vorab laden …“ neben „Verfahren“ richtet mehrere Verfahren und Upscaler
-in einem Durchgang ein. Lightning-LoRAs stehen unter ihrem Basismodell.
+in einem Durchgang ein. Vollständig vorhandene, mitgelieferte Upscaler sind angehakt und ausgegraut. Fehlende lassen sich auswählen. Die Lizenzangabe öffnet die Quelle zum Modell. Lightning-LoRAs stehen unter ihrem Basismodell.
 Gemeinsame Dateien werden einmal geladen. Während des Downloads stehen
 bereits einsatzbereite Verfahren zur Verfügung. Die Einrichtung einer Laufzeit
 wartet auf die laufende Bearbeitung. Das Fenster „Modelldownloads“ zeigt den

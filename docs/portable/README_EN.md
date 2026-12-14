@@ -185,7 +185,7 @@ with Nunchaku uses `Qwen-2509-Nunchaku`.
 
 Before starting, the app lists missing components and asks whether to set them up.
 “Download models …” next to “Method” sets up several methods and
-upscalers in one pass. Lightning LoRAs appear under their base models.
+upscalers in one pass. Bundled upscalers already present are checked and disabled. Missing ones can be selected. Select a license label to open its source. Lightning LoRAs appear under their base models.
 Shared files are downloaded once. You can keep working with ready-to-use
 methods during downloads. Runtime installation waits for the current job.
 The Model downloads window shows progress and can be hidden. Cancelling
