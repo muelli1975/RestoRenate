@@ -26,6 +26,7 @@ from crop import CropRegion
 from crop_dialog import edit_crops
 from export_metadata import APP_NAME, APP_VERSION, MAX_SEED, parse_seed, seed_from_metadata
 from imaging import EXTENSIONS, FORMATS, collect, exiftool_executable, normalize_output_format, open_photo, photo_size, save_result
+from download_dialog import DownloadDialog
 from local_backend import Backend, BackendStartError
 from look_controls import LookControls, open_controls
 from looks import Look, catalog
@@ -1003,39 +1004,43 @@ class Application:
 
     def approve_setup(self, setup, upscaler, downloads, setup_runtime):
         method = setup.method
-        download_bytes = sum(downloads.values())
-        details = []
-        if download_bytes:
-            details.append(translate('Noch etwa {0} Download.', format_download_size(download_bytes)))
-            details.extend(f'{Path(path).name} · {format_download_size(amount)}'
-                           for path, amount in downloads.items() if amount)
+        # Classify the exact transfer budget already approved by the setup planner.
+        components = {path: upscaler for path in setup.upscaler_paths}
+        if setup.colorizer_paths:
+            components.update(dict.fromkeys(setup.colorizer_paths, COLORIZATION_NAMES[setup.colorizer_method]))
+        if setup.runtime:
+            components[setup.runtime['path']] = 'ComfyUI'
+        for files, label in ((setup.color_runtime, translate('Python für die Kolorierung')),
+                             (setup.nunchaku_runtime, 'Nunchaku')):
+            components.update((spec['path'], label) for spec in files)
+        groups = {}
+        for path, amount in downloads.items():
+            label = components.get(path, translate(METHODS[method]))
+            groups.setdefault(label, {})[path] = amount
+
+        notes = []
         if setup_runtime:
             if setup.comfy_needs_setup():
-                details.append(translate('ComfyUI und Python-Pakete werden eingerichtet.'))
+                notes.append(translate('ComfyUI und Python-Pakete werden eingerichtet.'))
             if not setup.color_ready():
-                details.append(translate('Python-Laufzeit für die Kolorierung wird eingerichtet.'))
-        upscaler_names = ''
-        if upscaler in UPSCALE_LICENSES:
-            upscaler_names = f'{upscaler}: {UPSCALE_LICENSES[upscaler]}.\n'
-        backend_license = 'ComfyUI: GPL-3.0.\n' if setup.comfy else ''
+                notes.append(translate('Python-Laufzeit für die Kolorierung wird eingerichtet.'))
         device = compute_label(setup.compute) if setup.comfy else 'CPU'
         device = translate(*processing_device(method, device, setup.colorizer_method))
-        backend_device = translate('Berechnung: {0}.\n', device)
+        notes.append(translate('Berechnung: {0}.\n', device).strip())
         if setup.compute == CPU and method not in NO_PROMPT:
-            backend_device += translate('Dieses Verfahren kann auf der CPU viel Zeit und Arbeitsspeicher benötigen.\n')
-        additional_licenses = translate('Gesichtspunkte (iBUG 300-W): nichtkommerziell.\n') if setup.faces else ''
+            notes.append(translate('Dieses Verfahren kann auf der CPU viel Zeit und Arbeitsspeicher benötigen.\n').strip())
+        if method != UPSCALING:
+            notes.append(f'{translate(METHODS[method])} · {translate(LICENSES[method])}')
+        if setup.faces:
+            notes.append(translate('Gesichtspunkte (iBUG 300-W): nichtkommerziell.\n').strip())
         if method == MICROSOFT and setup.colorizer_method is not None:
             colorizer = setup.colorizer_method
-            additional_licenses += f'{COLORIZATION_NAMES[colorizer]}: {translate(LICENSES[colorizer])}.\n'
-        return messagebox.askyesno(
-            translate('Downloads und Einrichtung' if download_bytes else 'Laufzeit einrichten'),
-            translate(
-                '{0}\n\n{1}\n\n{2}Lizenz für das Verfahren: {3}.\n{4}{5}{6}\nJetzt einrichten?',
-                translate(METHODS[method]), '\n'.join(details), backend_device, translate(LICENSES[method]),
-                additional_licenses, upscaler_names, backend_license,
-            ),
-            parent=self.window,
-        )
+            notes.append(f'{COLORIZATION_NAMES[colorizer]} · {translate(LICENSES[colorizer])}')
+        if upscaler in UPSCALE_LICENSES:
+            notes.append(f'{upscaler} · {UPSCALE_LICENSES[upscaler]}')
+        if setup.comfy:
+            notes.append('ComfyUI · GPL-3.0')
+        return DownloadDialog(self.window, groups.items(), notes, self.language).show()
 
     def confirm_additional_download(self, name, amount, *, preloading=False):
         cancelled = self.preload_cancelled if preloading else self.cancelled

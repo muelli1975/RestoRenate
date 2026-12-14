@@ -22,7 +22,7 @@ import zipfile
 from language import translate
 from download_https import open_download
 from methods import (COLORIZATION_METHODS, DEFAULT_METHOD, GGUF_METHODS, MICROSOFT,
-                     QWEN2509_NUNCHAKU, VOSR2, KANDINSKY, model_specs, resolve_upscaler, uses_comfy)
+                     QWEN2509_NUNCHAKU, VOSR2, KANDINSKY, UPSCALING, model_specs, resolve_upscaler, uses_comfy)
 from nunchaku_setup import (NUNCHAKU_GPU_REQUIRED, install_nunchaku, nunchaku_ready)
 from microsoft_setup import install_microsoft, microsoft_ready
 from portable_paths import CODE, ROOT
@@ -166,13 +166,18 @@ class Setup:
             self.sr_wheels = wheels
             self.sr_version = hashlib.sha256(json.dumps(wheels,sort_keys=True).encode()).hexdigest()[:16]
         self.models = model_specs(self.manifest, optional, method, self.faces, self.upscaler)
+        self.upscaler_paths = {spec['path'] for spec in model_specs(
+            self.manifest, optional, UPSCALING, upscaler=self.upscaler)}
+        self.colorizer_paths = set()
         self.microsoft_wheels = [spec for spec in self.models
                                  if spec in optional[MICROSOFT] and spec['path'].endswith('.whl')] if method == MICROSOFT else []
         self.nunchaku_runtime = optional['nunchaku-runtime'] if method == QWEN2509_NUNCHAKU else []
         self.colorizer_method = method if method in COLORIZATION_METHODS else None
         if method == MICROSOFT and colorization in COLORIZATION_METHODS:
             self.colorizer_method = colorization
-            self.models.extend(model_specs(self.manifest, optional, colorization))
+            color_files = model_specs(self.manifest, optional, colorization)
+            self.colorizer_paths.update(spec['path'] for spec in color_files)
+            self.models.extend(color_files)
         self.colorizer_path = (contained(self.root, optional[self.colorizer_method][0]['path'])
                                if self.colorizer_method else None)
         self.color_runtime = optional['color-runtime'] if self.colorizer_path and not UNIX_RUNTIME else []

@@ -75,6 +75,36 @@ def capture_popup(menu, destination, headings=(), *, hover_index=None, hint_seen
     return width
 
 
+def check_downloads_dialog(gui, language):
+    from methods import SEEDVR7
+    setup = app.Setup(method=UPSCALING, upscaler=SEEDVR7, compute=app.NVIDIA)
+    transfers = {spec['path']: spec['size'] for spec in setup.models}
+    def inspect(dialog):
+        dialog.deiconify()
+        dialog.update()
+        assert SEEDVR7 in dialog.summary.get('1.0', 'end')
+        assert not dialog.details.winfo_ismapped()
+        for state in ('summary', 'details'):
+            dialog.update()
+            assert dialog.accept.winfo_ismapped() and dialog.cancel.winfo_ismapped()
+            assert dialog.accept.winfo_rootx() >= dialog.cancel.winfo_rootx()+dialog.cancel.winfo_width()
+            x,y = dialog.winfo_rootx(), dialog.winfo_rooty()
+            sleep(.12)
+            with ImageGrab.grab((x,y,x+dialog.winfo_width(),y+dialog.winfo_height())) as shot:
+                shot.save(root.parent / f'download-{state}-{language}.png')
+            dialog.toggle.invoke()
+            dialog.update()
+            assert dialog.details.winfo_ismapped() == (state == 'summary')
+        for path in transfers:
+            assert Path(path).name in dialog.details.get('1.0', 'end')
+            assert Path(path).name not in dialog.summary.get('1.0', 'end')
+        dialog.cancel.invoke()
+        return dialog.accepted
+
+    with patch.object(app.DownloadDialog, 'show', inspect):
+        assert not gui.approve_setup(setup, SEEDVR7, transfers, False)
+
+
 def check_native_menus(gui):
     window = gui.window
     controls = gui.look_controls
@@ -82,6 +112,7 @@ def check_native_menus(gui):
     for language in ('de', 'en'):
         gui.change_language(language)
         window.update()
+        check_downloads_dialog(gui, language)
         window.focus_force()
         method_menu = gui.method_menu
         headings = [method_menu.index(app.translate(heading)) for heading in ('Bearbeiten', 'Kolorieren')]

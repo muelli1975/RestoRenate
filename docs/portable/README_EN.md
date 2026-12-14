@@ -139,7 +139,7 @@ selects its 2× or 4× model. Lanczos resizes to the exact output dimensions.
 The GPU restoration default is Fibo 2.0 Edit Turbo with a height of 2160 px
 and 4× ClearRealityV1. “Upscale only” defaults to 2160 px and 4× Nomos2 HQ MoSR.
 4× FaceUpDAT is designed for portraits with clean source images.
-The upscaler menu groups models by use. 4× Nomos2 HQ MoSR is designed for clean photos. The small and compressed photos group includes
+The upscaler menu groups models by use. 4× Nomos2 HQ MoSR is designed for clean photos. The “Small and compressed images” group includes
 4× Nomos8kDAT, 4× RealWebPhoto v4 DAT2 and 4× NomosUni SPAN MultiJPG. MultiJPG handles JPEG-compressed and previously resized images. SeedVR2 3B INT8 and VOSR 2.0 reconstruct detail locally
 and are downloaded on demand.
 Real-ESRGAN 4× Plus Anime 6B and 4× AnimeSharp are intended for drawings and illustrations.
@@ -182,7 +182,8 @@ with Nunchaku uses `Qwen-2509-Nunchaku`.
 
 ## Downloads and history
 
-On first use, the app asks before downloading missing components.
+Before downloading, you can see the remaining total and the size of each component.
+Open “Details” to see file names and how much is left to download for each file.
 “Download models …” next to “Method” sets up several methods and
 upscalers in one pass. Lightning LoRAs appear under their base models.
 Shared files are downloaded once. You can keep working with ready-to-use

@@ -371,10 +371,13 @@ def check_layout(source, language):
                 assert menu.entrycget(heading, graphic) and menu.entrycget(heading, 'compound') == 'none'
             assert menu.entrycget(headings[2], 'value') == app.translate(METHODS[UPSCALING])
             upscale_menu = gui.upscale_menu
-            assert tuple(heading for heading, _ in UPSCALE_MENU_SECTIONS[:2]) == (
-                'Saubere Fotos und Porträts', 'Detailrekonstruktion',
+            assert tuple(heading for heading, _ in UPSCALE_MENU_SECTIONS) == (
+                'Allrounder', 'Fotos und Porträts', 'Kleine und komprimierte Bilder',
+                'Zeichnungen und Anime', 'Detailrekonstruktion',
             )
-            assert UPSCALERS[:2] == (CLEARREALITY, PUREPHOTO) and UPSCALE_MENU_SECTIONS[1][1] == (SEEDVR2, SEEDVR7, VOSR2, KANDINSKY)
+            assert UPSCALE_MENU_SECTIONS[1][1][:2] == (CLEARREALITY, PUREPHOTO)
+            assert UPSCALE_MENU_SECTIONS[-1][1] == (VOSR2, SEEDVR2, SEEDVR7, KANDINSKY)
+            assert len(UPSCALERS) == len(set(UPSCALERS))
             assert menu_labels(upscale_menu) == [
                 value for heading, choices in UPSCALE_MENU_SECTIONS
                 for value in (app.translate(heading), *choices) if value != KANDINSKY or compute==NVIDIA

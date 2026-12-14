@@ -72,11 +72,11 @@ KANDINSKY_BUNDLE = 'ImageSR-2.0-Q8'
 VOSR2 = 'VOSR 2.0'
 VOSR2_BUNDLE = 'VOSR2'
 UPSCALE_MENU_SECTIONS = (
-    ('Saubere Fotos und Porträts', (CLEARREALITY, PUREPHOTO, NOMOS2_HQ, FACEUP_DAT)),
-    ('Detailrekonstruktion', (*SEED_MODELS, VOSR2, KANDINSKY)),
-    ('Kleine und komprimierte Fotos', (NOMOS8K_DAT, REALWEBPHOTO, MULTIJPG)),
-    ('Allrounder', (REALESRGAN, SIAX, REMACRI, ULTRASHARP_ORIGINAL, ULTRASHARP, ULTRASHARP_LITE, SWINIR_S)),
+    ('Allrounder', (ULTRASHARP_ORIGINAL, ULTRASHARP, ULTRASHARP_LITE, REALESRGAN, SIAX, REMACRI, SWINIR_S)),
+    ('Fotos und Porträts', (CLEARREALITY, PUREPHOTO, NOMOS2_HQ, FACEUP_DAT)),
+    ('Kleine und komprimierte Bilder', (NOMOS8K_DAT, REALWEBPHOTO, MULTIJPG)),
     ('Zeichnungen und Anime', (REALESRGAN_ANIME, ANIMESHARP)),
+    ('Detailrekonstruktion', (VOSR2, *SEED_MODELS, KANDINSKY)),
 )
 UPSCALERS = (*(item for _, group in UPSCALE_MENU_SECTIONS for item in group), LANCZOS)
 # Existing settings and user presets store the former display labels.

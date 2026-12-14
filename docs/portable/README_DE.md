@@ -156,7 +156,7 @@ mit 2160 px Bildhöhe und 4× ClearRealityV1. „Nur hochskalieren“ verwendet
 als eigene Vorgabe 2160 px Bildhöhe und 4× Nomos2 HQ MoSR.
 4× FaceUpDAT ist für Porträts mit sauberer Vorlage gedacht.
 Das Upscaler-Menü gruppiert die Modelle nach Einsatzbereich.
-4× Nomos2 HQ MoSR eignet sich für saubere Fotos. Unter „Kleine und komprimierte Fotos“ stehen
+4× Nomos2 HQ MoSR eignet sich für saubere Fotos. Unter „Kleine und komprimierte Bilder“ stehen
 4× Nomos8kDAT, 4× RealWebPhoto v4 DAT2 und 4× NomosUni SPAN MultiJPG. MultiJPG eignet sich für JPEG-komprimiertes und bereits skaliertes Bildmaterial. SeedVR2 3B INT8 und VOSR 2.0 sind
 lokale Verfahren zur Detailrekonstruktion und werden bei Bedarf geladen.
 Real-ESRGAN 4× Plus Anime 6B und 4× AnimeSharp sind für Zeichnungen und Illustrationen
@@ -201,7 +201,8 @@ Die Basisvarianten heißen im Dateinamen `Qwen-2509`, `Qwen-2511` und
 
 ## Downloads und Verlauf
 
-Beim ersten Einsatz fragt die App vor dem Download fehlender Komponenten.
+Vor dem Download siehst du die verbleibende Gesamtgröße und die Größe je Komponente.
+„Details“ zeigt zusätzlich die Dateinamen und die noch zu ladende Größe jeder Datei.
 „Modelle vorab laden …“ neben „Verfahren“ richtet mehrere Verfahren und Upscaler
 in einem Durchgang ein. Lightning-LoRAs stehen unter ihrem Basismodell.
 Gemeinsame Dateien werden einmal geladen. Während des Downloads stehen
