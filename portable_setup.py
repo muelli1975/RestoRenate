@@ -166,7 +166,8 @@ class Setup:
             self.sr_wheels = wheels
             self.sr_version = hashlib.sha256(json.dumps(wheels,sort_keys=True).encode()).hexdigest()[:16]
         self.models = model_specs(self.manifest, optional, method, self.faces, self.upscaler)
-        self.microsoft_wheels = [spec for spec in self.models if spec['path'].endswith('.whl')] if method == MICROSOFT else []
+        self.microsoft_wheels = [spec for spec in self.models
+                                 if spec in optional[MICROSOFT] and spec['path'].endswith('.whl')] if method == MICROSOFT else []
         self.nunchaku_runtime = optional['nunchaku-runtime'] if method == QWEN2509_NUNCHAKU else []
         self.colorizer_method = method if method in COLORIZATION_METHODS else None
         if method == MICROSOFT and colorization in COLORIZATION_METHODS:
@@ -553,7 +554,9 @@ class Setup:
     def sr_ready(self, comfy):
         node = comfy / 'custom_nodes' / SR_NODE
         return (self.compute == NVIDIA and self.backend_state.get('sr_setup') == self.sr_version and
-                (node / '__init__.py').is_file() and (node / 'packages' / 'kandinsky_image_sr').is_dir())
+                (node / '__init__.py').is_file() and
+                (node / '__init__.py').read_bytes() == (self.root / 'vendor' / SR_NODE / '__init__.py').read_bytes() and
+                (self.root / 'work' / SR_NODE / 'kandinsky_image_sr').is_dir())
 
     def setup_sr(self, comfy):
         # Keep the optional pure Python wheels isolated from other Comfy workflows.
@@ -561,7 +564,9 @@ class Setup:
         node.mkdir(parents=True, exist_ok=True)
         self.backend_state.pop('sr_setup', None)
         self.persist()
-        with tempfile.TemporaryDirectory(dir=node) as temp:
+        target = self.root / 'work' / SR_NODE
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=target.parent) as temp:
             packages = Path(temp) / 'packages'
             for name, digest in self.sr_wheels.items():
                 self.check()
@@ -571,9 +576,9 @@ class Setup:
                     stream.seek(0)
                     with zipfile.ZipFile(stream) as archive:
                         archive.extractall(packages)
-            if (node / 'packages').is_dir():
-                shutil.rmtree(node / 'packages')
-            packages.rename(node / 'packages')
+            if target.is_dir():
+                shutil.rmtree(target)
+            packages.rename(target)
         shutil.copy2(self.root / 'vendor' / SR_NODE / '__init__.py', node / '__init__.py')
         self.backend_state['sr_setup'] = self.sr_version
         self.persist()
@@ -766,7 +771,7 @@ class Setup:
                     if previous.exists():
                         previous.rename(target)
                     raise
-            for key in ('dependencies_signature', 'setup_signature', 'gguf_setup', 'vosr2_setup',
+            for key in ('dependencies_signature', 'setup_signature', 'gguf_setup', 'vosr2_setup', 'sr_setup',
                         'microsoft_wheels', 'nunchaku_setup'):
                 self.backend_state.pop(key, None)
             self.backend_state['runtime_sha256'] = self.runtime['sha256']

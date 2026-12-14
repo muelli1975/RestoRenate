@@ -111,7 +111,7 @@ class Backend:
         if sr_node:
             custom_nodes.append(sr_node)
         if sr_node == SR_NODE:
-            env.update(RESTORENATE_SR_TOOLS=str(comfy / 'custom_nodes' / SR_NODE / 'packages'),
+            env.update(RESTORENATE_SR_TOOLS=str(self.root / 'work' / SR_NODE),
                        RESTORENATE_KANDINSKY_ROOT=str(self.root / 'models/kandinsky' / KANDINSKY_BUNDLE))
         if custom_nodes:
             args.extend(('--whitelist-custom-nodes', *custom_nodes))

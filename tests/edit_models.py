@@ -106,6 +106,11 @@ def check_upscale_graphs(source, directory):
     }
     for upscaler, (node_type, node_id, files) in choices.items():
         setup = Setup(root, method=UPSCALING, upscaler=upscaler)
+        if upscaler==KANDINSKY:
+            combined = Setup(root, method=MICROSOFT, upscaler=KANDINSKY, compute=NVIDIA)
+            assert not any(item['path'] in combined.sr_wheels for item in combined.microsoft_wheels)
+            assert len(combined.sr_wheels)==6
+            assert (root / 'vendor/RestoRenateSR/__init__.py').is_file()
         assert len(setup.models) == files and all(len(spec['sha256']) == 64 for spec in setup.models)
         for method in (UPSCALING, MICROSOFT):
             models = {key: file for key, (_, _, file) in model_files(method, upscaler).items()}
@@ -414,6 +419,15 @@ def check_layout(source, language):
             menu.invoke(headings[2])
             window.update()
             assert gui.scale_button.winfo_ismapped()
+            actual = gui.preview_size
+            for shape in ((1920,1080),(1080,1920),(3840,2160),(768,512)):
+                gui.preview_size = shape
+                gui.size.set(app.translate(FULL_HD))
+                gui.update_dimensions()
+                option, idx = gui.scale_menu.choices[app.translate(FULL_HD)]
+                assert (option.entrycget(idx,'state')=='disabled') == (shape[1]>=1080)
+                assert gui.start_button.instate(['disabled']) == (shape[1]>=1080)
+            gui.preview_size = actual
             gui.size.set(app.translate(CUSTOM_SIZE))
             gui.side_pixels.set(str(max(gui.preview_size)))
             assert gui.start_button.instate(['disabled'])
@@ -421,6 +435,21 @@ def check_layout(source, language):
             assert gui.start_button.instate(['!disabled'])
             gui.size.set(app.translate(DOUBLE_SIZE))
             assert gui.start_button.instate(['!disabled'])
+            gui.size.set(app.translate(FULL_HD))
+            other = source.with_name('larger.png')
+            with Image.new('RGB',(800,1200)) as large:
+                large.save(other)
+            original_sources = gui.sources
+            gui.sources = [source,other]
+            try:
+                with patch.object(app.messagebox,'showinfo') as info, patch.object(gui,'setup_for_job') as setup:
+                    gui.start_clicked()
+                    assert 'larger.png' in info.call_args.args[1]
+                    setup.assert_not_called()
+            finally:
+                gui.sources = original_sources
+                other.unlink()
+            gui.size.set(app.translate(DOUBLE_SIZE))
             menu.invoke(METHODS[FIBO2_TURBO])
             assert has_choice_mark(menu, menu, METHODS[FIBO2_TURBO])
             assert menu.entrycget('FLUX', 'image') == str(menu.blank) and not has_choice_mark(menu, flux, 1)

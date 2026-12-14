@@ -61,6 +61,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Packaged photo import checks failed' }
           & "$root/runtime/python/python.exe" tests/export_formats.py $root
           if ($LASTEXITCODE -ne 0) { throw 'Export format checks failed' }
+          & "$root/runtime/python/python.exe" tests/check_sr_setup.py $root
+          if ($LASTEXITCODE -ne 0) { throw 'Optional upscale dependencies failed' }
       - uses: actions/upload-artifact@v4
         if: success() || failure()
         with:
@@ -73,6 +75,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: RestoRenate_1.6_Windows_x64
+          retention-days: 7
           path: |
             dist/${{ env.RR_WINDOWS_ARCHIVE }}
             dist/SHA256SUMS.txt
