@@ -432,7 +432,8 @@ def check_layout(source, language):
                     assert field.winfo_height() == original_height == gui.format_widget.winfo_height(), (
                         name, original_height, field.winfo_height(), gui.format_widget.winfo_height())
                     assert field.winfo_width() >= field.winfo_reqwidth(), (name, field.winfo_width(), field.winfo_reqwidth())
-                    assert gui.side_unit.winfo_ismapped() == (name in app.CUSTOM_SIZES)
+                    assert gui.side_entry.winfo_ismapped() == (name in app.CUSTOM_SIZES)
+                    assert int(gui.side_entry.cget('width')) == 6
                     if name in app.CUSTOM_SIZES:
                         assert gui.side_entry.winfo_height() == original_height
             setup = Setup(root, method=UPSCALING, upscaler=SEEDVR7, compute=compute)

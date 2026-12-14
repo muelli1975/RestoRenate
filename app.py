@@ -529,8 +529,7 @@ class Application:
         self.scale_menu = SelectionMenu(self.scale_button,self.size,**menu_colors)
         self.scale_button.configure(menu=self.scale_menu)
         self.controls.append(self.scale_button)
-        self.side_entry = ttk.Entry(size_row, textvariable=self.side_pixels, width=5)
-        self.side_unit = ttk.Label(size_row, text='px')
+        self.side_entry = ttk.Entry(size_row, textvariable=self.side_pixels, width=6)
         self.size_widget.bind('<<ComboboxSelected>>', self.scaling_changed)
         self.side_entry.bind('<FocusOut>', self.scaling_changed)
         self.side_entry.bind('<Return>', self.scaling_changed)
@@ -1557,10 +1556,8 @@ class Application:
             self.start_button.configure(state='disabled' if self.preload_installing else 'normal')
         if choice in CUSTOM_SIZES:
             self.side_entry.pack(side='left', padx=(5, 0))
-            self.side_unit.pack(side='left', padx=(3, 0))
         else:
             self.side_entry.pack_forget()
-            self.side_unit.pack_forget()
         if self.preview_size is None:
             self.dimensions.set('')
             return
@@ -1595,7 +1592,6 @@ class Application:
         inactive.pack_forget()
         if not active.winfo_manager():
             self.side_entry.pack_forget()
-            self.side_unit.pack_forget()
             active.pack(side='left',fill='x',expand=True)
         rescale = self.size_choice() != NO_RESCALE
         self.upscale_options.configure(
