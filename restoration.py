@@ -65,8 +65,6 @@ PHASES = {
     'VOSR2Upscale': 'Bild wird hochskaliert',
     'SeedVR2Preprocess': 'Hochskalierung wird vorbereitet',
     'SeedVR2PostProcessing': 'Hochskalierung wird abgeschlossen',
-    'VAEEncodeTiled': 'Bild wird kodiert',
-    'VAEDecodeTiled': 'Bild wird dekodiert',
     'PreviewImage': 'Vorschau wird erstellt',
 }
 SAMPLER_NODES = ('KSampler', 'SamplerCustomAdvanced')

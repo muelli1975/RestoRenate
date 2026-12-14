@@ -115,6 +115,11 @@ def check_upscale_graphs(source, directory):
                                           size_choice=(CUSTOM_SIZE, expected[0]), upscaler=upscaler)
             graph = run.call_args.args[1]
             assert graph[str(node_id)]['class_type'] == node_type
+            if upscaler == SEEDVR2:
+                assert graph['44'] == {'class_type': 'VAEEncode', 'inputs': {'pixels': ['41', 0], 'vae': ['42', 0]}}
+                assert graph['47'] == {'class_type': 'VAEDecode', 'inputs': {'samples': ['46', 0], 'vae': ['42', 0]}}
+                assert graph['46']['inputs']['latent_image'] == ['44', 0]
+                assert graph['48']['inputs']['images'] == ['47', 0]
             assert graph['80']['inputs']['image'] == [str(node_id), 0]
             assert graph['80']['inputs']['width'] == expected[0]
             assert graph['80']['inputs']['height'] == expected[1]
