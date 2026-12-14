@@ -138,6 +138,7 @@ input image. AI upscaling applies when enlarging the image. Real-ESRGAN 2×/4× 
 selects its 2× or 4× model. Lanczos resizes to the exact output dimensions.
 The GPU restoration default is Fibo 2.0 Edit Turbo with a height of 2160 px
 and 4× ClearRealityV1. “Upscale only” defaults to 2160 px and 4× Nomos2 HQ MoSR.
+Real-ESRGAN 4×, 8× NMKD Superscale and 4× NickelbackFS are available under “Photos and portraits”. Find 4× NMKD Superscale SP under “Small and compressed images”.
 4× FaceUpDAT is designed for portraits with clean source images.
 The upscaler menu groups models by use. 4× Nomos2 HQ MoSR is designed for clean photos. The “Small and compressed images” group includes
 4× Nomos8kDAT, 4× RealWebPhoto v4 DAT2 and 4× NomosUni SPAN MultiJPG. MultiJPG handles JPEG-compressed and previously resized images. SeedVR2 3B INT8 and VOSR 2.0 reconstruct detail locally

@@ -9,6 +9,10 @@ MODEL_DIR = 'models/upscale_models/'
 # Each attribution is tied to the weight distributed by upstream.
 MODELS = {
     '002_lightweightSR_DIV2K_s64w8_SwinIR-S_x4.pth': ('Jingyun Liang et al.', 'Apache-2.0', 'https://github.com/JingyunLiang/SwinIR'),
+    '4x_NickelbackFS_72000_G.pth': ('BlackScout', 'GPL-3.0-only', 'https://openmodeldb.info/models/4x-NickelbackFS'),
+    '4x_NMKD-Superscale-SP_178000_G.pth': ('Nmkd', 'WTFPL', 'https://openmodeldb.info/models/4x-NMKD-Superscale'),
+    '8x_NMKD-Superscale_150000_G.pth': ('Nmkd', 'WTFPL per third-party archive; author confirmation pending', 'https://huggingface.co/wyrde/upscales/blob/main/wtfpl/Nmkd/8x_NMKD-Superscale_150000_G.pth'),
+    'RealESRGAN_x4.pth': ('AI Forever', 'BSD-3-Clause (project)', 'https://github.com/ai-forever/Real-ESRGAN'),
     '4x-AnimeSharp.safetensors': ('Kim2091', 'CC BY-NC-SA 4.0', 'https://huggingface.co/Kim2091/AnimeSharp'),
     '4x-ClearRealityV1.safetensors': ('Kim2091', 'Apache-2.0', 'https://huggingface.co/Kim2091/ClearRealityV1'),
     '4x-UltraSharp.safetensors': ('Kim2091', 'CC BY-NC-SA 4.0', 'https://huggingface.co/Kim2091/UltraSharp'),

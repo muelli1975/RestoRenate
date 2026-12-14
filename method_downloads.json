@@ -640,5 +640,31 @@
       "size": 10276,
       "sha256": "071652d6115ed432f5ce1d34c336c0adfd6a884660d1e9712a256d3d3bd4b14e"
     }
+  ],
+  "photo-upscalers": [
+    {
+      "path": "models/upscale_models/4x_NickelbackFS_72000_G.pth",
+      "url": "https://huggingface.co/uwg/upscaler/resolve/f6bace545e358eab5491f8f39b90a2dd42e8cc77/ESRGAN/4x_NickelbackFS_72000_G.pth",
+      "size": 67077535,
+      "sha256": "a177fe6c4c125ca0e5dd5d70453112ca17c9de62eb055bef70111edd220d07fa"
+    },
+    {
+      "path": "models/upscale_models/4x_NMKD-Superscale-SP_178000_G.pth",
+      "url": "https://huggingface.co/gemasai/4x_NMKD-Superscale-SP_178000_G/resolve/ecf220ff30d91515a97b7b9154badcf5c76323ef/4x_NMKD-Superscale-SP_178000_G.pth",
+      "size": 66958607,
+      "sha256": "1d1b0078fe71446e0469d8d4df59e96baa80d83cda600d68237d655830821bcc"
+    },
+    {
+      "path": "models/upscale_models/8x_NMKD-Superscale_150000_G.pth",
+      "size": 67106707,
+      "sha256": "1fb44a906b9bc4dd89d6bf8d1d28e6cc59cc58c2a28251aa88c85a38e72c8507",
+      "url": "https://huggingface.co/uwg/upscaler/resolve/f6bace545e358eab5491f8f39b90a2dd42e8cc77/ESRGAN/8x_NMKD-Superscale_150000_G.pth?download=true"
+    },
+    {
+      "path": "models/upscale_models/RealESRGAN_x4.pth",
+      "size": 67040989,
+      "sha256": "aa00f09ad753d88576b21ed977e97d634976377031b178acc3b5b238df463400",
+      "url": "https://huggingface.co/ai-forever/Real-ESRGAN/resolve/8110204ebf8d25c031b66c26c2d1098aa831157e/RealESRGAN_x4.pth?download=true"
+    }
   ]
 }

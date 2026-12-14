@@ -2,11 +2,28 @@
 import tkinter as tk
 
 from methods import (ANIMESHARP, CLEARREALITY, FACEUP_DAT, LANCZOS, MULTIJPG, NOMOS2_HQ, NOMOS8K_DAT,
+                     NICKELBACK, SUPERSCALE_SP, SUPERSCALE_8, REALESRGAN_X4,
                      PUREPHOTO, REALESRGAN, REALESRGAN_ANIME, REALWEBPHOTO, REMACRI, SEEDVR2, SEEDVR7, KANDINSKY, SIAX,
                      SWINIR_S, ULTRASHARP, ULTRASHARP_LITE, ULTRASHARP_ORIGINAL, VOSR2)
 
 # Match Scalerina’s wording for models available in both applications.
 DESCRIPTIONS = {
+    # https://huggingface.co/ai-forever/Real-ESRGAN
+    REALESRGAN_X4: (
+        'Für fotorealistische Porträts. Das Modell arbeitet Gesichtszüge heraus, die auf kleinen Bildern weich erscheinen.',
+        'For photorealistic portraits. Brings out facial features that look soft in small images.'),
+    # https://openmodeldb.info/models/4x-NickelbackFS
+    NICKELBACK: (
+        'Für saubere Fotos mit feinen Details. Soll vorhandene Strukturen beim Vergrößern möglichst bewahren.',
+        'For clean photos with fine detail. Aims to preserve existing texture during enlargement.'),
+    # https://openmodeldb.info/models/4x-NMKD-Superscale
+    SUPERSCALE_SP: (
+        'Für Fotos mit sichtbarem Rauschen oder Kompressionsspuren. Glättet diese beim Vergrößern.',
+        'For photos with visible noise or compression artifacts. Smooths these during enlargement.'),
+    # https://huggingface.co/spaces/imxieyi/waifu2x-ios-model-converter/blob/main/known_models.yaml
+    SUPERSCALE_8: (
+        'Für klare Fotos mit wenig Rauschen. Vergrößert zunächst achtfach, bevor RestoRenate die gewählte Zielgröße herstellt.',
+        'For clean photos with little noise. Enlarges eightfold before RestoRenate resizes to the selected dimensions.'),
     # https://openmodeldb.info/models/4x-ClearRealityV1
     CLEARREALITY: (
         "Für relativ klare Aufnahmen mit wenig Korn, besonders Gesichter, Haare und Naturmotive. Ziel ist ein weiches, natürliches Ergebnis. Bei geringer Schärfentiefe oder Bokeh können Artefakte entstehen.",

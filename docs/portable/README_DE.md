@@ -154,6 +154,7 @@ Real-ESRGAN 2×/4× Plus wählt das passende Modell für die Skalierung. Lanczos
 Zielgröße an. Die GPU-Voreinstellung für Restaurierung ist Fibo 2.0 Edit Turbo
 mit 2160 px Bildhöhe und 4× ClearRealityV1. „Nur hochskalieren“ verwendet
 als eigene Vorgabe 2160 px Bildhöhe und 4× Nomos2 HQ MoSR.
+Für Fotos und Porträts stehen auch Real-ESRGAN 4×, 8× NMKD Superscale und 4× NickelbackFS zur Wahl. 4× NMKD Superscale SP steht unter „Kleine und komprimierte Bilder“.
 4× FaceUpDAT ist für Porträts mit sauberer Vorlage gedacht.
 Das Upscaler-Menü gruppiert die Modelle nach Einsatzbereich.
 4× Nomos2 HQ MoSR eignet sich für saubere Fotos. Unter „Kleine und komprimierte Bilder“ stehen

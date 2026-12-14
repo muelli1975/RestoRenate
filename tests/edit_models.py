@@ -16,6 +16,7 @@ sys.path.insert(0, str(root / '_internal' if (root / '_internal').is_dir() else 
 
 from export_metadata import editable_workflow, seed_from_metadata
 from methods import (CLEARREALITY, PUREPHOTO, DDCOLOR_TINY, FIBO2_TURBO, FLUX2, FLUX3, LANCZOS, METHODS, MICROSOFT, NOMOS2_HQ,
+                     NICKELBACK, SUPERSCALE_8, SUPERSCALE_SP, REALESRGAN_X4, UPSCALE_SCALES,
                      MULTIJPG, NOMOS8K_DAT, SEEDVR2, SEEDVR7, KANDINSKY, UPSCALE_MENU_SECTIONS, UPSCALERS, UPSCALING,
                      VOSR2, available_methods, model_files)
 from portable_setup import CPU, MACOS, MPS, NVIDIA, Setup
@@ -97,6 +98,7 @@ def check_backend_schemas(definitions):
 def check_upscale_graphs(source, directory):
     expected = (333, 200)
     choices = {
+        **dict.fromkeys((NICKELBACK, SUPERSCALE_8, SUPERSCALE_SP, REALESRGAN_X4), ('ImageUpscaleWithModel', 13, 1)),
         MULTIJPG: ('ImageUpscaleWithModel', 13, 1),
         NOMOS8K_DAT: ('ImageUpscaleWithModel', 13, 1),
         SEEDVR2: ('SeedVR2PostProcessing', 48, 2),
@@ -122,6 +124,11 @@ def check_upscale_graphs(source, directory):
                                           size_choice=(CUSTOM_SIZE, expected[0]), upscaler=upscaler)
             graph = run.call_args.args[1]
             assert graph[str(node_id)]['class_type'] == node_type
+            if upscaler in (NICKELBACK, SUPERSCALE_8, SUPERSCALE_SP, REALESRGAN_X4):
+                key, = model_files(UPSCALING, upscaler)
+                loader_id, _ = graph[str(node_id)]['inputs']['upscale_model']
+                assert graph[loader_id]['inputs']['model_name'] == Path(setup.models[0]['path']).name
+                assert UPSCALE_SCALES[key] == (8 if upscaler == SUPERSCALE_8 else 4)
             if upscaler in (SEEDVR2, SEEDVR7):
                 assert graph['44'] == {'class_type': 'VAEEncode', 'inputs': {'pixels': ['41', 0], 'vae': ['42', 0]}}
                 assert graph['47'] == {'class_type': 'VAEDecode', 'inputs': {'samples': ['46', 0], 'vae': ['42', 0]}}
@@ -141,7 +148,7 @@ def check_upscale_graphs(source, directory):
                 assert result.size == expected and 'workflow' in result.info
                 assert str(node_id) in json.loads(result.info['prompt'])
             assert set(models) <= record['settings']['models'].keys()
-    print('Six upscale models passed both export paths and model-manifest checks.')
+    print(f'{len(choices)} upscale models passed both export paths and model-manifest checks.')
 
 
 def check_alignment(directory):

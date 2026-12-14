@@ -34,6 +34,7 @@ def translate(message, *values):
 
 
 ENGLISH = {
+    'Lizenz unbestätigt': 'License unconfirmed',
     'Ziel muss größer als {0} × {1} px sein.': 'Target must exceed {0} × {1} px.',
     'Nur größere Ziele wählen. Bei Ordnern gilt das für jedes Bild.': 'Choose a larger target. In folders, this applies to every image.',
     'Kandinsky ImageSR benötigt eine NVIDIA-Grafikkarte mit nativer BF16-Unterstützung.': 'Kandinsky ImageSR requires an NVIDIA GPU with native BF16 support.',

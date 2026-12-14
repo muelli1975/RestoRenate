@@ -111,7 +111,7 @@ class PreloadDialog(tk.Toplevel):
             if upscaler == KANDINSKY and compute != NVIDIA:
                 continue
             if upscaler != LANCZOS:
-                self.upscalers[upscaler] = self.option(right, upscaler, UPSCALE_LICENSES[upscaler],
+                self.upscalers[upscaler] = self.option(right, upscaler, translate(UPSCALE_LICENSES[upscaler]),
                                                        request=(UPSCALING, False, upscaler), spacing=(0, 2))
 
         footer = tk.Frame(self, bg=APP_BG, padx=14, pady=10)

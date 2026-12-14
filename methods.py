@@ -58,6 +58,10 @@ REALWEBPHOTO = '4× RealWebPhoto v4 DAT2'
 SIAX = '4× NMKD Siax'
 CLEARREALITY = '4× ClearRealityV1'
 PUREPHOTO = '4× PurePhoto SPAN'
+NICKELBACK = '4× NickelbackFS'
+SUPERSCALE_SP = '4× NMKD Superscale SP'
+SUPERSCALE_8 = '8× NMKD Superscale'
+REALESRGAN_X4 = 'Real-ESRGAN 4×'
 NOMOS2_HQ = '4× Nomos2 HQ MoSR'
 MULTIJPG = '4× NomosUni SPAN MultiJPG'
 NOMOS8K_DAT = '4× Nomos8kDAT'
@@ -73,8 +77,8 @@ VOSR2 = 'VOSR 2.0'
 VOSR2_BUNDLE = 'VOSR2'
 UPSCALE_MENU_SECTIONS = (
     ('Allrounder', (ULTRASHARP_ORIGINAL, ULTRASHARP, ULTRASHARP_LITE, REALESRGAN, SIAX, REMACRI, SWINIR_S)),
-    ('Fotos und Porträts', (CLEARREALITY, PUREPHOTO, NOMOS2_HQ, FACEUP_DAT)),
-    ('Kleine und komprimierte Bilder', (NOMOS8K_DAT, REALWEBPHOTO, MULTIJPG)),
+    ('Fotos und Porträts', (CLEARREALITY, PUREPHOTO, REALESRGAN_X4, NOMOS2_HQ, FACEUP_DAT, SUPERSCALE_8, NICKELBACK)),
+    ('Kleine und komprimierte Bilder', (NOMOS8K_DAT, REALWEBPHOTO, MULTIJPG, SUPERSCALE_SP)),
     ('Zeichnungen und Anime', (REALESRGAN_ANIME, ANIMESHARP)),
     ('Detailrekonstruktion', (VOSR2, *SEED_MODELS, KANDINSKY)),
 )
@@ -98,6 +102,10 @@ PREVIOUS_UPSCALER_NAMES = {
     'Nomos8kDAT 4×': NOMOS8K_DAT,
 }
 UPSCALE_LICENSES = {
+    NICKELBACK: 'GPL-3.0-only',
+    SUPERSCALE_SP: 'WTFPL',
+    SUPERSCALE_8: 'Lizenz unbestätigt',
+    REALESRGAN_X4: 'BSD 3-Clause',
     CLEARREALITY: 'Apache 2.0',
     PUREPHOTO: 'CC BY-SA 4.0',
     ULTRASHARP_ORIGINAL: 'CC BY-NC-SA 4.0',
@@ -160,6 +168,10 @@ METHOD_FILENAME_LABELS = {
     DEOLDIFY_ARTISTIC: 'DeOldify-Artistic',
 }
 UPSCALE_FILENAME_LABELS = {
+    NICKELBACK: 'NickelbackFS-4x',
+    SUPERSCALE_SP: 'NMKD-Superscale-4x',
+    SUPERSCALE_8: 'NMKD-8x',
+    REALESRGAN_X4: 'RealESRGAN-4x',
     CLEARREALITY: 'ClearRealityV1-SPAN-4x',
     PUREPHOTO: 'PurePhoto-SPAN-4x',
     ULTRASHARP_ORIGINAL: 'UltraSharp-4x',
@@ -199,6 +211,10 @@ UPSCALE_LITE = ('UpscaleModelLoader', 'model_name', '4x-UltraSharpV2_Lite.safete
 ESRGAN2 = ('UpscaleModelLoader', 'model_name', 'RealESRGAN_x2plus.pth')
 ESRGAN4 = ('UpscaleModelLoader', 'model_name', 'RealESRGAN_x4plus.safetensors')
 UPSCALE_FILES = {
+    NICKELBACK: {'upscale': ('UpscaleModelLoader', 'model_name', '4x_NickelbackFS_72000_G.pth')},
+    SUPERSCALE_SP: {'upscale': ('UpscaleModelLoader', 'model_name', '4x_NMKD-Superscale-SP_178000_G.pth')},
+    SUPERSCALE_8: {'upscale8': ('UpscaleModelLoader', 'model_name', '8x_NMKD-Superscale_150000_G.pth')},
+    REALESRGAN_X4: {'upscale': ('UpscaleModelLoader', 'model_name', 'RealESRGAN_x4.pth')},
     CLEARREALITY: {'upscale': ('UpscaleModelLoader', 'model_name', '4x-ClearRealityV1.safetensors')},
     PUREPHOTO: {'upscale': ('UpscaleModelLoader', 'model_name', '4xPurePhoto-Span.pth')},
     ULTRASHARP_ORIGINAL: {'upscale': ('UpscaleModelLoader', 'model_name', '4x-UltraSharp.safetensors')},
@@ -227,7 +243,7 @@ UPSCALE_FILES = {
     VOSR2: {'upscale_vosr2': ('VOSR2ModelLoader', 'model', VOSR2_BUNDLE)},
     LANCZOS: {},
 }
-UPSCALE_SCALES = {'upscale': 4, 'upscale_lite': 4, 'esrgan2': 2, 'esrgan4': 4}
+UPSCALE_SCALES = {'upscale': 4, 'upscale8': 8, 'upscale_lite': 4, 'esrgan2': 2, 'esrgan4': 4}
 QWEN_SHARED_FILES = {
     'text': ('CLIPLoader', 'clip_name', 'qwen_2.5_vl_7b_fp8_scaled.safetensors'),
     'vae': ('VAELoader', 'vae_name', 'qwen_image_vae.safetensors'),
