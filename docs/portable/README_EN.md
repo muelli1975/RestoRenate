@@ -131,8 +131,8 @@ input folder. Selecting a new input updates the destination.
 The custom path and output mode are saved separately.
 
 “Output size” shows the calculated dimensions for the current image.
-The 1080 px and 2160 px options set image height. “Long edge” and “Short
-edge” use the entered side length. RestoRenate preserves the aspect ratio.
+The 1080 px and 2160 px options set image height. “Long side” and “Short
+side” use the entered side length. RestoRenate preserves the aspect ratio.
 “No resizing” exports at the working size. “Upscale only” starts with the
 input image. AI upscaling applies when enlarging the image. Real-ESRGAN 2×/4× Plus
 selects its 2× or 4× model. Lanczos resizes to the exact output dimensions.
@@ -182,8 +182,7 @@ with Nunchaku uses `Qwen-2509-Nunchaku`.
 
 ## Downloads and history
 
-Before downloading, you can see the remaining total and the size of each component.
-Open “Details” to see file names and how much is left to download for each file.
+Before starting, the app lists missing components and asks whether to set them up.
 “Download models …” next to “Method” sets up several methods and
 upscalers in one pass. Lightning LoRAs appear under their base models.
 Shared files are downloaded once. You can keep working with ready-to-use

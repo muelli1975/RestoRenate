@@ -71,7 +71,6 @@ jobs:
             dist/smoke/reference-controls.png
             dist/smoke/upscaler-field.png
             dist/smoke/*menu-*.png
-            dist/smoke/download-*.png
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         with:

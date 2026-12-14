@@ -201,8 +201,7 @@ Die Basisvarianten heißen im Dateinamen `Qwen-2509`, `Qwen-2511` und
 
 ## Downloads und Verlauf
 
-Vor dem Download siehst du die verbleibende Gesamtgröße und die Größe je Komponente.
-„Details“ zeigt zusätzlich die Dateinamen und die noch zu ladende Größe jeder Datei.
+Vor dem Start nennt die App die fehlenden Komponenten und fragt, ob sie diese vorbereiten soll.
 „Modelle vorab laden …“ neben „Verfahren“ richtet mehrere Verfahren und Upscaler
 in einem Durchgang ein. Lightning-LoRAs stehen unter ihrem Basismodell.
 Gemeinsame Dateien werden einmal geladen. Während des Downloads stehen

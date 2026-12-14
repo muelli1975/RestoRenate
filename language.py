@@ -24,8 +24,12 @@ def configure_language(preference=None):
     return _current_language
 
 
+# Keep the original size identifiers in settings and presets.
+GERMAN = {'1080 px Bildhöhe': '1080 px Höhe', '2160 px Bildhöhe': '2160 px Höhe'}
+
+
 def translate(message, *values):
-    text = ENGLISH.get(message, message) if _current_language == 'en' else message
+    text = ENGLISH.get(message, message) if _current_language == 'en' else GERMAN.get(message, message)
     return text.format(*values) if values else text
 
 
@@ -171,8 +175,8 @@ ENGLISH = {
     ' · gestoppt': ' · stopped',
     ' · {0} mit Metadatenhinweisen': ' · {0} with metadata warnings',
     ' · {0} fehlgeschlagen': ' · {0} failed',
-    '1080 px Bildhöhe': '1080 px image height',
-    '2160 px Bildhöhe': '2160 px image height',
+    '1080 px Bildhöhe': '1080 px tall',
+    '2160 px Bildhöhe': '2160 px tall',
     'AMD (ROCm) · experimentell': 'AMD (ROCm) · experimental',
     'Apple Metal (MPS) ist nicht verfügbar. Prüfe die macOS-Version und die Hardware.': 'Apple Metal (MPS) is unavailable. Check the macOS version and hardware.',
     'AMD/ROCm konnte die Grafikkarte nicht verwenden. Prüfe, ob deine Radeon und der installierte Treiber vom ROCm-Paket unterstützt werden.': 'AMD/ROCm could not use the graphics card. Check whether the ROCm package supports your Radeon model and driver.',
@@ -195,7 +199,6 @@ ENGLISH = {
     'Bearbeitung mit Fehlern': 'Processing finished with errors',
     'Berechnung': 'Compute',
     'Berechnung · {0}': 'Compute · {0}',
-    'Berechnung: {0}.\n': 'Compute: {0}.\n',
     'Bereit': 'Ready',
     'Vorschau wird erstellt': 'Creating preview',
     'Bild wird hochskaliert': 'Upscaling image',
@@ -220,7 +223,6 @@ ENGLISH = {
     '{0} (Restaurierung) · CPU (Kolorierung)': '{0} (restoration) · CPU (colorization)',
     'CPU-Threads werden ermittelt …': 'Choosing the CPU thread count …',
     'Hoher CPU-Aufwand': 'High CPU demand',
-    'Dieses Verfahren kann auf der CPU viel Zeit und Arbeitsspeicher benötigen.\n': 'This method can take a long time and use substantial RAM on the CPU.\n',
     'ComfyUI hat den Workflow abgelehnt: ': 'ComfyUI rejected the workflow: ',
     'ComfyUI hat kein eindeutiges Ergebnis geliefert.': 'ComfyUI did not return a single result.',
     'ComfyUI ist bereit.': 'ComfyUI is ready.',
@@ -263,20 +265,19 @@ ENGLISH = {
     'Modelldownload erforderlich': 'Model download required',
     'Laufzeit-Download erforderlich': 'Runtime download required',
     'Laufzeit-Installation erforderlich': 'Runtime installation required',
-    'ComfyUI und Python-Pakete werden eingerichtet.': 'ComfyUI and Python packages will be installed.',
     'ComfyUI · Python-Pakete werden eingerichtet': 'ComfyUI · Python packages will be installed',
     'Noch etwa {0} Modelldownload': 'About {0} of model downloads remaining',
     'Keine Modelle herunterzuladen': 'No models to download',
     'Prüfung erforderlich': 'Verification required',
     'Keine Downloads erforderlich': 'No downloads required',
-    'Downloads und Einrichtung': 'Downloads and setup',
+    'Fehlende Downloads': 'Required downloads',
+    'Jetzt vorbereiten?\n\n': 'Set up now?\n\n',
     'Laufzeit einrichten': 'Set up runtime',
     'Zusätzlicher Download': 'Additional download',
     'Download abgebrochen.': 'Download cancelled.',
     '{0}\n\nDownload erforderlich ({1}). Jetzt herunterladen?':
         '{0}\n\nDownload required ({1}). Download now?',
     'Python für die Kolorierung': 'Python for colorization',
-    'Python-Laufzeit für die Kolorierung wird eingerichtet.': 'The Python runtime for colorization will be set up.',
     '{0} Byte': '{0} bytes',
     'Noch etwa {0} Download': 'About {0} left to download',
     'Einrichtung fehlgeschlagen. Details stehen in logs/setup.log.': 'Setup failed. See logs/setup.log for details.',
@@ -306,7 +307,6 @@ ENGLISH = {
     'Für dieses Verfahren muss ComfyUI bereit sein.': 'This method requires ComfyUI to be ready.',
     'Gesichter verbessern': 'Enhance faces',
     'Gesichter werden restauriert': 'Restoring faces',
-    'Gesichtspunkte (iBUG 300-W): nichtkommerziell.\n': 'Facial landmarks (iBUG 300-W): non-commercial.\n',
     'Gespeicherte Datei ist beschädigt. Download wird wiederholt.': 'The saved file is damaged. Retrying the download.',
     'Kachel': 'Tile',
     'Klassische Restaurierung ohne Prompt': 'Classic restoration without a prompt',
@@ -327,10 +327,10 @@ ENGLISH = {
     'Modell wird geladen …': 'Loading model …',
     'Kratzer reparieren': 'Repair scratches',
     'Kratzer werden gesucht': 'Detecting scratches',
-    'Kurze Seite': 'Short edge',
+    'Kurze Seite': 'Short side',
     '{0} wird heruntergeladen …': 'Downloading {0} …',
     'Download läuft': 'Downloading',
-    'Lange Seite': 'Long edge',
+    'Lange Seite': 'Long side',
     'Laufenden Auftrag beenden und das Fenster schließen?': 'Cancel the current job and close the window?',
     'Laufende Aufträge beenden und das Fenster schließen?': 'Cancel the current jobs and close the window?',
     'Laufzeit {0:02d}:{1:02d}': 'Elapsed {0:02d}:{1:02d}',

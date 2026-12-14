@@ -26,7 +26,6 @@ from crop import CropRegion
 from crop_dialog import edit_crops
 from export_metadata import APP_NAME, APP_VERSION, MAX_SEED, parse_seed, seed_from_metadata
 from imaging import EXTENSIONS, FORMATS, collect, exiftool_executable, normalize_output_format, open_photo, photo_size, save_result
-from download_dialog import DownloadDialog
 from local_backend import Backend, BackendStartError
 from look_controls import LookControls, open_controls
 from looks import Look, catalog
@@ -34,9 +33,9 @@ from portable_setup import (AMD, COMPUTE_DEVICES, CPU, DEFAULT_COMPUTE, GPU_HINT
                             UNIX_RUNTIME, ComputeUnavailable, Setup, SetupCancelled, compute_label)
 from nunchaku_setup import NUNCHAKU_CAPABILITIES, NUNCHAKU_GPU_REQUIRED
 from preload_models import PreloadProgress, choose_preloads, format_download_size, preload_label
-from methods import (CLEARREALITY, COLORIZATION_METHODS, COLORIZATION_NAMES, CPU_METHODS, DDCOLOR, DEFAULT_METHOD, LANCZOS, LICENSES,
+from methods import (CLEARREALITY, COLORIZATION_METHODS, COLORIZATION_NAMES, CPU_METHODS, DDCOLOR, DEFAULT_METHOD, LANCZOS,
                      METHODS, METHOD_MENU_SECTIONS, MICROSOFT, NATIVE_METHODS, NO_PROMPT, QWEN2509_NUNCHAKU,
-                     TWO_IMAGE_METHODS, UPSCALE_LICENSES, UPSCALE_MENU_SECTIONS, UPSCALERS, UPSCALING, VOSR2, KANDINSKY,
+                     TWO_IMAGE_METHODS, UPSCALE_MENU_SECTIONS, UPSCALERS, UPSCALING, VOSR2, KANDINSKY,
                      available_methods, resolve_upscaler, uses_comfy)
 from sizes import (CUSTOM_SIZES, MAX_SIDE, NO_RESCALE, SIZE_CHOICES, ULTRA_HD, method_size,
                    needs_enlargement, output_size, restoration_size, size_choices, enlargement_size, usable_for_upscale)
@@ -526,11 +525,12 @@ class Application:
         size_row.grid(row=1, column=1, sticky='ew')
         self.size_widget = ttk.Combobox(size_row, textvariable=self.size, state='readonly', width=1)
         self.size_widget.pack(side='left', fill='x', expand=True)
-        self.scale_button = ttk.Menubutton(size_row,textvariable=self.size,style='Input.TMenubutton')
+        self.scale_button = ttk.Menubutton(size_row, textvariable=self.size, style='Target.TCombobox')
         self.scale_menu = SelectionMenu(self.scale_button,self.size,**menu_colors)
         self.scale_button.configure(menu=self.scale_menu)
         self.controls.append(self.scale_button)
-        self.side_entry = ttk.Entry(size_row, textvariable=self.side_pixels, width=6)
+        self.side_entry = ttk.Entry(size_row, textvariable=self.side_pixels, width=5)
+        self.side_unit = ttk.Label(size_row, text='px')
         self.size_widget.bind('<<ComboboxSelected>>', self.scaling_changed)
         self.side_entry.bind('<FocusOut>', self.scaling_changed)
         self.side_entry.bind('<Return>', self.scaling_changed)
@@ -1003,44 +1003,27 @@ class Application:
         return setup
 
     def approve_setup(self, setup, upscaler, downloads, setup_runtime):
-        method = setup.method
-        # Classify the exact transfer budget already approved by the setup planner.
-        components = {path: upscaler for path in setup.upscaler_paths}
+        # Show the component once, even when it consists of several files.
+        labels = dict.fromkeys(setup.upscaler_paths, upscaler)
         if setup.colorizer_paths:
-            components.update(dict.fromkeys(setup.colorizer_paths, COLORIZATION_NAMES[setup.colorizer_method]))
+            labels.update(dict.fromkeys(setup.colorizer_paths, COLORIZATION_NAMES[setup.colorizer_method]))
         if setup.runtime:
-            components[setup.runtime['path']] = 'ComfyUI'
-        for files, label in ((setup.color_runtime, translate('Python für die Kolorierung')),
-                             (setup.nunchaku_runtime, 'Nunchaku')):
-            components.update((spec['path'], label) for spec in files)
-        groups = {}
-        for path, amount in downloads.items():
-            label = components.get(path, translate(METHODS[method]))
-            groups.setdefault(label, {})[path] = amount
-
-        notes = []
+            labels[setup.runtime['path']] = 'ComfyUI'
+        color_runtime = translate('Python für die Kolorierung')
+        labels.update((item['path'], color_runtime) for item in setup.color_runtime)
+        labels.update((item['path'], 'Nunchaku') for item in setup.nunchaku_runtime)
+        components = []
         if setup_runtime:
             if setup.comfy_needs_setup():
-                notes.append(translate('ComfyUI und Python-Pakete werden eingerichtet.'))
+                components.append('ComfyUI')
             if not setup.color_ready():
-                notes.append(translate('Python-Laufzeit für die Kolorierung wird eingerichtet.'))
-        device = compute_label(setup.compute) if setup.comfy else 'CPU'
-        device = translate(*processing_device(method, device, setup.colorizer_method))
-        notes.append(translate('Berechnung: {0}.\n', device).strip())
-        if setup.compute == CPU and method not in NO_PROMPT:
-            notes.append(translate('Dieses Verfahren kann auf der CPU viel Zeit und Arbeitsspeicher benötigen.\n').strip())
-        if method != UPSCALING:
-            notes.append(f'{translate(METHODS[method])} · {translate(LICENSES[method])}')
-        if setup.faces:
-            notes.append(translate('Gesichtspunkte (iBUG 300-W): nichtkommerziell.\n').strip())
-        if method == MICROSOFT and setup.colorizer_method is not None:
-            colorizer = setup.colorizer_method
-            notes.append(f'{COLORIZATION_NAMES[colorizer]} · {translate(LICENSES[colorizer])}')
-        if upscaler in UPSCALE_LICENSES:
-            notes.append(f'{upscaler} · {UPSCALE_LICENSES[upscaler]}')
-        if setup.comfy:
-            notes.append('ComfyUI · GPL-3.0')
-        return DownloadDialog(self.window, groups.items(), notes, self.language).show()
+                components.append(color_runtime)
+        method = translate(METHODS[setup.method])
+        components.extend(labels.get(path, method) for path, amount in downloads.items() if amount)
+        title = 'Fehlende Downloads' if any(downloads.values()) else 'Laufzeit einrichten'
+        return messagebox.askyesno(translate(title),
+                                   translate('Jetzt vorbereiten?\n\n') + '\n'.join(dict.fromkeys(components)),
+                                   parent=self.window)
 
     def confirm_additional_download(self, name, amount, *, preloading=False):
         cancelled = self.preload_cancelled if preloading else self.cancelled
@@ -1574,8 +1557,10 @@ class Application:
             self.start_button.configure(state='disabled' if self.preload_installing else 'normal')
         if choice in CUSTOM_SIZES:
             self.side_entry.pack(side='left', padx=(5, 0))
+            self.side_unit.pack(side='left', padx=(3, 0))
         else:
             self.side_entry.pack_forget()
+            self.side_unit.pack_forget()
         if self.preview_size is None:
             self.dimensions.set('')
             return
@@ -1610,6 +1595,7 @@ class Application:
         inactive.pack_forget()
         if not active.winfo_manager():
             self.side_entry.pack_forget()
+            self.side_unit.pack_forget()
             active.pack(side='left',fill='x',expand=True)
         rescale = self.size_choice() != NO_RESCALE
         self.upscale_options.configure(

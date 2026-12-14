@@ -419,9 +419,28 @@ def check_layout(source, language):
                       f'minimum {minimum}, method field {button.winfo_width()}x{button.winfo_height()} px, '
                       f'upscaler field {upscale_button.winfo_width()}x{upscale_button.winfo_height()} px, '
                       f'target size field {size_field.winfo_width()}x{size_field.winfo_height()} px.')
+            original_height = gui.size_widget.winfo_height()
             menu.invoke(headings[2])
             window.update()
             assert gui.scale_button.winfo_ismapped()
+            for dimensions in (minimum, (app.START_WINDOW_WIDTH, app.START_WINDOW_HEIGHT)):
+                window.geometry('%dx%d' % dimensions)
+                for name in app.size_choices(UPSCALING):
+                    gui.size.set(app.translate(name))
+                    window.update()
+                    field = gui.scale_button
+                    assert field.winfo_height() == original_height == gui.format_widget.winfo_height(), (
+                        name, original_height, field.winfo_height(), gui.format_widget.winfo_height())
+                    assert field.winfo_width() >= field.winfo_reqwidth(), (name, field.winfo_width(), field.winfo_reqwidth())
+                    assert gui.side_unit.winfo_ismapped() == (name in app.CUSTOM_SIZES)
+                    if name in app.CUSTOM_SIZES:
+                        assert gui.side_entry.winfo_height() == original_height
+            setup = Setup(root, method=UPSCALING, upscaler=SEEDVR7, compute=compute)
+            missing = {spec['path']: spec['size'] for spec in setup.models}
+            with patch.object(app.messagebox, 'askyesno', return_value=False) as confirm:
+                assert not gui.approve_setup(setup, SEEDVR7, missing, False)
+                expected = ('Jetzt vorbereiten?' if language == 'de' else 'Set up now?') + '\n\n' + SEEDVR7
+                assert confirm.call_args.args[1] == expected, confirm.call_args
             actual = gui.preview_size
             for shape in ((1920,1080),(1080,1920),(3840,2160),(768,512)):
                 gui.preview_size = shape
