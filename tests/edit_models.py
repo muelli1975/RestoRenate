@@ -493,10 +493,14 @@ def check_layout(source, language):
             dialog.update_idletasks()
             assert FLUX3 in dialog.methods
             assert tuple(dialog.upscalers) == tuple(key for key in UPSCALERS[:-1] if key != KANDINSKY or compute==NVIDIA)
-            right_panel = dialog.winfo_children()[0].winfo_children()[1]
+            right_panel = dialog.upscaler_panel
             assert [child.cget('text') for child in right_panel.winfo_children()
                     if isinstance(child, ttk.Label)] == ['Upscaler']
             assert dialog.winfo_reqheight() <= dialog.winfo_screenheight(), dialog.winfo_reqheight()
+            dialog.list_canvas.yview_moveto(1)
+            dialog.update_idletasks()
+            assert dialog.list_canvas.yview()[1] >= 0.999
+            assert dialog.submit.winfo_ismapped()
             print(f'{language} download dialog: {dialog.winfo_reqwidth()}x{dialog.winfo_reqheight()}.')
         finally:
             dialog.destroy()

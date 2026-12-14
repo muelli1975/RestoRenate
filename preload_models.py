@@ -3,6 +3,7 @@ import tkinter as tk
 from tkinter import ttk
 
 from language import translate
+from model_hints import pointer_work_area
 from methods import (FIRERED_BASE, FIRERED_LIGHTNING, LANCZOS, LICENSES, METHODS, MICROSOFT,
                      QWEN2509_BASE, QWEN2509_LIGHTNING_4, QWEN2509_NUNCHAKU,
                      QWEN2511_BASE, QWEN2511_LIGHTNING_4, UPSCALE_LICENSES, UPSCALERS, UPSCALING, KANDINSKY,
@@ -55,6 +56,7 @@ def models_present(root, models):
 class PreloadDialog(tk.Toplevel):
     def __init__(self, parent, root, compute, supports_nunchaku):
         super().__init__(parent)
+        self.withdraw()
         self.transient(parent)
         self.title(translate('Modelle vorab laden …'))
         self.configure(bg=APP_BG)
@@ -67,10 +69,14 @@ class PreloadDialog(tk.Toplevel):
         self.lightning = {}
         self.upscalers = {}
 
-        options = tk.Frame(self, bg=APP_BG, padx=14, pady=12)
-        options.pack(fill='both', expand=True)
+        viewport = tk.Frame(self, bg=APP_BG)
+        viewport.pack(fill='both', expand=True)
+        self.list_canvas = canvas = tk.Canvas(viewport, bg=APP_BG, highlightthickness=0, bd=0)
+        canvas.pack(side='left', fill='both', expand=True)
+        options = tk.Frame(canvas, bg=APP_BG, padx=14, pady=12)
+        canvas.create_window(0, 0, window=options, anchor='nw')
         left = tk.Frame(options, bg=PANEL_BG, padx=12, pady=8)
-        right = tk.Frame(options, bg=PANEL_BG, padx=12, pady=8)
+        right = self.upscaler_panel = tk.Frame(options, bg=PANEL_BG, padx=12, pady=8)
         left.grid(row=0, column=0, padx=(0, 8), sticky='nsew')
         right.grid(row=0, column=1, sticky='nsew')
         ttk.Label(left, text=translate('Verfahren'), background=PANEL_BG).pack(anchor='w', pady=(0, 4))
@@ -133,6 +139,22 @@ class PreloadDialog(tk.Toplevel):
         self.bind('<Return>', lambda event: self.apply())
         self.protocol('WM_DELETE_WINDOW', self.destroy)
         self.update_total()
+        self.update_idletasks()
+        cx = parent.winfo_rootx() + parent.winfo_width() // 2
+        cy = parent.winfo_rooty() + parent.winfo_height() // 2
+        _, top, _, bottom = pointer_work_area(self, cx, cy)
+        width, height = options.winfo_reqwidth(), options.winfo_reqheight()
+        limit = max(1, bottom - top - footer.winfo_reqheight() - 64)
+        canvas.configure(width=width, height=min(height, limit), scrollregion=(0, 0, width, height))
+        if height > limit:
+            bar = ttk.Scrollbar(viewport, orient='vertical', command=canvas.yview)
+            bar.pack(side='right', fill='y')
+            canvas.configure(yscrollcommand=bar.set, yscrollincrement=1)
+            self.bind('<MouseWheel>', lambda e: canvas.yview_scroll(-50 if e.delta > 0 else 50, 'units'))
+            if self.tk.call('tk', 'windowingsystem') == 'x11':
+                self.bind('<Button-4>', lambda _: canvas.yview_scroll(-50, 'units'))
+                self.bind('<Button-5>', lambda _: canvas.yview_scroll(50, 'units'))
+        self.deiconify()
 
     def option(self, parent, label, license_label, *, request, base=None, indent=0, command=None, spacing=OPTION_SPACING):
         row = tk.Frame(parent, bg=PANEL_BG)
@@ -314,7 +336,8 @@ class PreloadProgress(tk.Toplevel):
 
 def choose_preloads(parent, root, compute, supports_nunchaku):
     dialog = PreloadDialog(parent, root, compute, supports_nunchaku)
-    dialog.wait_visibility()
+    if not dialog.winfo_viewable():
+        dialog.wait_visibility()
     dialog.grab_set()
     dialog.focus_set()
     parent.wait_window(dialog)
