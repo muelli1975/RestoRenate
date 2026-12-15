@@ -17,68 +17,68 @@ DESCRIPTIONS = {
         "For amateur and professional photos, especially hair and fur. Small photos can also work. The author suggests roughly 300 pixels on the shorter side, depending on the subject."),
     # https://openmodeldb.info/models/4x-NomosUni-span-multijpg
     MULTIJPG: (
-        "Schneller 4×-Allrounder für JPEG-komprimiertes und bereits skaliertes Bildmaterial. Trainiert mit JPEG-Qualitäten bis hinunter zu 40 und mehreren Verfahren zum Verkleinern und Vergrößern.",
-        "Fast general-purpose 4× upscaler for JPEG-compressed and previously resized images. Trained with JPEG quality down to 40 and several downsampling and upsampling methods."),
+        "Schneller 4×-Allrounder für JPEG-komprimiertes und bereits skaliertes Bildmaterial.",
+        "Fast general-purpose 4× upscaler for JPEG-compressed and previously resized images."),
     # https://openmodeldb.info/models/4x-Nomos2-hq-mosr
     NOMOS2_HQ: (
-        "Für saubere Fotos, trainiert auf Vorlagen ohne künstliche Qualitätsverluste. Bei sichtbaren JPEG-Artefakten empfiehlt der Autor, sie vor dem Vergrößern zu reduzieren.",
-        "For clean photos, trained on inputs without added degradation. For visible JPEG artifacts, the author recommends reducing them before enlargement."),
+        "Für saubere Fotos. Bei sichtbaren JPEG-Artefakten empfiehlt der Autor, sie vor dem Vergrößern zu reduzieren.",
+        "For clean photos. If JPEG artifacts are visible, the author recommends reducing them before enlargement."),
     # https://openmodeldb.info/models/4x-FaceUpDAT
     FACEUP_DAT: (
-        "Spezialisiert auf Gesichter in Fotos guter Ausgangsqualität. Auf dem FaceUp-Datensatz trainiert.",
-        "Specializes in faces in good-quality photos. Trained on the FaceUp dataset."),
+        "Für Fotos, auf denen die Gesichtszüge bereits klar erkennbar sind.",
+        "For photos in which facial features are already clearly defined."),
     # https://huggingface.co/ByteDance-Seed/SeedVR2-3B
     SEEDVR2: (
-        "Generatives Modell zur Restaurierung von Bildern und Videos in einem Diffusionsschritt. Hier kommt die quantisierte 3B-Variante zum Einsatz.",
-        "Generative model for restoring images and video in a single diffusion step. This app uses the quantized 3B variant."),
+        "Arbeitet Details in weichen Aufnahmen kräftig heraus. Gesichtszüge können sich verändern.",
+        "Brings out detail strongly in soft photos. Facial features may change."),
     # https://github.com/cswry/VOSR
     VOSR2: (
-        "Generatives Modell für Einzelbilder. Rekonstruiert feine Strukturen in einem Schritt allein aus der Bildvorlage.",
-        "Generative model for still images. Reconstructs fine structures in one step using the image alone."),
+        "Ergänzt feine Strukturen auf Oberflächen, die zu glatt wirken.",
+        "Adds fine texture to surfaces that look too smooth."),
     # https://openmodeldb.info/models/4x-Nomos8kDAT
     NOMOS8K_DAT: (
-        "Für die vierfache Vergrößerung von Fotos. Beim Training wurden JPEG-Kompression, Unschärfe und Größenänderungen kombiniert.",
-        "For 4× photo enlargement. Training combined JPEG compression, blur and resizing."),
+        "Für Fotos, die durch Verkleinern oder JPEG-Kompression an Details verloren haben.",
+        "For photos that have lost detail through downsampling or JPEG compression."),
     # https://openmodeldb.info/models/4x-RealWebPhoto-v4-dat2
     REALWEBPHOTO: (
         "Für Webfotos, auch nach mehrfachem Verkleinern und erneuter JPEG- oder WebP-Kompression. Berücksichtigt außerdem Rauschen und optische Unschärfe.",
         "For web photos, including repeated resizing and JPEG or WebP recompression. Also addresses noise and lens blur."),
     # https://github.com/xinntao/Real-ESRGAN
     REALESRGAN: (
-        "Allrounder für die Restaurierung und Vergrößerung realer Aufnahmen. Auf synthetisch erzeugten Bildstörungen trainiert, darunter Unschärfe, Rauschen und Kompression.",
-        "General-purpose restoration and enlargement for real-world imagery. Trained with synthetic degradation, including blur, noise and compression."),
+        "Allrounder für Fotos mit Rauschen, leichten Unschärfen oder Kompressionsspuren.",
+        "A general-purpose choice for photos with noise, slight blur or compression artifacts."),
     # https://openmodeldb.info/models/4x-NMKD-Siax-CX
     SIAX: (
         "Allrounder für saubere oder leicht komprimierte Vorlagen. Für JPEG nennt der Autor eine Qualitätseinstellung ab etwa 75.",
         "General-purpose upscaler for clean or lightly compressed inputs. For JPEG, the author suggests a quality setting of about 75 or higher."),
     # https://openmodeldb.info/models/4x-Remacri
     REMACRI: (
-        "Kombiniert mehrere Modelle, darunter Siax und Superscale. Ziel sind mehr Details und weniger Glättung, besonders bei Hautstrukturen.",
-        "Blends several models, including Siax and Superscale. Aims for more detail and less smoothing, particularly on skin."),
+        "Betont feine Hautstrukturen bei Porträts und glättet zurückhaltend.",
+        "Brings out fine skin texture in portraits with gentle smoothing."),
     # https://openmodeldb.info/models/4x-UltraSharp
     ULTRASHARP_ORIGINAL: (
-        "Erzeugt ausgeprägte Details und Texturen. Hauptsächlich auf JPEG-Kompression trainiert, auch für stark komprimierte Vorlagen geeignet.",
-        "Produces pronounced detail and texture. Trained mainly on JPEG compression and can also handle heavily compressed inputs."),
+        "Betont Details und Texturen, auch bei stark JPEG-komprimierten Vorlagen.",
+        "Emphasizes detail and texture, including in heavily JPEG-compressed images."),
     # https://openmodeldb.info/models/4x-UltraSharpV2
     ULTRASHARP: (
-        "Für realistische Motive, Anime, Cartoons, Illustrationen und Kunstwerke. Die Vollversion verwendet DAT2.",
-        "For realistic imagery, anime, cartoons, illustrations and artwork. The full model uses DAT2."),
+        "Für realistische Motive, Anime, Cartoons, Illustrationen und Kunstwerke.",
+        "For realistic imagery, anime, cartoons, illustrations and artwork."),
     # https://openmodeldb.info/models/4x-UltraSharpV2
     ULTRASHARP_LITE: (
-        "Lite-Variante der V2-Reihe für realistische Motive, Anime, Cartoons und Illustrationen. Verwendet die kompaktere RealPLKSR-Architektur.",
-        "Lite variant of the V2 family for realistic imagery, anime, cartoons and illustrations. Uses the smaller RealPLKSR architecture."),
+        "Kompaktere Variante für realistische Motive, Anime, Cartoons und Illustrationen.",
+        "A compact alternative for realistic subjects, anime, cartoons and illustrations."),
     # https://github.com/JingyunLiang/SwinIR
     SWINIR_S: (
-        "Leichte SwinIR-Variante für klassische 4×-Vergrößerung. Auf DIV2K trainiert, für bikubisch verkleinerte Vorlagen.",
-        "Lightweight SwinIR variant for classical 4× enlargement. Trained on DIV2K for inputs reduced with bicubic downsampling."),
+        "Für klare Fotos, die durch bikubisches Verkleinern an Schärfe verloren haben.",
+        "For clean photos that have lost sharpness through bicubic downsampling."),
     # https://github.com/xinntao/Real-ESRGAN/blob/master/docs/model_zoo.md
     REALESRGAN_ANIME: (
-        "Für Anime-Illustrationen optimierte 4×-Variante. Verwendet ein kleineres Netz mit sechs Modellblöcken.",
-        "A 4× variant optimized for anime illustrations. Uses a smaller network with six model blocks."),
+        "Für Anime-Illustrationen.",
+        "For anime illustrations."),
     # https://openmodeldb.info/models/4x-AnimeSharp
     ANIMESHARP: (
-        "Für Anime, auch für Schrift einsetzbar. Kombiniert UltraSharp und TextSharp. Laut Autor liegen die Stärken vor allem bei Anime.",
-        "For anime, with support for text as well. Blends UltraSharp and TextSharp. The author reports better results on anime than on text."),
+        "Für Anime mit markanten Konturen. Auch für Schrift geeignet, besonders in Zeichnungen.",
+        "For anime with distinct outlines. Also suitable for lettering, especially in drawings."),
     LANCZOS: (
         "Klassische Skalierung ohne KI. Interpoliert vorhandene Bildpunkte und eignet sich auch für schnelle Größenanpassungen.",
         "Traditional scaling without AI. Interpolates existing pixels and is useful for quick resizing."),
