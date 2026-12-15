@@ -5,69 +5,36 @@ on:
 permissions:
   contents: read
 jobs:
-  plan:
-    runs-on: ubuntu-24.04
-    outputs:
-      build: ${{ steps.matrix.outputs.build }}
-      publish: ${{ steps.matrix.outputs.publish }}
-    steps:
-      - uses: actions/checkout@v4
-      - id: matrix
-        shell: python
-        run: |
-          import json, os
-          from pathlib import Path
-          releases = json.loads(Path('scripts/preset_backport/plan.json').read_bytes())
-          jobs = []
-          for r in releases:
-              for name in r['files']:
-                  if not name.endswith(('.zip', '.tar.gz')):
-                      continue
-                  platform, runner = ('windows', 'windows-2022') if 'Windows' in name else ('macos', 'macos-15') if 'macOS' in name else ('linux', 'ubuntu-24.04')
-                  jobs.append(dict(tag=r['tag'], name=name, platform=platform, runner=runner))
-          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
-              print('build='+json.dumps({'include':jobs}),file=f)
-              print('publish='+json.dumps([r['tag'] for r in releases]),file=f)
-  build:
-    needs: plan
-    strategy:
-      fail-fast: false
-      matrix: ${{ fromJSON(needs.plan.outputs.build) }}
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - if: runner.os == 'Windows'
-        run: python -m pip install PyInstaller==6.22.2
-      - if: runner.os == 'Linux'
-        run: sudo apt-get update -qq && sudo apt-get install -y xvfb xauth
-      - run: python scripts/preset_backport/build.py "${{ matrix.tag }}" "${{ matrix.platform }}" "${{ matrix.name }}"
-        env:
-          GH_TOKEN: ${{ github.token }}
-      - uses: actions/upload-artifact@v4
-        with:
-          name: preset-${{ matrix.tag }}--${{ matrix.platform }}
-          path: candidates/*
-          if-no-files-found: error
-          retention-days: 1
-          compression-level: 0
   publish:
-    needs: [plan, build]
     strategy:
       fail-fast: false
       matrix:
-        tag: ${{ fromJSON(needs.plan.outputs.publish) }}
+        tag: [v1.0, v1.1, v1.2, v1.3, v1.4, v1.5]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
       actions: read
     steps:
       - uses: actions/checkout@v4
+      - name: Wait for the three checked archives from the backport commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ matrix.tag }}
+        run: |
+          set -euo pipefail
+          run=49556892728
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" --jq .head_sha)" = de1c33e2feda884dab8733888b3b1736993238c5
+          for i in {1..120}; do
+            states=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs?per_page=100" | jq -sc --arg prefix "build ($TAG, " '[.[].jobs[] | select(.name | startswith($prefix)) | .conclusion]')
+            jq -e 'length == 3 and all(. == null or . == "success")' <<< "$states"
+            if jq -e 'all(. == "success")' <<< "$states"; then break; fi
+            sleep 15
+          done
+          jq -e 'length == 3 and all(. == "success")' <<< "$states"
       - uses: actions/download-artifact@v4
         with:
+          github-token: ${{ github.token }}
+          run-id: 49556892728
           pattern: preset-${{ matrix.tag }}--*
           path: staged
           merge-multiple: true

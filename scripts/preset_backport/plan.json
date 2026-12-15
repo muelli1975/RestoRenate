@@ -1,21 +1,5 @@
 [
   {
-    "tag": "v1.0-macos-preview",
-    "id": 445299115,
-    "files": {
-      "RestoRenate_macOS_AppleSilicon_Preview.zip": "9de7c306bbf4f00449fd0f110381bc92555c6bea06a1d0de4658dedaeb87e27b",
-      "SHA256SUMS.txt": "9add59bfa276b6f4f5dba2ead4ffee93e1940f5aa6ea2d7c99008ad515f51aa8"
-    }
-  },
-  {
-    "tag": "v1.0-linux-preview",
-    "id": 445267156,
-    "files": {
-      "RestoRenate_Linux_x64_Preview.tar.gz": "263b9c3bc26203e040cc4ca02fc370deef8b3009db6a3c10cc03e104a7fa7eff",
-      "SHA256SUMS.txt": "fd30c10d59588e6795413ae489a5f2fcfea0db8eaa4e29bede962bf78d83ff18"
-    }
-  },
-  {
     "tag": "v1.5",
     "id": 472101076,
     "files": {
