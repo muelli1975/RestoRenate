@@ -6,6 +6,7 @@ permissions:
   contents: read
 jobs:
   publish:
+    if: github.event.head_commit.message != 'Align historical release notes with portable preset storage'
     strategy:
       fail-fast: false
       matrix:
@@ -39,5 +40,16 @@ jobs:
           path: staged
           merge-multiple: true
       - run: python3 scripts/preset_backport/publish.py "${{ matrix.tag }}"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  notes:
+    if: github.event.head_commit.message == 'Align historical release notes with portable preset storage'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/preset_backport/notes.py
         env:
           GH_TOKEN: ${{ github.token }}
