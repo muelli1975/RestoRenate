@@ -41,13 +41,17 @@ def apply_source(package, plan, work):
     fixed = subprocess.check_output(['git', 'show', plan['source'] + ':' + name])
     old = filename.read_bytes()
     newline = b'\r\n' if b'\r\n' in old else b'\n'
-    candidates = [work / p for p in ('shipped', 'tagged', 'patched')]
-    for path, data in zip(candidates, (old, original, fixed), strict=True):
-        path.write_bytes(data.replace(b'\r\n', b'\n'))
-    merged = subprocess.check_output(['git', 'merge-file', '-p', *candidates])
-    compile(merged, str(filename), 'exec')
-    assert merged != candidates[0].read_bytes()
-    filename.write_bytes(merged.replace(b'\n', newline))
+    # Different platforms may carry backported code around the same text.
+    # Replace only the changed bilingual string literals from the source patch.
+    shipped = old.replace(b'\r\n', b'\n')
+    changes = [(a, b) for a, b in zip(original.splitlines(), fixed.splitlines(), strict=True) if a != b]
+    assert changes
+    for before, after in changes:
+        assert before.lstrip().startswith(b'"') and after.lstrip().startswith(b'"')
+        assert shipped.count(before) == 1, before
+        shipped = shipped.replace(before, after)
+    compile(shipped, str(filename), 'exec')
+    filename.write_bytes(shipped.replace(b'\n', newline))
     return sha256(filename)
 
 
