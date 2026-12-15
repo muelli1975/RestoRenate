@@ -20,6 +20,9 @@ else:
     module = importlib.import_module(name)
 
 assert name == 'model_hints'
+assert module.DESCRIPTIONS['VOSR 2.0'] == (
+    'Ergänzt feine Strukturen auf Oberflächen, die zu glatt wirken.',
+    'Adds fine texture to surfaces that look too smooth.')
 for pointer, target in [((28, 54), '+42+72'), ((1010, 750), '+676+632')]:
     window, control = Mock(), Mock()
     window.winfo_reqwidth.return_value = 320

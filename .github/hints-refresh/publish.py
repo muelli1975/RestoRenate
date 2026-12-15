@@ -34,7 +34,7 @@ for plan in plans:
     sums = Path(tag+'.txt')
     sums.write_text(''.join(sorted(checksums)), encoding='ascii')
     files['SHA256SUMS.txt'] = sums
-    title = 'Modellhinweise am Mauszeiger / Model hints near the pointer'
+    title = 'Überarbeitete Upscaler-Hinweise / Revised upscaler tips'
     notes += f"\n\n[{title}](https://github.com/{repo}/commit/{plan['source']})\n"
     prepared.append((release, files, notes))
 

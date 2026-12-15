@@ -1,26 +1,15 @@
 [
   {
-    "tag": "v1.5",
-    "id": 472101076,
-    "source": "b671b7f0e9aa455cc0444d8af1c3d79ed51c495c",
-    "module": "model_hints",
-    "files": {
-      "RestoRenate_1.5_Linux_x64.tar.gz": "e58e725f67394ca44180c21d6fa38f6a66cf6e824a30c97a3376b89c7b5c4f0c",
-      "RestoRenate_1.5_macOS_AppleSilicon.zip": "0e7ca35aca6cfe168cb0a1c11cd5ee6995c8965d73168c32ab79e586e58a9c44",
-      "RestoRenate_1.5_Windows_x64.zip": "eca3cc485648550bd0f808e4eea01e729a4d7a4a1b104756b73a18a13e84ce63",
-      "SHA256SUMS.txt": "833b9f3fe6ff6697dbbe624afcad73071762aa5c50fe40b901a3dbbed30f2534"
-    }
-  },
-  {
     "tag": "v1.4",
     "id": 453078965,
-    "source": "b2cce9d7f73fc542b37fe4abdea6b05dfabad1a1",
+    "base": "18142547a82da4e0c3c1bf3e83b7e2c5580de8be",
+    "source": "92ad16a96c06e156c6edd5134643d5aaf49f0574",
     "module": "model_hints",
     "files": {
-      "RestoRenate_1.4_Linux_x64.tar.gz": "7ded786f1f60f323751a4cb370a54319019310d9c2d2a6f97860babd154cac6a",
-      "RestoRenate_1.4_macOS_AppleSilicon.zip": "e4a093a562d94c38fd9cab077bb7d126e33293af3fd0b34b331da5f7f5eed5f0",
-      "RestoRenate_1.4_Windows_x64.zip": "32bcb9121905c7fbdb3542f3b144dc57706d90408e539beebd01e90309bd5d8c",
-      "SHA256SUMS.txt": "f5fb29e8271d0e9ce9561a0d2f6d6e8b84f0f3b1342672eb55eb986a68588421"
+      "RestoRenate_1.4_Linux_x64.tar.gz": "90d639189b0ff31264bd40d771fbc71b5bb1f3660c2d6a45ff5f602f72ab7c60",
+      "RestoRenate_1.4_macOS_AppleSilicon.zip": "af2b45784df4f15f7dee647e5ad83aecc9a1e3e90f3091ed463fa6c1acc80ac4",
+      "RestoRenate_1.4_Windows_x64.zip": "21c76d3113468ca3f7f3eebf133785cfd985fdbb19f706583b3dfd2b6403e940",
+      "SHA256SUMS.txt": "e7635e333e73a6ec56317959f250b0835a1233d3d0b1d9919642df45d447ea19"
     }
   }
 ]

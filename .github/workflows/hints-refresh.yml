@@ -1,4 +1,4 @@
-name: Correct cursor hints in affected packages
+name: Rebuild and publish the RestoRenate 1.4 upscaler tips
 on:
   push:
     branches: [release/model-hints-preload]
@@ -9,22 +9,58 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ['1.4']
+        platform: [windows, linux, macos]
+        include:
+          - {platform: linux, runner: ubuntu-24.04}
+          - {platform: macos, runner: macos-15}
+          - {platform: windows, runner: windows-2022}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - if: matrix.platform == 'windows'
+        run: python -m pip install PyInstaller==6.22.2
+      - run: python .github/hints-refresh/repack.py ${{ matrix.platform }} v${{ matrix.version }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hints-${{ matrix.platform }}-${{ matrix.version }}
+          path: candidates/
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+
   publish:
+    needs: build
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        version: ['1.4']
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     permissions:
       contents: write
-      actions: read
     env:
       GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: v${{ matrix.version }}
       GH_REPO: ${{ github.repository }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          github-token: ${{ github.token }}
-          run-id: 49117062429
-          pattern: hints-*-1.4
+          pattern: hints-*-${{ matrix.version }}
           path: staged
       - uses: actions/setup-python@v5
         with:

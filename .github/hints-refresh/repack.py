@@ -37,7 +37,7 @@ def apply_source(package, plan, work):
     code = package / '_internal'
     name = plan['module'] + '.py'
     filename = code / name
-    original = subprocess.check_output(['git', 'show', plan['tag'] + ':' + name])
+    original = subprocess.check_output(['git', 'show', plan['base'] + ':' + name])
     fixed = subprocess.check_output(['git', 'show', plan['source'] + ':' + name])
     old = filename.read_bytes()
     newline = b'\r\n' if b'\r\n' in old else b'\n'
