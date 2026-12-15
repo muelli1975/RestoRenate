@@ -581,13 +581,16 @@ def check_compute_settings(directory):
         # An existing 1.2 configuration retains its explicitly selected model.
         settings.write_text(json.dumps({'compute': gpu, 'language': 'de', 'processing_by_compute': {'gpu': {
             'method': FIBO2_TURBO, 'scaling': {'restoration': {'size': ULTRA_HD, 'upscaler': NOMOS2_HQ}},
-        }}, 'processing_presets': {'Detailrekonstruktion': {
+        }}, 'processing_presets': {'Old settings entry': {
             'method': FLUX2, 'size': FULL_HD, 'upscaler': LANCZOS,
         }}}), encoding='utf-8')
+        app.change_file(settings.parent / 'presets', '.json', 'Detailrekonstruktion',
+                        {'method': FLUX2, 'size': FULL_HD, 'upscaler': LANCZOS}, existing=False)
         with launch() as gui:
             assert selected(gui) == (FIBO2_TURBO, ULTRA_HD, NOMOS2_HQ)
             assert gui.upscale_options.cget('text') == NOMOS2_HQ
             assert int(gui.upscale_options.cget('width') or 0) == 0
+            assert 'Old settings entry' not in gui.processing_presets
             gui.processing_menu.invoke('Detailrekonstruktion (eigenes Preset)')
             assert selected(gui) == (FLUX2, FULL_HD, LANCZOS)
             mark(gui, 'Detailrekonstruktion', custom=True)

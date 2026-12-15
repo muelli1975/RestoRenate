@@ -1,6 +1,6 @@
 # RestoRenate 1.6
 
-**1.6 test build** · Upscale only requires a larger target after cropping and rotation. For folders, RestoRenate checks every image before starting and names the first incompatible file. Factors 2× and 4× apply to each image independently. Other methods keep their existing size options.
+**1.6** · Upscale only requires a larger target after cropping and rotation. For folders, RestoRenate checks every image before starting and names the first incompatible file. Factors 2× and 4× apply to each image independently. Other methods keep their existing size options.
 
 Detail reconstruction now includes SeedVR2 7B INT8 and Kandinsky ImageSR 2.0 Q8. SeedVR2 7B shares the 3B VAE. Kandinsky requires an NVIDIA GPU with native BF16 support and uses creativity 4. Both models download on demand and may change details. Compare faces and text in historical photos with the original.
 
@@ -10,8 +10,9 @@ Portable edition
 
 Extract the entire ZIP to a short, writable path such as D:\RestoRenate and
 open RestoRenate.exe. To update, close RestoRenate and extract the new package in full into a fresh folder.
-To keep your setup, copy settings.json, existing models and any processing runtimes you already installed. The settings and custom presets are in
-settings.json at the top level of the program folder.
+To keep your setup, copy settings.json, existing models and any processing runtimes you already installed. Personal settings are in settings.json.
+
+Custom processing presets are individual JSON files in `presets/` and saved prompts are text files in `prompts/`. Copy a file to the matching folder and restart RestoRenate to use it.
 
 Linux: Extract the archive and run ./Start.sh in a graphical desktop session.
 macOS 15+: Extract the ZIP and open RestoRenate.app from its folder.

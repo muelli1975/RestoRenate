@@ -2,7 +2,7 @@ name: Build and test macOS Apple Silicon
 
 on:
   push:
-    branches: [main]
+    branches: [main, test/1.6-upscale]
   pull_request:
   workflow_dispatch:
 
@@ -26,13 +26,13 @@ jobs:
           root='package/RestoRenate'
           mkdir dist
           bash scripts/package_unix.sh "$root"
-          ditto -c -k --keepParent "$root" dist/RestoRenate_1.5_macOS_AppleSilicon.zip
-          (cd dist && shasum -a 256 RestoRenate_1.5_macOS_AppleSilicon.zip > SHA256SUMS.txt)
+          ditto -c -k --keepParent "$root" dist/RestoRenate_1.6_macOS_AppleSilicon.zip
+          (cd dist && shasum -a 256 RestoRenate_1.6_macOS_AppleSilicon.zip > SHA256SUMS.txt)
       - name: Run the extracted package on Apple Silicon
         shell: bash
         run: |
           set -euo pipefail
-          ditto -x -k dist/RestoRenate_1.5_macOS_AppleSilicon.zip fresh
+          ditto -x -k dist/RestoRenate_1.6_macOS_AppleSilicon.zip fresh
           mv fresh/RestoRenate "fresh/RestoRenate portable"
           root="$PWD/fresh/RestoRenate portable"
           codesign --verify --strict "$root/RestoRenate.app"

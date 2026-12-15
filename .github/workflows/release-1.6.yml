@@ -1,0 +1,60 @@
+name: Publish RestoRenate 1.6
+on:
+  push:
+    branches: [test/1.6-upscale]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  publish:
+    if: github.event.head_commit.message == 'Publish RestoRenate 1.6 with portable presets'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Collect verified packages from this commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir dist
+          for platform in windows linux macos; do
+            case "$platform" in
+              windows) artifact=RestoRenate_1.6_Windows_x64 ;;
+              linux) artifact=RestoRenate-Linux-x64 ;;
+              macos) artifact=RestoRenate-macOS-AppleSilicon ;;
+            esac
+            for attempt in {1..300}; do
+              info=$(gh run list --branch "$GITHUB_REF_NAME" --commit "$GITHUB_SHA" --workflow "$platform.yml" --event push --json databaseId,status,conclusion --jq '.[0] // {}')
+              if [[ $(jq -r '.status' <<< "$info") == completed ]]; then
+                test "$(jq -r '.conclusion' <<< "$info")" = success
+                break
+              fi
+              sleep 15
+            done
+            test "$(jq -r '.conclusion' <<< "$info")" = success
+            gh run download "$(jq -r '.databaseId' <<< "$info")" --name "$artifact" --dir "$platform"
+            (cd "$platform" && sha256sum --strict -c SHA256SUMS.txt)
+            mv "$platform"/RestoRenate_1.6_* dist/
+          done
+          cd dist
+          sha256sum RestoRenate_1.6_{Windows_x64.zip,Linux_x64.tar.gz,macOS_AppleSilicon.zip} > SHA256SUMS.txt
+      - name: Publish the checked archives
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GH_REPO/git/ref/heads/$GITHUB_REF_NAME" --jq .object.sha)" = "$GITHUB_SHA"
+          gh api --method PATCH "repos/$GH_REPO/git/refs/heads/main" -f sha="$GITHUB_SHA" -F force=false --jq .object.sha | grep -Fx "$GITHUB_SHA"
+          gh release create v1.6 dist/* --draft --target "$GITHUB_SHA" --title 'RestoRenate 1.6' --notes-file .github/release-notes/v1.6.md
+          gh release view v1.6 --json assets --jq '.assets[] | [.digest, .name] | @tsv' > uploaded
+          for path in dist/*; do
+            digest=$(sha256sum "$path" | cut -d' ' -f1)
+            grep -Fx "sha256:$digest"$'\t'"${path##*/}" uploaded
+          done
+          gh release edit v1.6 --draft=false --latest

@@ -1,6 +1,6 @@
 # RestoRenate 1.6
 
-**1.6 test build** · Upscale only requires a larger target after cropping and rotation. For folders, RestoRenate checks every image before starting and names the first incompatible file. Factors 2× and 4× apply to each image independently. Other methods keep their existing size options.
+**1.6** · Upscale only requires a larger target after cropping and rotation. For folders, RestoRenate checks every image before starting and names the first incompatible file. Factors 2× and 4× apply to each image independently. Other methods keep their existing size options.
 
 Detail reconstruction now includes SeedVR2 7B INT8 and Kandinsky ImageSR 2.0 Q8. SeedVR2 7B shares the 3B VAE. Kandinsky requires an NVIDIA GPU with native BF16 support and uses creativity 4. Both models download on demand and may change details. Compare faces and text in historical photos with the original.
 
@@ -29,6 +29,8 @@ The Linux and macOS packages include Python, Tk and ExifTool. ExifTool uses the 
 Windows offers CPU and NVIDIA modes, plus experimental AMD ROCm. The Linux release defaults to CPU and offers experimental modes for NVIDIA (CUDA 13-compatible driver) and AMD ([hardware and drivers compatible with ROCm 7.2](https://rocm.docs.amd.com/projects/radeon-ryzen/en/docs-7.2/docs/compatibility/compatibilityrad/native_linux/native_linux_compatibility.html)). The macOS release defaults to Apple Metal (MPS) and also offers CPU processing. Nunchaku INT4 is available on supported Windows NVIDIA systems.
 
 When updating Windows, close RestoRenate and extract the package into a clean folder. To keep an existing setup, copy `settings.json` into the new program folder. Copy `models`, `backend`, `downloads` and the existing runtime subfolders and download receipts as needed. Extract the new package in full to keep its `_internal`, `assets` and `tools` together.
+
+Custom processing presets are individual JSON files in `presets/` and saved prompts are text files in `prompts/`. Copy a file to the matching folder and restart RestoRenate to use it.
 
 ## Quick start
 

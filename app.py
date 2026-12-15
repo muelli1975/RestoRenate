@@ -5,6 +5,7 @@ import ctypes
 from contextlib import ExitStack
 from datetime import datetime, timezone
 import json
+from preset_files import change_file, load_files
 import os
 from pathlib import Path
 from queue import Empty, Queue
@@ -286,14 +287,14 @@ class Application:
         self.load_microsoft_colorization(self.config)
         self.variant_count = VARIANT_COUNTS.get(str(self.config.get('variants')), 1)
         self.variants = tk.StringVar(value=str(self.variant_count))
-        self.custom = self.read_custom_presets(self.config.get('presets'))
+        self.custom = self.read_custom_presets(load_files(SETTINGS.parent / 'prompts', '.txt'))
         draft = self.config.get('prompt_draft')
         self.draft = draft if isinstance(draft, dict) and isinstance(draft.get('prompt'), str) else {}
         if show_sample:
             self.draft = {'preset': HOUDINI_PROMPT_NAME, 'prompt': PRESETS[HOUDINI_PROMPT_NAME]}
             if self.current_method == MICROSOFT:
                 self.microsoft_colorize.set(True)
-        self.processing_presets = read_processing_presets(self.config.get('processing_presets'))
+        self.processing_presets = read_processing_presets(load_files(SETTINGS.parent / 'presets', '.json'))
         self.seed = parse_seed(self.config.get('seed'))
         self.seed_value = tk.StringVar(value='')
         self.events = Queue()
@@ -1696,6 +1697,14 @@ class Application:
         elif focused in (self.variant_widget, self.seed_entry) and event.widget is not focused:
             self.window.focus_set()
 
+    def change_preset_file(self, folder, suffix, name, value, entries):
+        try:
+            change_file(SETTINGS.parent / folder, suffix, name, value, existing=name in entries)
+        except OSError as exc:
+            self.status.set_message('Einstellungen konnten nicht gespeichert werden: {0}', exc)
+            return False
+        return True
+
     def save_preset(self):
         value = self.prompt.get('1.0', 'end-1c').strip()
         if not value:
@@ -1709,6 +1718,8 @@ class Application:
             messagebox.showinfo(title, translate('Bitte einen eigenen Namen verwenden.'), parent=self.window)
             return
         if name in self.custom and not messagebox.askyesno(title, translate('„{0}“ ersetzen?', name), parent=self.window):
+            return
+        if not self.change_preset_file('prompts', '.txt', name, value, self.custom):
             return
         self.custom[name] = value
         self.preset_widget.configure(values=self.preset_names())
@@ -1841,6 +1852,8 @@ class Application:
             'Preset', translate('„{0}“ ersetzen?', name), parent=self.window,
         ):
             return
+        if not self.change_preset_file('presets', '.json', name, preset, self.processing_presets):
+            return
         self.processing_presets[name] = preset
         self.active_processing_preset = processing_preset_key(name, custom=True)
         saved = self.save_settings()
@@ -1895,6 +1908,8 @@ class Application:
         if self.action or name not in self.processing_presets:
             return
         if messagebox.askyesno('Preset', translate('„{0}“ löschen?', name), parent=self.window):
+            if not self.change_preset_file('presets', '.json', name, None, self.processing_presets):
+                return
             del self.processing_presets[name]
             if self.active_processing_preset == processing_preset_key(name, custom=True):
                 self.active_processing_preset = ''
@@ -1907,9 +1922,8 @@ class Application:
         data = dict(input_folder=self.input_folder, output_in_source=self.output_in_source.get(),
                     custom_output=self.custom_output.get().strip(),
                     format=self.output_format.get(), seed=self.seed, compute=self.compute.get(),
-                    processing_by_compute=self.processing_by_compute, prompt_draft=self.draft, presets=self.custom,
+                    processing_by_compute=self.processing_by_compute, prompt_draft=self.draft,
                     language=self.language,
-                    processing_presets=self.processing_presets,
                     variants=str(self.variant_count),
                     scratches=self.scratches.get(), faces=self.faces.get(),
                     lut={'strength': self.look_controls.look().strength}, **self.microsoft_colorization_settings())

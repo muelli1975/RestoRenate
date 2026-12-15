@@ -1,6 +1,6 @@
 # RestoRenate 1.6
 
-**Testversion 1.6** · Unter „Nur hochskalieren“ muss das Ziel größer als die Vorlage nach Beschnitt und Drehung sein. Bei einem Ordner prüft RestoRenate vor dem Start alle Bilder. Passt das Ziel für ein Bild nicht, nennt die Meldung den Dateinamen. 2× und 4× beziehen sich auf jedes einzelne Bild. Die anderen Verfahren behalten ihre bisherigen Ausgabegrößen.
+**1.6** · Unter „Nur hochskalieren“ muss das Ziel größer als die Vorlage nach Beschnitt und Drehung sein. Bei einem Ordner prüft RestoRenate vor dem Start alle Bilder. Passt das Ziel für ein Bild nicht, nennt die Meldung den Dateinamen. 2× und 4× beziehen sich auf jedes einzelne Bild. Die anderen Verfahren behalten ihre bisherigen Ausgabegrößen.
 
 Unter „Detailrekonstruktion“ stehen zusätzlich SeedVR2 7B INT8 und Kandinsky ImageSR 2.0 Q8 zur Wahl. SeedVR2 7B teilt den VAE mit 3B. Kandinsky benötigt eine NVIDIA-Grafikkarte mit nativer BF16-Unterstützung und arbeitet mit Kreativität 4. Beide Modelle werden bei Bedarf heruntergeladen und können Details verändern. Bei historischen Fotos insbesondere Gesichter und Schrift mit dem Original vergleichen.
 
@@ -12,8 +12,9 @@ Die gesamte ZIP in einen kurzen, beschreibbaren Pfad entpacken, etwa
 D:\RestoRenate, und RestoRenate.exe öffnen. Für ein Update RestoRenate beenden
 und das neue Paket vollständig in einen neuen Ordner entpacken. Bei Bedarf settings.json,
 vorhandene Modelle und bereits eingerichtete Rechenlaufzeiten aus der alten Installation übernehmen.
-Modelle lassen sich weiterverwenden. Einstellungen und eigene Presets stehen
-in settings.json direkt im Programmordner.
+Persönliche Einstellungen stehen in settings.json.
+
+Eigene Verarbeitungspresets stehen als einzelne JSON-Dateien in `presets/`, gespeicherte Prompts als Textdateien in `prompts/`. Zum Austauschen die Datei in denselben Unterordner kopieren und RestoRenate neu starten.
 
 Linux: Das Archiv entpacken und ./Start.sh in einer grafischen Sitzung starten.
 macOS 15+: Die ZIP entpacken und RestoRenate.app aus dem Ordner öffnen.

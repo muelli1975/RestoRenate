@@ -2,7 +2,7 @@ name: Build and test Windows x64
 
 on:
   push:
-    branches: [test/1.6-upscale]
+    branches: [main, test/1.6-upscale]
   pull_request:
   workflow_dispatch:
 
