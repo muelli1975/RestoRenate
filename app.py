@@ -702,6 +702,18 @@ class Application:
         failures = []
         backend_closed = False
         try:
+            # Transfer missing files before validating dependencies for installation.
+            for method, faces, upscaler in requests:
+                setup = Setup(ROOT, notify=self.notify_setup, transfer=self.show_transfer,
+                              cancelled=self.cancelled.is_set, method=method, faces=faces,
+                              upscaler=upscaler, compute=compute)
+                missing = setup.remaining_downloads()
+                specs = list(setup.models) + list(setup.nunchaku_runtime)
+                if setup.comfy and not setup.runtime_ready():
+                    specs.append(setup.runtime)
+                for spec in specs:
+                    if spec['path'] in missing:
+                        setup.download(spec)
             for method, faces, upscaler in requests:
                 if self.cancelled.is_set():
                     raise SetupCancelled(translate('Einrichtung abgebrochen.'))
