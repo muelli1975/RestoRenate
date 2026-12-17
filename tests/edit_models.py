@@ -450,7 +450,7 @@ def check_layout(source, language):
                 expected = ('Jetzt vorbereiten?' if language == 'de' else 'Set up now?') + '\n\n' + SEEDVR7
                 assert confirm.call_args.args[1] == expected, confirm.call_args
             actual = gui.preview_size
-            assert UHD_8K not in app.size_choices(FIBO2_TURBO)
+            assert UHD_8K in app.size_choices(FIBO2_TURBO)
             gui.size.set(app.translate(UHD_8K))
             option, idx = gui.scale_menu.choices[app.translate(UHD_8K)]
             for shape, target in [((1920,1080),(7680,4320)), ((800,1200),(2880,4320)),
