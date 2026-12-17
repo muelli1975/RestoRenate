@@ -51,12 +51,12 @@ PHASES = {
     'TextGenerateV2': 'Prompt wird erweitert',
     'ReferenceMultiLatent': 'Bild wird kodiert',
     'CLIPTextEncode': 'Prompt wird verarbeitet',
-    'VAEEncode': 'Bild wird kodiert',
+    'VAEEncode': 'Bild wird kodiert', 'VAEEncodeTiled': 'Bild wird kodiert',
     'KSampler': 'Bild wird bearbeitet',
     'SamplerCustomAdvanced': 'Bild wird bearbeitet',
     'FotoRestaurierungMicrosoft': 'Bild wird restauriert',
     'FotoRestaurierungGesichter': 'Gesichter werden restauriert',
-    'VAEDecode': 'Bild wird dekodiert',
+    'VAEDecode': 'Bild wird dekodiert', 'VAEDecodeTiled': 'Bild wird dekodiert',
     'ImageCrop': 'Bildränder werden entfernt',
     'ImageScale': 'Ausgabegröße wird angepasst',
     'UpscaleModelLoader': 'Upscaler wird geladen',
@@ -72,7 +72,7 @@ SAMPLER_NODES = ('KSampler', 'SamplerCustomAdvanced')
 STEP_UNITS = {
     'KSampler': 'Schritt', 'SamplerCustomAdvanced': 'Schritt', 'ImageUpscaleWithModel': 'Kachel',
     'RestoRenateKandinskySR': 'Kachel',
-    'VOSR2Upscale': 'Kachel',
+    'VOSR2Upscale': 'Kachel', 'VAEEncodeTiled': 'Kachel', 'VAEDecodeTiled': 'Kachel',
     'FotoRestaurierungMicrosoft': 'Phase', 'FotoRestaurierungGesichter': 'Phase',
 }
 VOSR_PHASES = {'decode': 'Bild wird dekodiert', 'color_alignment': 'Farben werden angeglichen'}

@@ -130,8 +130,9 @@ def check_upscale_graphs(source, directory):
                 assert graph[loader_id]['inputs']['model_name'] == Path(setup.models[0]['path']).name
                 assert UPSCALE_SCALES[key] == (8 if upscaler == SUPERSCALE_8 else 4)
             if upscaler in (SEEDVR2, SEEDVR7):
-                assert graph['44'] == {'class_type': 'VAEEncode', 'inputs': {'pixels': ['41', 0], 'vae': ['42', 0]}}
-                assert graph['47'] == {'class_type': 'VAEDecode', 'inputs': {'samples': ['46', 0], 'vae': ['42', 0]}}
+                tiles = dict(tile_size=512, overlap=128, temporal_size=4096, temporal_overlap=8)
+                assert graph['44'] == {'class_type': 'VAEEncodeTiled', 'inputs': {'pixels': ['41', 0], 'vae': ['42', 0], **tiles}}
+                assert graph['47'] == {'class_type': 'VAEDecodeTiled', 'inputs': {'samples': ['46', 0], 'vae': ['42', 0], **tiles}}
                 assert graph['46']['inputs']['latent_image'] == ['44', 0]
                 assert graph['48']['inputs']['images'] == ['47', 0]
                 assert graph['43']['inputs']['unet_name'].endswith(('7b' if upscaler == SEEDVR7 else '3b') + '_int8_convrot.safetensors')
