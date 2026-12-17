@@ -146,7 +146,7 @@ Eingabeordner. Eine neue Eingabe ändert das Ziel entsprechend.
 „Auswählen …“ wechselt zu einem eigenen Ausgabeordner. Die Ergebnisse
 landen direkt dort. Der eigene Pfad und der Modus werden getrennt gespeichert.
 
-„Zielgröße“ zeigt die berechneten Maße für das aktuelle Bild. 1080, 2160 und
+„Zielgröße“ zeigt die berechneten Maße für das aktuelle Bild. 1080, 1440, 2160 und
 4320 px bezeichnen die Bildhöhe (bei 16:9 ergeben 4320 px Höhe 7680 × 4320 px). „Lange Seite“ und „Kurze Seite“
 verwenden eine eingegebene Seitenlänge. Die App hält das Seitenverhältnis.
 „Ohne Nachskalierung“ speichert in Arbeitsauflösung. „Nur hochskalieren“

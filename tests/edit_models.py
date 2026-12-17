@@ -21,7 +21,7 @@ from methods import (CLEARREALITY, PUREPHOTO, DDCOLOR_TINY, FIBO2_TURBO, FLUX2, 
                      VOSR2, available_methods, model_files)
 from portable_setup import CPU, MACOS, MPS, NVIDIA, Setup
 from restoration import report_progress, restore, restoration_graph
-from sizes import CUSTOM_SIZE, DOUBLE_SIZE, FULL_HD, NO_RESCALE, UHD_8K, ULTRA_HD
+from sizes import CUSTOM_SIZE, DOUBLE_SIZE, FULL_HD, NO_RESCALE, QHD, UHD_8K, ULTRA_HD
 from theme import GOLD
 
 
@@ -450,6 +450,13 @@ def check_layout(source, language):
                 expected = ('Jetzt vorbereiten?' if language == 'de' else 'Set up now?') + '\n\n' + SEEDVR7
                 assert confirm.call_args.args[1] == expected, confirm.call_args
             actual = gui.preview_size
+            assert QHD in app.size_choices(FIBO2_TURBO)
+            gui.preview_size = (1920,1080)
+            option, idx = gui.scale_menu.choices[app.translate(QHD)]
+            gui.update_dimensions()
+            option.invoke(idx)
+            assert gui.selected_size()[0] == QHD
+            assert app.enlargement_size(gui.preview_size,*gui.selected_size()) == (2560,1440)
             assert UHD_8K in app.size_choices(FIBO2_TURBO)
             gui.size.set(app.translate(UHD_8K))
             option, idx = gui.scale_menu.choices[app.translate(UHD_8K)]

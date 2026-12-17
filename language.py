@@ -25,7 +25,8 @@ def configure_language(preference=None):
 
 
 # Keep the original size identifiers in settings and presets.
-GERMAN = {'1080 px Bildhöhe': '1080 px Höhe', '2160 px Bildhöhe': '2160 px Höhe', '4320 px Bildhöhe': '4320 px Höhe'}
+GERMAN = {'1080 px Bildhöhe': '1080 px Höhe', '1440 px Bildhöhe': '1440 px Höhe',
+          '2160 px Bildhöhe': '2160 px Höhe', '4320 px Bildhöhe': '4320 px Höhe'}
 
 
 def translate(message, *values):
@@ -177,6 +178,7 @@ ENGLISH = {
     ' · {0} mit Metadatenhinweisen': ' · {0} with metadata warnings',
     ' · {0} fehlgeschlagen': ' · {0} failed',
     '1080 px Bildhöhe': '1080 px tall',
+    '1440 px Bildhöhe': '1440 px tall',
     '2160 px Bildhöhe': '2160 px tall',
     '4320 px Bildhöhe': '4320 px tall',
     'AMD (ROCm) · experimentell': 'AMD (ROCm) · experimental',
