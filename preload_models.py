@@ -1,6 +1,4 @@
 """Select portable model downloads before starting a restoration."""
-from queue import Empty, SimpleQueue
-from threading import Event, Thread
 import tkinter as tk
 from tkinter import ttk
 
@@ -48,21 +46,6 @@ def format_download_size(size):
     return f'{size / 1e6:.1f} MB' if size < 1e9 else f'{size / 1e9:.1f} GB'
 
 
-def verify_local_models(root, compute, models, cancelled, results):
-    try:
-        setup = Setup(root, compute=compute, notify=lambda _: None, cancelled=cancelled.is_set)
-        for path, spec in models.items():
-            try:
-                if setup.download(spec, local_only=True) is not None:
-                    results.put(path)
-            except OSError:
-                continue
-    except SetupCancelled:
-        pass
-    finally:
-        results.put(None)
-
-
 class PreloadDialog(tk.Toplevel):
     def __init__(self, parent, root, compute, supports_nunchaku):
         super().__init__(parent)
@@ -77,12 +60,7 @@ class PreloadDialog(tk.Toplevel):
         self.methods = {}
         self.lightning = {}
         self.upscalers = {}
-        self.local_models = {}
-        self.pending_checks = {}
-        self.verified_local = set()
-        self.verification_results = SimpleQueue()
-        self.verification_cancelled = Event()
-        self.verification_timer = None
+
 
         options = tk.Frame(self, bg=APP_BG, padx=14, pady=12)
         options.pack(fill='both', expand=True)
@@ -147,16 +125,6 @@ class PreloadDialog(tk.Toplevel):
         self.bind('<Escape>', lambda event: self.destroy())
         self.bind('<Return>', lambda event: self.apply())
         self.protocol('WM_DELETE_WINDOW', self.destroy)
-        if self.local_models:
-            complete = sorted((paths for _, paths in self.pending_checks.values()),
-                              key=lambda paths: sum(self.local_models[path]['size'] for path in paths))
-            # Finish small, complete selections before checking partial selections.
-            order = dict.fromkeys(path for paths in complete for path in paths)
-            order.update(self.local_models)
-            self.verification_timer = self.after(75, self.poll_verification)
-            Thread(target=verify_local_models, daemon=True,
-                   args=(self.root, self.compute, order,
-                         self.verification_cancelled, self.verification_results)).start()
         self.update_total()
 
     def option(self, parent, label, license_label, *, request, base=None, indent=0, command=None, spacing=OPTION_SPACING):
@@ -166,18 +134,8 @@ class PreloadDialog(tk.Toplevel):
         base_files = {spec['path'] for spec in self.download_plan(base)[0].models} if base else set()
         models = [spec for spec in setup.models
                   if spec['path'] not in base_files and not spec['path'].endswith('.whl')]
-        unverified = [spec for spec in models if not setup.valid(spec)]
-        value = tk.BooleanVar(self, bool(models) and not unverified)
-        complete = {spec['path']: spec for spec in unverified
-                    if file_size(contained(self.root, spec['path'])) == spec['size']}
-        self.local_models.update(complete)
-        if complete and len(complete) == len(unverified):
-            self.pending_checks[request] = value, complete.keys()
-
-            def keep_selection(*_):
-                self.pending_checks.pop(request, None)
-
-            value.trace_add('write', keep_selection)
+        value = tk.BooleanVar(self, bool(models) and all(
+            file_size(contained(self.root, spec['path'])) == spec['size'] for spec in models))
         control = checkbox(row, label, value, command or self.update_total)
         control.pack(side='left')
         if license_label:
@@ -193,35 +151,6 @@ class PreloadDialog(tk.Toplevel):
                        if setup.comfy else None)
             self.downloads[request] = setup, pending, runtime
         return self.downloads[request]
-
-    def poll_verification(self):
-        finished = False
-        while True:
-            try:
-                path = self.verification_results.get_nowait()
-            except Empty:
-                break
-            if path is None:
-                finished = True
-                break
-            self.verified_local.add(path)
-        self.verification_timer = None if finished else self.after(75, self.poll_verification)
-        changed = False
-        for value, paths in tuple(self.pending_checks.values()):
-            if paths <= self.verified_local:
-                value.set(True)
-                changed = True
-        if finished:
-            self.pending_checks.clear()
-        if finished or changed:
-            self.update_total()
-
-    def destroy(self):
-        self.verification_cancelled.set()
-        if self.verification_timer is not None:
-            self.after_cancel(self.verification_timer)
-            self.verification_timer = None
-        super().destroy()
 
     def update_microsoft(self):
         if not self.methods[MICROSOFT].get():
@@ -285,9 +214,6 @@ class PreloadDialog(tk.Toplevel):
             transfer = translate('Keine Auswahl')
         elif runtime is not None and runtime[0] is None and not runtime[1]:
             transfer = translate('Noch etwa {0} Modelldownload', format_download_size(remaining_bytes)) if remaining_bytes else translate('Keine Modelle herunterzuladen')
-        if self.verification_timer is not None:
-            checking = translate('Modelldateien werden geprüft …')
-            transfer = f'{transfer} · {checking}' if requests else checking
         self.total.set(translate('Berechnung: {0}', compute_label(self.compute)) + ' · ' + transfer)
         self.submit.configure(state='normal' if requests else 'disabled')
 
