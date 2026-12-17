@@ -31,7 +31,7 @@ python="$root/runtime/python/bin/python3.12"
 "$python" -I -c 'import tkinter, customtkinter, numpy, onnxruntime; from PIL import Image'
 
 exiftool_sha=668ea3acececb7235fbd0f4900e72d5f12c9b07e5c778fd36cb1e9b5828fd65a
-curl -fLS --retry 3 https://sourceforge.net/projects/exiftool/files/Image-ExifTool-13.59.tar.gz/download -o "$stage/exiftool.tar.gz"
+curl -fLS --retry 3 https://exiftool.org/old_versions/Image-ExifTool-13.59.tar.gz -o "$stage/exiftool.tar.gz"
 printf '%s  %s\n' "$exiftool_sha" "$stage/exiftool.tar.gz" | shasum -a 256 -c -
 mkdir "$root/tools/exiftool"
 tar -xzf "$stage/exiftool.tar.gz" -C "$root/tools/exiftool" --strip-components=1
