@@ -7,7 +7,7 @@ from methods import (FIRERED_BASE, FIRERED_LIGHTNING, LANCZOS, LICENSES, METHODS
                      QWEN2509_BASE, QWEN2509_LIGHTNING_4, QWEN2509_NUNCHAKU,
                      QWEN2511_BASE, QWEN2511_LIGHTNING_4, UPSCALE_LICENSES, UPSCALERS,
                      UPSCALING, available_methods)
-from portable_setup import CPU, NVIDIA, Setup, compute_label
+from portable_setup import contained, file_size, CPU, NVIDIA, Setup, compute_label
 from progress_track import ProgressTrack
 from theme import APP_BG, BORDER, GOLD, MUTED, PANEL_BG, TEXT, checkbox
 
@@ -150,7 +150,7 @@ class PreloadDialog(tk.Toplevel):
         base_files = {spec['path'] for spec in self.download_plan(base)[0].models} if base else set()
         models = [spec for spec in setup.models
                   if spec['path'] not in base_files and not spec['path'].endswith('.whl')]
-        return bool(models) and all(setup.valid(spec) for spec in models)
+        return bool(models) and all(file_size(contained(self.root, spec['path'])) == spec['size'] for spec in models)
 
     def update_microsoft(self):
         if not self.methods[MICROSOFT].get():
