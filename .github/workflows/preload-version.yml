@@ -1,0 +1,64 @@
+name: Rebuild published packages for one preload fix
+on:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  VERSION: ${{ inputs.version }}
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.list.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        run: echo "matrix=$(python3 scripts/refresh_preload.py inventory "$VERSION")" >> "$GITHUB_OUTPUT"
+  rebuild:
+    needs: inventory
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.inventory.outputs.matrix) }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - if: runner.os == 'Windows'
+        run: python -m pip install PyInstaller==6.22.2
+      - shell: bash
+        env:
+          ARCHIVE: ${{ matrix.archive }}
+        run: python scripts/refresh_preload.py build "$VERSION" "$ARCHIVE"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preload-${{ inputs.version }}-${{ runner.os }}
+          path: dist/
+          compression-level: 0
+          retention-days: 1
+  publish:
+    needs: rebuild
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: preload-${{ inputs.version }}-*
+          path: verified
+      - name: Apply the same fix to the release source
+        run: |
+          git fetch origin "refs/tags/v$VERSION:refs/tags/v$VERSION"
+          git worktree add --detach /tmp/release-code "v$VERSION"
+          python3 scripts/backport_preload.py /tmp/release-code
+          git -C /tmp/release-code add app.py preload_models.py portable_setup.py
+          git -C /tmp/release-code -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Prioritize missing model downloads in RestoRenate $VERSION"
+      - run: python3 scripts/refresh_preload.py publish "$VERSION"
+      - run: git -C /tmp/release-code push --force-with-lease="refs/tags/v$VERSION:$(git rev-parse refs/tags/v$VERSION)" origin HEAD:refs/tags/v$VERSION
