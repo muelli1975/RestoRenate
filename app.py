@@ -1059,7 +1059,7 @@ class Application:
                                   cancelled=self.preload_cancelled.is_set, method=method, faces=faces,
                                   upscaler=upscaler, compute=compute, download_limits=downloads,
                                   confirm_download=confirm)
-                    if setup.ready():
+                    if not install and not setup.remaining_downloads() and not setup.runtime_needs_setup():
                         continue
                     notify(preload_label(method, upscaler))
                     if install:
@@ -1070,7 +1070,7 @@ class Application:
                         setup.ensure()
                     else:
                         setup.download_preload_files()
-                        if not setup.ready():
+                        if setup.runtime_needs_setup():
                             pending.append((method, faces, upscaler))
                 except SetupCancelled:
                     self.preload_cancelled.set()
