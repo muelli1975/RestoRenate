@@ -7,7 +7,7 @@ permissions:
   actions: read
 jobs:
   publish:
-    if: github.event.head_commit.message == 'Refresh RestoRenate 1.6 with 4320 px upscaling'
+    if: github.event.head_commit.message == 'Refresh verified RestoRenate 1.6 packages'
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     permissions:
