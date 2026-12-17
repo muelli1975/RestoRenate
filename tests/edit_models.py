@@ -21,7 +21,7 @@ from methods import (CLEARREALITY, PUREPHOTO, DDCOLOR_TINY, FIBO2_TURBO, FLUX2, 
                      VOSR2, available_methods, model_files)
 from portable_setup import CPU, MACOS, MPS, NVIDIA, Setup
 from restoration import report_progress, restore, restoration_graph
-from sizes import CUSTOM_SIZE, DOUBLE_SIZE, FULL_HD, NO_RESCALE, ULTRA_HD
+from sizes import CUSTOM_SIZE, DOUBLE_SIZE, FULL_HD, NO_RESCALE, UHD_8K, ULTRA_HD
 from theme import GOLD
 
 
@@ -450,6 +450,17 @@ def check_layout(source, language):
                 expected = ('Jetzt vorbereiten?' if language == 'de' else 'Set up now?') + '\n\n' + SEEDVR7
                 assert confirm.call_args.args[1] == expected, confirm.call_args
             actual = gui.preview_size
+            assert UHD_8K not in app.size_choices(FIBO2_TURBO)
+            gui.size.set(app.translate(UHD_8K))
+            option, idx = gui.scale_menu.choices[app.translate(UHD_8K)]
+            for shape, target in [((1920,1080),(7680,4320)), ((800,1200),(2880,4320)),
+                                  ((7680,4320),None), ((5000,1000),None)]:
+                gui.preview_size = shape
+                gui.update_dimensions()
+                assert gui.selected_size()[0] == UHD_8K
+                assert (option.entrycget(idx,'state') == 'normal') == bool(target)
+                if target:
+                    assert app.enlargement_size(shape,*gui.selected_size()) == target
             for shape in ((1920,1080),(1080,1920),(3840,2160),(768,512)):
                 gui.preview_size = shape
                 gui.size.set(app.translate(FULL_HD))

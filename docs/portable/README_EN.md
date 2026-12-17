@@ -132,7 +132,8 @@ input folder. Selecting a new input updates the destination.
 The custom path and output mode are saved separately.
 
 “Output size” shows the calculated dimensions for the current image.
-The 1080 px and 2160 px options set image height. “Long edge” and “Short
+The 1080 px and 2160 px options set image height. “Upscale only” also offers
+a height of 4320 px (7680 × 4320 px for a 16:9 image). “Long edge” and “Short
 edge” use the entered side length. RestoRenate preserves the aspect ratio.
 “No resizing” exports at the working size. “Upscale only” starts with the
 input image. AI upscaling applies when enlarging the image. Real-ESRGAN 2×/4× Plus

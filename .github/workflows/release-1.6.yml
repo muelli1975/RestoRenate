@@ -7,7 +7,7 @@ permissions:
   actions: read
 jobs:
   publish:
-    if: github.event.head_commit.message == 'Publish RestoRenate 1.6 with portable presets'
+    if: github.event.head_commit.message == 'Refresh RestoRenate 1.6 with 4320 px upscaling'
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     permissions:
@@ -51,10 +51,5 @@ jobs:
           set -euo pipefail
           test "$(gh api "repos/$GH_REPO/git/ref/heads/$GITHUB_REF_NAME" --jq .object.sha)" = "$GITHUB_SHA"
           gh api --method PATCH "repos/$GH_REPO/git/refs/heads/main" -f sha="$GITHUB_SHA" -F force=false --jq .object.sha | grep -Fx "$GITHUB_SHA"
-          gh release create v1.6 dist/* --draft --target "$GITHUB_SHA" --title 'RestoRenate 1.6' --notes-file .github/release-notes/v1.6.md
-          gh release view v1.6 --json assets --jq '.assets[] | [.digest, .name] | @tsv' > uploaded
-          for path in dist/*; do
-            digest=$(sha256sum "$path" | cut -d' ' -f1)
-            grep -Fx "sha256:$digest"$'\t'"${path##*/}" uploaded
-          done
-          gh release edit v1.6 --draft=false --latest
+          python3 scripts/release_assets.py dist .github/release-notes/v1.6.md 1.6
+          gh api --method PATCH "repos/$GH_REPO/git/refs/tags/v1.6" -f sha="$GITHUB_SHA" -F force=false --jq .object.sha | grep -Fx "$GITHUB_SHA"

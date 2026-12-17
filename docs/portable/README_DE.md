@@ -147,7 +147,8 @@ Eingabeordner. Eine neue Eingabe ändert das Ziel entsprechend.
 landen direkt dort. Der eigene Pfad und der Modus werden getrennt gespeichert.
 
 „Zielgröße“ zeigt die berechneten Maße für das aktuelle Bild. 1080 px und
-2160 px beziehen sich auf die Bildhöhe. „Lange Seite“ und „Kurze Seite“
+2160 px beziehen sich auf die Bildhöhe. „Nur hochskalieren“ bietet zusätzlich
+4320 px Höhe an (7680 × 4320 px bei 16:9). „Lange Seite“ und „Kurze Seite“
 verwenden eine eingegebene Seitenlänge. Die App hält das Seitenverhältnis.
 „Ohne Nachskalierung“ speichert in Arbeitsauflösung. „Nur hochskalieren“
 arbeitet mit dem Eingabebild. KI-Upscaling wird beim Vergrößern verwendet.

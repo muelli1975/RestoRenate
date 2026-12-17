@@ -56,11 +56,11 @@ class RefreshTests(unittest.TestCase):
                     patch.object(release_assets, 'gh', gh):
                 if corrupt_download:
                     with self.assertRaisesRegex(ValueError, 'Published download mismatch'):
-                        release_assets.refresh_15(folder, 'new notes')
+                        release_assets.refresh_release(folder, 'new notes')
                     self.assertEqual(items, original)
                     self.assertEqual(release['body'], 'previous notes')
                 else:
-                    release_assets.refresh_15(folder, 'new notes')
+                    release_assets.refresh_release(folder, 'new notes')
                     self.assertEqual(dict(items.values()), {p.name: p.read_bytes() for p in files})
                     self.assertEqual(release['body'], 'new notes')
 

@@ -69,17 +69,20 @@ def replace_assets(release, files, notes, stage):
         api(endpoint + str(ident), "DELETE")
 
 
-def refresh_15(folder, notes):
+def refresh_release(folder, notes, version="1.5"):
+    if version not in ("1.5", "1.6"):
+        raise ValueError(f"Unsupported release: {version}")
+    tag = "v" + version
     repo = "repos/" + os.environ["GITHUB_REPOSITORY"]
-    release = json.loads(api(repo + "/releases/tags/v1.5"))
-    if release["tag_name"] != "v1.5" or release["draft"] or release["prerelease"] or release["immutable"]:
-        raise ValueError("Expected the existing public, mutable 1.5 release")
+    release = json.loads(api(repo + "/releases/tags/" + tag))
+    if release["tag_name"] != tag or release["draft"] or release["prerelease"] or release["immutable"]:
+        raise ValueError(f"Expected the existing public, mutable {version} release")
     manifest = "SHA256SUMS.txt"
-    names = ["RestoRenate_1.5_" + suffix for suffix in
+    names = [f"RestoRenate_{version}_" + suffix for suffix in
              ("Windows_x64.zip", "Linux_x64.tar.gz", "macOS_AppleSilicon.zip")]
     files = {name: folder / name for name in [*names, manifest]}
     if {a["name"] for a in release["assets"]} != set(files) or set(folder.iterdir()) != set(files.values()):
-        raise ValueError("Unexpected 1.5 release files")
+        raise ValueError(f"Unexpected {version} release files")
     checksums = {file_hash(files[name]) + "  " + name for name in names}
     if sorted(files[manifest].read_text().splitlines()) != sorted(checksums):
         raise ValueError("The manifest does not match all three packages")
@@ -88,4 +91,4 @@ def refresh_15(folder, notes):
 
 
 if __name__ == "__main__":
-    refresh_15(Path(sys.argv[1]), Path(sys.argv[2]).read_text(encoding="utf-8"))
+    refresh_release(Path(sys.argv[1]), Path(sys.argv[2]).read_text(encoding="utf-8"), *sys.argv[3:])

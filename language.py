@@ -25,7 +25,7 @@ def configure_language(preference=None):
 
 
 # Keep the original size identifiers in settings and presets.
-GERMAN = {'1080 px Bildhöhe': '1080 px Höhe', '2160 px Bildhöhe': '2160 px Höhe'}
+GERMAN = {'1080 px Bildhöhe': '1080 px Höhe', '2160 px Bildhöhe': '2160 px Höhe', '4320 px Bildhöhe': '4320 px Höhe'}
 
 
 def translate(message, *values):
@@ -178,6 +178,7 @@ ENGLISH = {
     ' · {0} fehlgeschlagen': ' · {0} failed',
     '1080 px Bildhöhe': '1080 px tall',
     '2160 px Bildhöhe': '2160 px tall',
+    '4320 px Bildhöhe': '4320 px tall',
     'AMD (ROCm) · experimentell': 'AMD (ROCm) · experimental',
     'Apple Metal (MPS) ist nicht verfügbar. Prüfe die macOS-Version und die Hardware.': 'Apple Metal (MPS) is unavailable. Check the macOS version and hardware.',
     'AMD/ROCm konnte die Grafikkarte nicht verwenden. Prüfe, ob deine Radeon und der installierte Treiber vom ROCm-Paket unterstützt werden.': 'AMD/ROCm could not use the graphics card. Check whether the ROCm package supports your Radeon model and driver.',

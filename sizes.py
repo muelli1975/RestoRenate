@@ -11,10 +11,14 @@ DOUBLE_SIZE = '2×'
 QUADRUPLE_SIZE = '4×'
 FULL_HD = '1080 px Bildhöhe'
 ULTRA_HD = '2160 px Bildhöhe'
+UHD_8K = '4320 px Bildhöhe'
+FIXED_HEIGHTS = {FULL_HD: 1080, ULTRA_HD: 2160, UHD_8K: 4320}
 CUSTOM_SIZE = 'Lange Seite'
 SHORT_SIDE = 'Kurze Seite'
 CUSTOM_SIZES = (CUSTOM_SIZE, SHORT_SIDE)
-SIZE_CHOICES = (NO_RESCALE, DOUBLE_SIZE, QUADRUPLE_SIZE, FULL_HD, ULTRA_HD, *CUSTOM_SIZES)
+RESTORATION_SIZES = (NO_RESCALE, DOUBLE_SIZE, QUADRUPLE_SIZE, FULL_HD, ULTRA_HD, *CUSTOM_SIZES)
+UPSCALE_SIZES = (DOUBLE_SIZE, QUADRUPLE_SIZE, *FIXED_HEIGHTS, *CUSTOM_SIZES)
+SIZE_CHOICES = (NO_RESCALE, *UPSCALE_SIZES)
 MAX_PIXELS = 60_000_000
 MAX_SIDE = 16_384
 
@@ -28,7 +32,7 @@ KONTEXT_RESOLUTIONS = (
 
 
 def size_choices(method):
-    return SIZE_CHOICES[1:] if method == UPSCALING else SIZE_CHOICES
+    return UPSCALE_SIZES if method == UPSCALING else RESTORATION_SIZES
 
 
 def method_size(method, requested):
@@ -107,7 +111,7 @@ def output_size(original, choice=ULTRA_HD, side_pixels=2160, *, method):
             reference = min(original) if choice == SHORT_SIDE else max(original)
             factor = side_pixels / reference
         else:
-            factor = (1080 if choice == FULL_HD else 2160) / height
+            factor = FIXED_HEIGHTS.get(choice, 2160) / height
         result = max(1, round(width * factor)), max(1, round(height * factor))
     if max(result) > MAX_SIDE or result[0] * result[1] > MAX_PIXELS:
         raise ValueError(translate('Die Zielgröße überschreitet 16.384 px pro Seite oder 60 Megapixel.'))
