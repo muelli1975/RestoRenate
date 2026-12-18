@@ -31,7 +31,11 @@ python="$root/runtime/python/bin/python3.12"
 "$python" -I -c 'import tkinter, customtkinter, numpy, onnxruntime; from PIL import Image'
 
 exiftool_sha=668ea3acececb7235fbd0f4900e72d5f12c9b07e5c778fd36cb1e9b5828fd65a
-curl -fLS --retry 3 https://exiftool.org/old_versions/Image-ExifTool-13.59.tar.gz -o "$stage/exiftool.tar.gz"
+if ! curl -fLS --connect-timeout 12 --max-time 90 --retry 1 https://exiftool.org/old_versions/Image-ExifTool-13.59.tar.gz -o "$stage/exiftool.tar.gz"; then
+    # The author's Git tag contains the same exiftool executable and Perl library.
+    exiftool_sha=87d3317882fdae9cb4dcfe57a96a378d0132ffc02c731315bf128b19ddcf7aac
+    curl -fLS --retry 3 https://github.com/exiftool/exiftool/archive/refs/tags/13.59.tar.gz -o "$stage/exiftool.tar.gz"
+fi
 printf '%s  %s\n' "$exiftool_sha" "$stage/exiftool.tar.gz" | shasum -a 256 -c -
 mkdir "$root/tools/exiftool"
 tar -xzf "$stage/exiftool.tar.gz" -C "$root/tools/exiftool" --strip-components=1

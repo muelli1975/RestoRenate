@@ -351,9 +351,14 @@ def test_gui(root):
 
     def wait_for(condition):
         deadline = time.monotonic() + 8
-        while not condition() and time.monotonic() < deadline:
-            window.update()
-            time.sleep(.025)
+        # Worker threads need the native Tk event loop, just as in run_gui().
+        def poll():
+            if condition() or time.monotonic() >= deadline:
+                window.quit()
+            else:
+                window.after(25, poll)
+        window.after(0, poll)
+        window.mainloop()
         assert condition()
 
     try:
