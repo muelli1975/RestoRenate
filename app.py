@@ -14,7 +14,8 @@ import sys
 from threading import Event, Lock, Thread
 import time
 import tkinter as tk
-from tkinter import filedialog, font, messagebox, simpledialog, ttk
+from tkinter import filedialog, font, simpledialog, ttk
+import app_dialogs as messagebox
 import traceback
 
 from PIL import Image, ImageTk
@@ -1003,7 +1004,7 @@ class Application:
                     '{0}\n\nFür diese Sitzung auf CPU wechseln? Die Verarbeitung kann deutlich länger dauern.',
                     reason,
                 ),
-                parent=self.window):
+                parent=self.window, language=self.language, action=('Auf CPU wechseln', 'Switch to CPU')):
             return False
         if self.preload_installing:
             return False
@@ -1061,7 +1062,7 @@ class Application:
         title = 'Fehlende Downloads' if any(downloads.values()) else 'Laufzeit einrichten'
         return messagebox.askyesno(translate(title),
                                    translate('Jetzt vorbereiten?\n\n') + '\n'.join(dict.fromkeys(components)),
-                                   parent=self.window)
+                                   parent=self.window, language=self.language, action=('Vorbereiten', 'Prepare'))
 
     def confirm_additional_download(self, name, amount, *, preloading=False):
         cancelled = self.preload_cancelled if preloading else self.cancelled
@@ -1412,8 +1413,8 @@ class Application:
                 'Die Zuordnung bisheriger Ergebnisse und ihre gespeicherten Beschnitte gehen verloren. '
                 'Die exportierten Bilder bleiben auf der Festplatte.'
             ),
-            default=messagebox.NO,
-            parent=self.window,
+            
+            parent=self.window, language=self.language, action=('Verlauf löschen', 'Clear history'),
         ):
             return
         try:
@@ -1749,14 +1750,14 @@ class Application:
         if not value:
             return
         title = translate('Prompt speichern')
-        name = simpledialog.askstring(title, translate('Name für den Prompt'), parent=self.window)
+        name = messagebox.askstring(title, translate('Name für den Prompt'), parent=self.window, language=self.language)
         if not name or not name.strip():
             return
         name = name.strip()
         if self.reserved_preset(name):
             messagebox.showinfo(title, translate('Bitte einen eigenen Namen verwenden.'), parent=self.window)
             return
-        if name in self.custom and not messagebox.askyesno(title, translate('„{0}“ ersetzen?', name), parent=self.window):
+        if name in self.custom and not messagebox.askyesno(title, translate('„{0}“ ersetzen?', name), parent=self.window, language=self.language, action=('Ersetzen', 'Replace')):
             return
         if not self.change_preset_file('prompts', '.txt', name, value, self.custom):
             return
@@ -1884,7 +1885,7 @@ class Application:
             preset.update(scratches=self.scratches.get(), faces=self.faces.get())
             preset.update(self.microsoft_colorization_settings())
 
-        name = simpledialog.askstring('Preset', translate('Name für das Preset'), parent=self.window)
+        name = messagebox.askstring('Preset', translate('Name für das Preset'), parent=self.window, language=self.language)
         name = name.strip() if name else ''
         if not name:
             return
@@ -1892,7 +1893,7 @@ class Application:
             messagebox.showinfo('Preset', translate('Bitte einen eigenen Namen verwenden.'), parent=self.window)
             return
         if name in self.processing_presets and not messagebox.askyesno(
-            'Preset', translate('„{0}“ ersetzen?', name), parent=self.window,
+            'Preset', translate('„{0}“ ersetzen?', name), parent=self.window, language=self.language, action=('Ersetzen', 'Replace'),
         ):
             return
         if not self.change_preset_file('presets', '.json', name, preset, self.processing_presets):
@@ -1918,7 +1919,7 @@ class Application:
                 replacement = resolve_upscaler(preset['method'])
             if not messagebox.askyesno('Preset', translate(
                 'Der Upscaler in diesem Preset ist nicht verfügbar. Für diese Anwendung „{0}“ verwenden?',
-                replacement), parent=self.window):
+                replacement), parent=self.window, language=self.language, action=('Upscaler verwenden', 'Use upscaler')):
                 return
             preset = dict(preset, upscaler=replacement)
         self.remember_prompt()
@@ -1960,7 +1961,7 @@ class Application:
     def delete_processing_preset(self, name):
         if self.action or name not in self.processing_presets:
             return
-        if messagebox.askyesno('Preset', translate('„{0}“ löschen?', name), parent=self.window):
+        if messagebox.askyesno('Preset', translate('„{0}“ löschen?', name), parent=self.window, language=self.language, action=('Löschen', 'Delete')):
             if not self.change_preset_file('presets', '.json', name, None, self.processing_presets):
                 return
             del self.processing_presets[name]
@@ -2387,7 +2388,7 @@ class Application:
                         translate('Zusätzlicher Download'),
                         translate('{0}\n\nDownload erforderlich ({1}). Jetzt herunterladen?',
                                   name, format_download_size(amount)),
-                        default=messagebox.NO, parent=self.window,
+                        parent=self.window, language=self.language, action=('Herunterladen', 'Download'),
                     )
                     answer.put(accepted)
                 elif kind == 'begin':
@@ -2621,7 +2622,7 @@ class Application:
             question = ('Laufende Aufträge beenden und das Fenster schließen?' if self.action and self.preload_cancelled
                         else 'Laufenden Auftrag beenden und das Fenster schließen?')
             if not messagebox.askyesno(APP_NAME, translate(question),
-                                       parent=self.window):
+                                       parent=self.window, language=self.language, action=('Beenden und schließen', 'Stop and close')):
                 return
             self.closing = True
             self.cancelled.set()

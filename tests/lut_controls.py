@@ -766,7 +766,7 @@ def test_gui(root):
         assert controls.armed() == Look(other_look, 35)
 
         gui.seed_value.set('')
-        with patch.object(app.simpledialog, 'askstring', return_value='Series look'):
+        with patch.object(app.messagebox, 'askstring', return_value='Series look'):
             gui.save_processing_preset()
         assert gui.processing_presets['Series look']['lut'] == Look(other_look, 35).record()
         assert app.read_settings()['lut'] == {'strength': 35}

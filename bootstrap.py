@@ -37,7 +37,7 @@ def launch():
                          cwd=ROOT, env=env, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
     except Exception:
         TechnicalLog(ROOT / 'logs/launcher_error.log').write(traceback.format_exc())
-        from tkinter import messagebox
+        import app_dialogs as messagebox
         try:
             settings = json.loads((ROOT / 'settings.json').read_text(encoding='utf-8'))
         except (OSError, ValueError):

@@ -1,6 +1,7 @@
 """Modal editor for non-destructive crop selections."""
 import tkinter as tk
-from tkinter import messagebox, ttk
+from tkinter import ttk
+import app_dialogs as messagebox
 
 from PIL import Image, ImageEnhance, ImageTk
 
