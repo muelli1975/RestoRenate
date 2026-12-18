@@ -494,9 +494,9 @@ class Setup:
             specs.append(self.runtime)
         return specs
 
-    def remaining_downloads(self):
+    def remaining_downloads(self, specs=None):
         remaining = {}
-        for spec in self.download_specs():
+        for spec in self.download_specs() if specs is None else specs:
             target = contained(self.root, spec['path'])
             if file_size(target) == spec['size']:
                 continue

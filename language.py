@@ -40,6 +40,8 @@ ENGLISH = {
     'Prompt-Assistenz …': 'Prompt assistant …',
     'Gerät': 'Device',
     'Sprachmodell': 'Language model',
+    'Prompt-Assistenz': 'Prompt assistant',
+    'Gemeinsame Laufzeit · {0}': 'Shared runtime · {0}',
     'GGUF-Datei öffnen …': 'Open GGUF file …',
     'Eigene GGUF aus der Liste entfernen': 'Remove custom GGUF from list',
     'Bearbeitungsprompt': 'Editing prompt',

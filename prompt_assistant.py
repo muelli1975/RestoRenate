@@ -7,11 +7,11 @@ import tkinter as tk
 from tkinter import filedialog, ttk
 
 import app_dialogs as dialogs
-from assistant_backend import MODELS, assets, generate, local_gguf
+from assistant_backend import MODELS, assets, generate, local_gguf, selected_device
 from language import translate as tr
 from methods import FIBO2_TURBO, NO_PROMPT, TWO_IMAGE_METHODS
 from portable_paths import ROOT
-from portable_setup import Setup, file_size
+from portable_setup import Setup
 from theme import BORDER, GOLD_LIGHT, HOVER_BG, PANEL_BG, SECONDARY_BG, TEXT, attach_tooltip
 
 
@@ -51,7 +51,7 @@ class PromptAssistant(tk.Toplevel):
         devices = ('NVIDIA (CUDA)', 'CPU') if has_cuda else ('CPU',)
         saved_device = app.config.get('assistant_device')
         self.device = ttk.Combobox(top, values=devices, width=14, state='readonly')
-        self.device.set(saved_device if saved_device in devices else devices[0])
+        self.device.set(selected_device(saved_device, has_cuda))
         self.device.grid(row=0, column=3, sticky='e')
         self.device.bind('<<ComboboxSelected>>', self.select_device)
         self.draft = self.editor(1, tr('Bearbeitungsprompt'), 6)
@@ -168,12 +168,7 @@ class PromptAssistant(tk.Toplevel):
         cuda = self.device.get() == 'NVIDIA (CUDA)'
         model, runtime = assets(self.key, cuda)
         files = ([model] if model else []) + runtime
-        remaining = 0
-        for spec in files:
-            path = setup.root / spec['path']
-            if file_size(path) != spec['size']:
-                partial = file_size(path.with_name(path.name + '.part')) or 0
-                remaining += spec['size'] - partial if partial <= spec['size'] else spec['size']
+        remaining = sum(setup.remaining_downloads(files).values())
         if remaining and not dialogs.askyesno(self.title(), tr('Für die Prompt-Assistenz {0:.0f} MB herunterladen?', remaining/1e6),
                                              parent=self, language=app.language, action=('Herunterladen', 'Download')):
             return

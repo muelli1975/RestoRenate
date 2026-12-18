@@ -1,6 +1,9 @@
 """Exercise the actual prompt menu, revisions, file picker and transfer without downloading models."""
 from pathlib import Path
 import sys
+import hashlib
+from queue import Queue
+import shutil
 import time
 from tkinter import font, ttk
 from tempfile import TemporaryDirectory
@@ -11,6 +14,9 @@ root = Path(sys.argv[1]).resolve()
 sys.path.insert(0, str(root / '_internal' if (root / '_internal').is_dir() else root))
 import app
 from prompt_assistant import PromptAssistant
+from portable_paths import CODE
+from assistant_backend import AssistantPreload
+from preload_models import PreloadDialog
 from methods import DEFAULT_METHOD, UPSCALING
 
 
@@ -31,6 +37,69 @@ def check_model_caption(dialog, expected):
     y = button.winfo_height() // 2
     visible = sum(button.identify(x, y).endswith('label') for x in range(button.winfo_width()))
     assert visible >= face.measure(expected), (expected, visible, face.measure(expected))
+
+
+def check_assistant_preloads(ui, directory, language):
+    directory.mkdir()
+    for filename in ('download_manifest.json', 'method_downloads.json', 'constraints-comfy-unix.txt'):
+        shutil.copyfile(CODE / filename, directory / filename)
+    device = 'NVIDIA (CUDA)' if language == 'de' else 'CPU'
+    originals = {key: AssistantPreload(key, device).files() for key in ('qwen', 'gemma')}
+    assert originals['qwen'][1:] == originals['gemma'][1:]
+    assert ('cuda' in originals['qwen'][1]['path']) == (device != 'CPU')
+    assert all(specs[0]['path'].endswith('.gguf') for specs in originals.values())
+
+    # Use the shipped paths and separate tiny payloads to exercise resume, hashes and deduplication.
+    data = {s['path']: s['path'].encode() for specs in originals.values() for s in specs}
+    def assets(key, cuda):
+        assert cuda == (device != 'CPU')
+        files = [dict(s, size=len(data[s['path']]), sha256=hashlib.sha256(data[s['path']]).hexdigest())
+                 for s in originals[key]]
+        return files[0], files[1:]
+    qwen = originals['qwen'][0]['path']
+    part = directory / (qwen + '.part')
+    part.parent.mkdir(parents=True)
+    part.write_bytes(data[qwen][:7])
+    transfers = []
+    def transfer(setup, spec, part, digest, offset, attempt):
+        path = spec['path']
+        transfers.append((path, offset))
+        tail = data[path][offset:]
+        with part.open('ab') as stream:
+            stream.write(tail)
+        digest.update(tail)
+        return digest, offset + len(tail)
+
+    with patch('assistant_backend.assets', side_effect=assets):
+        dialog = PreloadDialog(ui.window, directory, app.CPU, False, device)
+        try:
+            dialog.select_all(False)
+            for request, selected in dialog.assistants.items():
+                selected.set(True)
+            dialog.update_total()
+            selected = dialog.selection()
+            assert [r.key for r in selected] == ['qwen', 'gemma']
+            quoted = dialog.quoted_downloads.copy()
+            assert quoted == {path: len(content) - (7 if path == qwen else 0) for path, content in data.items()}
+            assert device in dialog.total.get()
+        finally:
+            dialog.destroy()
+        failures = []
+        with patch.object(ui, 'preload_cancelled', Event()), patch.object(ui, 'events', Queue()), \
+                patch.object(app, 'ROOT', directory), patch.object(app.Setup, 'stream', transfer):
+            ui.preload(selected, app.CPU, quoted, failures)
+            assert not failures, failures
+            assert len(transfers) == len(data) and (qwen, 7) in transfers
+            assert all((directory / path).read_bytes() == contents for path, contents in data.items())
+            assert list(ui.events.queue)[-1] == ('preload_stage_done', ([], app.CPU, quoted, []))
+        dialog = PreloadDialog(ui.window, directory, app.CPU, False, device)
+        try:
+            assert all(var.get() for var in dialog.assistants.values())
+            assert not dialog.quoted_downloads
+            dialog.select_all(False)
+            assert not dialog.selection()
+        finally:
+            dialog.destroy()
 
 
 def check_running_job(ui):
@@ -107,6 +176,7 @@ with TemporaryDirectory() as temp, patch.object(app, 'SETTINGS', Path(temp) / 's
     try:
         for language in ('de','en'):
             ui.change_language(language)
+            check_assistant_preloads(ui, Path(temp) / language, language)
             ui.method.set(app.translate(app.METHODS[DEFAULT_METHOD]))
             ui.choose_method()
             menu = ui.prompt_menu.root

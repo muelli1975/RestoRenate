@@ -34,6 +34,7 @@ from looks import Look, catalog
 from portable_setup import (AMD, COMPUTE_DEVICES, CPU, DEFAULT_COMPUTE, GPU_HINTS, LINUX, NVIDIA, SR_REQUIRED,
                             UNIX_RUNTIME, ComputeUnavailable, Setup, SetupCancelled, compute_label)
 from nunchaku_setup import NUNCHAKU_CAPABILITIES, NUNCHAKU_GPU_REQUIRED
+from assistant_backend import AssistantPreload, MODELS as ASSISTANT_MODELS, selected_device
 from preload_models import PreloadProgress, choose_preloads, format_download_size, preload_label
 from methods import (CLEARREALITY, COLORIZATION_METHODS, COLORIZATION_NAMES, CPU_METHODS, DDCOLOR, DEFAULT_METHOD, LANCZOS,
                      METHODS, METHOD_MENU_SECTIONS, MICROSOFT, NO_PROMPT, QWEN2509_NUNCHAKU,
@@ -1061,7 +1062,9 @@ class Application:
         if self.preload_progress is not None and self.preload_progress.winfo_exists():
             self.preload_progress.show()
             return
-        selected = choose_preloads(self.window, ROOT, self.active_compute, self.supports_nunchaku())
+        assistant_device = (selected_device(self.config.get('assistant_device'), nvidia_driver_available())
+                            if sys.platform == 'win32' else None)
+        selected = choose_preloads(self.window, ROOT, self.active_compute, self.supports_nunchaku(), assistant_device)
         if self.closing:
             return
         if selected:
@@ -1099,17 +1102,28 @@ class Application:
             return self.confirm_additional_download(name, amount, preloading=True)
 
         try:
-            for method, faces, upscaler in requests:
+            for request in requests:
                 if self.preload_cancelled.is_set():
                     break
+                if isinstance(request, AssistantPreload):
+                    label = ASSISTANT_MODELS[request.key]
+                else:
+                    method, faces, upscaler = request
+                    label = preload_label(method, upscaler)
                 try:
+                    if isinstance(request, AssistantPreload):
+                        setup = Setup(ROOT, notify=notify, transfer=transfer, cancelled=self.preload_cancelled.is_set,
+                                      download_limits=downloads, confirm_download=confirm)
+                        notify(label)
+                        request.download(setup)
+                        continue
                     setup = Setup(ROOT, notify=notify, transfer=transfer,
                                   cancelled=self.preload_cancelled.is_set, method=method, faces=faces,
                                   upscaler=upscaler, compute=compute, download_limits=downloads,
                                   confirm_download=confirm)
                     if not install and not setup.remaining_downloads() and not setup.runtime_needs_setup():
                         continue
-                    notify(preload_label(method, upscaler))
+                    notify(label)
                     if install:
                         if setup.comfy and compute == self.backend.compute and not backend_closed:
                             self.backend.close()
@@ -1125,7 +1139,7 @@ class Application:
                     break
                 except (OSError, RuntimeError, ValueError) as exc:
                     TechnicalLog(ROOT / 'logs/application.log').write(traceback.format_exc() + '\n')
-                    failures.append(f'{preload_label(method, upscaler)} · {exc}')
+                    failures.append(f'{label} · {exc}')
         except Exception as exc:
             TechnicalLog(ROOT / 'logs/application.log').write(traceback.format_exc() + '\n')
             failures.append(str(exc))

@@ -3,6 +3,7 @@ import tkinter as tk
 import webbrowser
 from tkinter import ttk
 
+from assistant_backend import AssistantPreload, MODELS as ASSISTANT_MODELS
 from language import translate
 from model_hints import pointer_work_area
 from methods import (BUNDLED_UPSCALERS, MODEL_PAGES, FIRERED_BASE, FIRERED_LIGHTNING, LANCZOS, LICENSES, METHODS, MICROSOFT,
@@ -55,7 +56,7 @@ def models_present(root, models):
 
 
 class PreloadDialog(tk.Toplevel):
-    def __init__(self, parent, root, compute, supports_nunchaku):
+    def __init__(self, parent, root, compute, supports_nunchaku, assistant_device=None):
         super().__init__(parent)
         self.withdraw()
         self.transient(parent)
@@ -69,6 +70,7 @@ class PreloadDialog(tk.Toplevel):
         self.methods = {}
         self.lightning = {}
         self.upscalers = {}
+        self.assistants = {}
         self.installed_bundled = set()
 
         viewport = tk.Frame(self, bg=APP_BG)
@@ -122,6 +124,15 @@ class PreloadDialog(tk.Toplevel):
                 self.upscalers[upscaler] = self.option(right, upscaler, translate(UPSCALE_LICENSES[upscaler]),
                                                        request=(UPSCALING, False, upscaler), spacing=(0, 2))
 
+        if assistant_device:
+            ttk.Label(right, text=translate('Prompt-Assistenz'), background=PANEL_BG).pack(anchor='w', pady=(8, 4))
+            for key, name in ASSISTANT_MODELS.items():
+                request = AssistantPreload(key, assistant_device)
+                self.assistants[request] = self.option(right, name, 'Apache 2.0', request=request,
+                                                       spacing=(0, 2))
+            ttk.Label(right, text=translate('Gemeinsame Laufzeit · {0}', assistant_device),
+                      background=PANEL_BG, foreground=MUTED).pack(anchor='w')
+
         footer = tk.Frame(self, bg=APP_BG, padx=14, pady=10)
         footer.pack(fill='x')
         self.total = tk.StringVar(self)
@@ -161,13 +172,13 @@ class PreloadDialog(tk.Toplevel):
     def option(self, parent, label, license_label, *, request, base=None, indent=0, command=None, spacing=OPTION_SPACING):
         row = tk.Frame(parent, bg=PANEL_BG)
         row.pack(fill='x', padx=(indent, 0), pady=spacing)
-        setup, _, _ = self.download_plan(request)
-        base_files = {spec['path'] for spec in self.download_plan(base)[0].models} if base else set()
-        models = [spec for spec in setup.models
+        files, _, _ = self.download_plan(request)
+        base_files = {spec['path'] for spec in self.download_plan(base)[0]} if base else set()
+        models = [spec for spec in files
                   if spec['path'] not in base_files and not spec['path'].endswith('.whl')]
         value = tk.BooleanVar(self, models_present(self.root, models))
         control = checkbox(row, label, value, command or self.update_total)
-        if request[0] == UPSCALING and request[2] in BUNDLED_UPSCALERS and value.get():
+        if not isinstance(request, AssistantPreload) and request[0] == UPSCALING and request[2] in BUNDLED_UPSCALERS and value.get():
             self.installed_bundled.add(request[2])
             set_control_state(control, 'disabled')
             control.configure(text_color_disabled=TEXT)
@@ -175,22 +186,32 @@ class PreloadDialog(tk.Toplevel):
         if license_label:
             note = tk.Label(row, text=license_label, bg=PANEL_BG, fg=MUTED, padx=6)
             note.pack(side='right')
-            method, faces, upscaler = request
-            url = ('https://dlib.net/face_landmark_detection.py.html' if faces else
-                   MODEL_PAGES[upscaler if method == UPSCALING else method])
+            if isinstance(request, AssistantPreload):
+                url = {'qwen': 'https://huggingface.co/Qwen/Qwen3.5-4B',
+                       'gemma': 'https://huggingface.co/google/gemma-4-E4B-it-qat-q4_0-gguf'}[request.key]
+            else:
+                method, faces, upscaler = request
+                url = ('https://dlib.net/face_landmark_detection.py.html' if faces else
+                       MODEL_PAGES[upscaler if method == UPSCALING else method])
             note.configure(cursor='hand2')
             note.bind('<Button-1>', lambda _, url=url: webbrowser.open(url))
         return value
 
     def download_plan(self, request):
-        if request not in self.downloads:
+        if request in self.downloads:
+            return self.downloads[request]
+        if isinstance(request, AssistantPreload):
+            files = request.files()
+            plan = files[:1], Setup(self.root).remaining_downloads(files), None
+        else:
             method, faces, upscaler = request
             setup = Setup(self.root, method=method, faces=faces, upscaler=upscaler, compute=self.compute)
             pending = setup.remaining_downloads()
             runtime = ((setup.runtime['path'] if setup.runtime else None, not setup.runtime_needs_setup())
                        if setup.comfy else None)
-            self.downloads[request] = setup, pending, runtime
-        return self.downloads[request]
+            plan = setup.models, pending, runtime
+        self.downloads[request] = plan
+        return plan
 
     def update_microsoft(self):
         if not self.methods[MICROSOFT].get():
@@ -212,7 +233,7 @@ class PreloadDialog(tk.Toplevel):
 
     def select_all(self, selected):
         loras = [lora for _, lora in self.lightning.values()]
-        for value in (*self.methods.values(), *loras, self.faces):
+        for value in (*self.methods.values(), *loras, self.faces, *self.assistants.values()):
             value.set(selected)
         for name, value in self.upscalers.items():
             if name not in self.installed_bundled:
@@ -224,9 +245,10 @@ class PreloadDialog(tk.Toplevel):
                      for method, (base, lora) in self.lightning.items() if base.get() and lora.get()}
         methods = [method for method, value in self.methods.items() if value.get() and method not in lightning]
         methods.extend(lightning.values())
-        return preload_requests(methods,
+        images = preload_requests(methods,
                                 (upscaler for upscaler, value in self.upscalers.items() if value.get() and upscaler not in self.installed_bundled),
                                 faces=self.faces.get())
+        return images + tuple(request for request, value in self.assistants.items() if value.get())
 
     def update_total(self):
         requests = self.selection()
@@ -257,7 +279,9 @@ class PreloadDialog(tk.Toplevel):
             transfer = translate('Keine Downloads erforderlich' if self.installed_bundled else 'Keine Auswahl')
         elif runtime is not None and runtime[0] is None and not runtime[1]:
             transfer = translate('Noch etwa {0} Modelldownload', format_download_size(remaining_bytes)) if remaining_bytes else translate('Keine Modelle herunterzuladen')
-        self.total.set(translate('Berechnung: {0}', compute_label(self.compute)) + ' · ' + transfer)
+        device = (requests[0].device if requests and all(isinstance(r, AssistantPreload) for r in requests)
+                  else compute_label(self.compute))
+        self.total.set(translate('Berechnung: {0}', device) + ' · ' + transfer)
         self.submit.configure(state='normal' if requests else 'disabled')
 
     def apply(self):
@@ -349,8 +373,8 @@ class PreloadProgress(tk.Toplevel):
         self.lift()
 
 
-def choose_preloads(parent, root, compute, supports_nunchaku):
-    dialog = PreloadDialog(parent, root, compute, supports_nunchaku)
+def choose_preloads(parent, root, compute, supports_nunchaku, assistant_device=None):
+    dialog = PreloadDialog(parent, root, compute, supports_nunchaku, assistant_device)
     if not dialog.winfo_viewable():
         dialog.wait_visibility()
     dialog.grab_set()

@@ -1,5 +1,6 @@
 """One text-only edit proposal using a local llama.cpp server."""
 from contextlib import contextmanager, nullcontext
+from dataclasses import dataclass
 import json
 from pathlib import Path, PurePosixPath
 import re
@@ -46,10 +47,32 @@ def local_gguf(filename):
     return path.resolve()
 
 
+def selected_device(saved, has_cuda):
+    return 'NVIDIA (CUDA)' if has_cuda and saved != 'CPU' else 'CPU'
+
+
 def assets(model_key, cuda):
     catalog = json.loads((CODE / 'assistant_downloads.json').read_text(encoding='utf-8'))
     model = catalog[model_key] if model_key in MODELS else None
     return model, catalog['cuda' if cuda else 'cpu']
+
+
+@dataclass(frozen=True)
+class AssistantPreload:
+    key: str
+    device: str
+
+    def files(self):
+        model, runtime = assets(self.key, self.device == 'NVIDIA (CUDA)')
+        return [model, *runtime]
+
+    def download(self, setup):
+        files = self.files()
+        remaining = sum(setup.remaining_downloads(files).values())
+        if remaining and shutil.disk_usage(setup.root).free < remaining + 128 * 1024**2:
+            raise RuntimeError(tr('Für die Einrichtung ist zu wenig freier Speicher vorhanden.'))
+        for spec in files:
+            setup.download(spec)
 
 
 def install_server(setup, specs):
