@@ -23,6 +23,8 @@ def finish(ui, dialog):
 with TemporaryDirectory() as temp, patch.object(app, 'SETTINGS', Path(temp) / 'settings.json'):
     win = app.create_window()
     ui = app.Application(win)
+    win.deiconify()
+    win.update()
     try:
         for language in ('de','en'):
             ui.change_language(language)
@@ -37,11 +39,13 @@ with TemporaryDirectory() as temp, patch.object(app, 'SETTINGS', Path(temp) / 's
             assert isinstance(dialog, PromptAssistant)
             win.update()
             assert dialog.draft.get('1.0','end-1c') == before
+            assert dialog.winfo_viewable()
             for width,height in ((475,355),(750,520)):
                 dialog.geometry(f'{width}x{height}')
                 win.update()
                 assert dialog.apply.winfo_rootx() >= dialog.winfo_rootx()
-                assert dialog.file_button.winfo_rootx()+dialog.file_button.winfo_width() <= dialog.winfo_rootx()+dialog.winfo_width()
+                right = dialog.file_button.winfo_rootx() + dialog.file_button.winfo_width()
+                assert right <= dialog.winfo_rootx()+dialog.winfo_width(), (language, dialog.winfo_geometry(), right)
             file = Path(temp)/'custom.gguf'
             file.write_bytes(b'GGUF'+bytes(4)+bytes([1])+bytes(15))
             with patch('prompt_assistant.filedialog.askopenfilename', return_value=str(file)):
