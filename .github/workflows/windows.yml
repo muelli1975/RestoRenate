@@ -47,11 +47,18 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          Update-MpSignature
+          $scanner = Join-Path $env:ProgramFiles 'Windows Defender/MpCmdRun.exe'
+          if ((Get-Service WinDefend).Status -ne 'Running') { Start-Service WinDefend -ErrorAction Stop }
+          try {
+            Update-MpSignature -ErrorAction Stop
+          } catch {
+            Write-Host "Retrying the signature update directly from Microsoft: $($_.Exception.Message)"
+            & $scanner -SignatureUpdate -MMPC
+            if ($LASTEXITCODE -ne 0) { throw "Defender signature update failed (exit $LASTEXITCODE)" }
+          }
           $status = Get-MpComputerStatus
           if (-not $status.AntivirusEnabled) { throw 'Microsoft Defender is unavailable' }
           Write-Host "Defender signatures $($status.AntivirusSignatureVersion) from $($status.AntivirusSignatureLastUpdated)"
-          $scanner = Join-Path $env:ProgramFiles 'Windows Defender/MpCmdRun.exe'
           & $scanner -Scan -ScanType 3 -File (Resolve-Path 'dist/smoke').Path -DisableRemediation
           if ($LASTEXITCODE -ne 0) { throw "Defender could not clear the package (exit $LASTEXITCODE)" }
       - name: Test the EXE from a fresh extraction
