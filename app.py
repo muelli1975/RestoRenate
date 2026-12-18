@@ -718,9 +718,12 @@ class Application:
         if self.brand_subtitle.pack_info()['side'] != side:
             self.brand_title.pack_configure(side=side, anchor='w')
             self.brand_subtitle.pack_configure(side=side, anchor='w', pady=(0 if stacked_brand else 6, 0))
+        if not self.setup_status.get():
+            self.setup_notice.grid_remove()
+            return
         required = (max(title, subtitle) if stacked_brand else title + subtitle) + controls + self.setup_notice.winfo_reqwidth()
         compact = available < required
-        if self.setup_notice.grid_info()['row'] != int(compact):
+        if self.setup_notice.grid_info().get('row') != int(compact):
             self.setup_notice.grid_configure(row=int(compact), column=0 if compact else 1,
                                              columnspan=3 if compact else 1)
 
@@ -898,6 +901,9 @@ class Application:
         self.update_setup_status()
 
     def update_setup_status(self):
+        if self.ready:
+            self.setup_status.set('')
+            return
         status = translate(self.setup_status_key)
         if self.active_compute == CPU and self.current_method not in NO_PROMPT:
             status += ' · ' + translate('Hoher CPU-Aufwand')
