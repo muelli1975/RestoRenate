@@ -2,7 +2,7 @@
 
 **1.6** · Unter „Nur hochskalieren“ muss das Ziel größer als die Vorlage nach Beschnitt und Drehung sein. Bei einem Ordner prüft RestoRenate vor dem Start alle Bilder. Passt das Ziel für ein Bild nicht, nennt die Meldung den Dateinamen. 2× und 4× beziehen sich auf jedes einzelne Bild. Die anderen Verfahren behalten ihre bisherigen Ausgabegrößen.
 
-Unter „Detailrekonstruktion“ stehen zusätzlich SeedVR2 7B INT8 und Kandinsky ImageSR 2.0 Q8 zur Wahl. SeedVR2 7B teilt den VAE mit 3B. Kandinsky benötigt eine NVIDIA-Grafikkarte mit nativer BF16-Unterstützung und arbeitet mit Kreativität 4. Beide Modelle werden bei Bedarf heruntergeladen und können Details verändern. Bei historischen Fotos insbesondere Gesichter und Schrift mit dem Original vergleichen.
+Unter „Generative Upscaler“ stehen auch SeedVR2 7B INT8 und Kandinsky ImageSR 2.0 Q8 zur Wahl. SeedVR2 7B teilt den VAE mit 3B. Kandinsky benötigt eine NVIDIA-Grafikkarte mit nativer BF16-Unterstützung und arbeitet mit Kreativität 4. Beide Modelle werden bei Bedarf heruntergeladen und können Details verändern. Bei historischen Fotos insbesondere Gesichter und Schrift mit dem Original vergleichen.
 
 Portable Ausgabe
 
@@ -155,12 +155,8 @@ Real-ESRGAN 2×/4× Plus wählt das passende Modell für die Skalierung. Lanczos
 Zielgröße an. Die GPU-Voreinstellung für Restaurierung ist Fibo 2.0 Edit Turbo
 mit 2160 px Bildhöhe und 4× ClearRealityV1. „Nur hochskalieren“ verwendet
 als eigene Vorgabe 2160 px Bildhöhe und 4× Nomos2 HQ MoSR.
-Für Fotos und Porträts stehen auch Real-ESRGAN 4×, 8× NMKD Superscale und 4× NickelbackFS zur Wahl. 4× NMKD Superscale SP steht unter „Kleine und komprimierte Bilder“.
-4× FaceUpDAT ist für Porträts mit sauberer Vorlage gedacht.
-Das Upscaler-Menü gruppiert die Modelle nach Einsatzbereich.
-4× Nomos2 HQ MoSR eignet sich für saubere Fotos. Unter „Kleine und komprimierte Bilder“ stehen
-4× Nomos8kDAT, 4× RealWebPhoto v4 DAT2 und 4× NomosUni SPAN MultiJPG. MultiJPG eignet sich für JPEG-komprimiertes und bereits skaliertes Bildmaterial. SeedVR2 3B INT8 und VOSR 2.0 sind
-lokale Verfahren zur Detailrekonstruktion und werden bei Bedarf geladen.
+Im Upscaler-Menü steht Lanczos zuerst. Die Modelle folgen nach Architektur, beginnend mit ESRGAN und DAT. Die Tooltips beschreiben geeignete Motive und typische Bildeffekte.
+4× FaceUpDAT eignet sich für Porträts mit guter Ausgangsqualität, 4× NomosUni SPAN MultiJPG für JPEG-komprimiertes und bereits skaliertes Material. Die generativen Upscaler stehen am Ende der Liste und werden bei Bedarf geladen.
 Real-ESRGAN 4× Plus Anime 6B und 4× AnimeSharp sind für Zeichnungen und Illustrationen
 gedacht. Alle klassischen Upscaler sind unter `models/upscale_models` im Paket enthalten, einschließlich beider Real-ESRGAN-Größen. Ihre Gewichte werden beim ersten Prüfen lokal erkannt. Die Verarbeitungslaufzeit wird bei Bedarf eingerichtet.
 

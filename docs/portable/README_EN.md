@@ -2,7 +2,7 @@
 
 **1.6** · Upscale only requires a larger target after cropping and rotation. For folders, RestoRenate checks every image before starting and names the first incompatible file. Factors 2× and 4× apply to each image independently. Other methods keep their existing size options.
 
-Detail reconstruction now includes SeedVR2 7B INT8 and Kandinsky ImageSR 2.0 Q8. SeedVR2 7B shares the 3B VAE. Kandinsky requires an NVIDIA GPU with native BF16 support and uses creativity 4. Both models download on demand and may change details. Compare faces and text in historical photos with the original.
+The generative upscalers include SeedVR2 7B INT8 and Kandinsky ImageSR 2.0 Q8. SeedVR2 7B shares the 3B VAE. Kandinsky requires an NVIDIA GPU with native BF16 support and uses creativity 4. Both models download on demand and may change details. Compare faces and text in historical photos with the original.
 
 Portable edition
 
@@ -139,11 +139,8 @@ input image. AI upscaling applies when enlarging the image. Real-ESRGAN 2×/4× 
 selects its 2× or 4× model. Lanczos resizes to the exact output dimensions.
 The GPU restoration default is Fibo 2.0 Edit Turbo with a height of 2160 px
 and 4× ClearRealityV1. “Upscale only” defaults to 2160 px and 4× Nomos2 HQ MoSR.
-Real-ESRGAN 4×, 8× NMKD Superscale and 4× NickelbackFS are available under “Photos and portraits”. Find 4× NMKD Superscale SP under “Small and compressed images”.
-4× FaceUpDAT is designed for portraits with clean source images.
-The upscaler menu groups models by use. 4× Nomos2 HQ MoSR is designed for clean photos. The “Small and compressed images” group includes
-4× Nomos8kDAT, 4× RealWebPhoto v4 DAT2 and 4× NomosUni SPAN MultiJPG. MultiJPG handles JPEG-compressed and previously resized images. SeedVR2 3B INT8 and VOSR 2.0 reconstruct detail locally
-and are downloaded on demand.
+Lanczos comes first in the upscaler menu. Models follow by architecture, starting with ESRGAN and DAT. Tooltips describe suitable subjects and typical visual effects.
+4× FaceUpDAT suits good-quality portraits, and 4× NomosUni SPAN MultiJPG handles JPEG-compressed and previously resized images. Generative upscalers appear at the end of the list and download on demand.
 Real-ESRGAN 4× Plus Anime 6B and 4× AnimeSharp are intended for drawings and illustrations.
 All classic upscaler weights are bundled in `models/upscale_models`, including both Real-ESRGAN scales. The app verifies the local weights on first use and sets up the processing runtime if needed.
 

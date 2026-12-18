@@ -380,16 +380,15 @@ def check_layout(source, language):
             assert menu.entrycget(headings[2], 'value') == app.translate(METHODS[UPSCALING])
             upscale_menu = gui.upscale_menu
             assert tuple(heading for heading, _ in UPSCALE_MENU_SECTIONS) == (
-                'Allrounder', 'Fotos und Porträts', 'Kleine und komprimierte Bilder',
-                'Zeichnungen und Anime', 'Detailrekonstruktion',
+                'ESRGAN', 'DAT', 'MoSR', 'RealPLKSR', 'SPAN', 'SwinIR', 'Generative Upscaler',
             )
-            assert UPSCALE_MENU_SECTIONS[1][1][:2] == (CLEARREALITY, PUREPHOTO)
-            assert UPSCALE_MENU_SECTIONS[-1][1] == (VOSR2, SEEDVR2, SEEDVR7, KANDINSKY)
+            assert dict(UPSCALE_MENU_SECTIONS)['SPAN'] == (CLEARREALITY, MULTIJPG, PUREPHOTO)
+            assert UPSCALE_MENU_SECTIONS[-1][1] == (KANDINSKY, SEEDVR2, SEEDVR7, VOSR2)
             assert len(UPSCALERS) == len(set(UPSCALERS))
-            assert menu_labels(upscale_menu) == [
+            assert menu_labels(upscale_menu) == [LANCZOS] + [
                 value for heading, choices in UPSCALE_MENU_SECTIONS
                 for value in (app.translate(heading), *choices) if value != KANDINSKY or compute==NVIDIA
-            ] + [LANCZOS]
+            ]
             assert tuple(upscale_menu.choices) == tuple(key for key in UPSCALERS if key != KANDINSKY or compute==NVIDIA)
             assert all(upscale_menu.entrycget(app.translate(heading), 'state') == 'disabled'
                        for heading, _ in UPSCALE_MENU_SECTIONS)
@@ -511,7 +510,7 @@ def check_layout(source, language):
         try:
             dialog.update_idletasks()
             assert FLUX3 in dialog.methods
-            assert tuple(dialog.upscalers) == tuple(key for key in UPSCALERS[:-1] if key != KANDINSKY or compute==NVIDIA)
+            assert tuple(dialog.upscalers) == tuple(key for key in UPSCALERS if key != LANCZOS and (key != KANDINSKY or compute==NVIDIA))
             right_panel = dialog.upscaler_panel
             assert [child.cget('text') for child in right_panel.winfo_children()
                     if isinstance(child, ttk.Label)] == ['Upscaler']

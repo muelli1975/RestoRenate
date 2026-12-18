@@ -26,8 +26,8 @@ DESCRIPTIONS = {
         'For clean photos with little noise.'),
     # https://openmodeldb.info/models/4x-ClearRealityV1
     CLEARREALITY: (
-        "Für relativ klare Aufnahmen mit wenig Korn, besonders Gesichter, Haare und Naturmotive. Ziel ist ein weiches, natürliches Ergebnis. Bei geringer Schärfentiefe oder Bokeh können Artefakte entstehen.",
-        "For fairly clear shots with little grain, especially faces, hair and nature scenes. Aims for a soft, natural look. Shallow depth of field or bokeh can produce artifacts."),
+        "Für relativ klare Aufnahmen mit wenig Korn, besonders Gesichter, Haare und Naturmotive. Zeichnet eher weich und natürlich. In unscharfen Hintergründen können Artefakte entstehen.",
+        "For fairly clear images with little grain, especially faces, hair and nature scenes. Produces a soft, natural look. Out-of-focus backgrounds may develop artifacts."),
     # https://openmodeldb.info/models/4x-PurePhoto-span
     PUREPHOTO: (
         "Für Amateur- und Profifotos, besonders für Haare und Tierfell. Auch kleine Fotos können gelingen. Als Richtwert nennt der Autor je nach Motiv etwa 300 Pixel an der kürzeren Seite.",
@@ -42,8 +42,8 @@ DESCRIPTIONS = {
         "For clean photos. If JPEG artifacts are visible, the author recommends reducing them before enlargement."),
     # https://openmodeldb.info/models/4x-FaceUpDAT
     FACEUP_DAT: (
-        "Für Fotos, auf denen die Gesichtszüge bereits klar erkennbar sind.",
-        "For photos in which facial features are already clearly defined."),
+        "Für Gesichter auf Fotos mit guter Ausgangsqualität. Auf Porträtaufnahmen trainiert.",
+        "For faces in good-quality photos. Trained on portrait images."),
     # https://huggingface.co/ByteDance-Seed/SeedVR2-3B
     SEEDVR2: (
         "Arbeitet Details in weichen Aufnahmen kräftig heraus. Gesichtszüge können sich verändern.",
@@ -66,8 +66,8 @@ DESCRIPTIONS = {
         "For photos that have lost detail through downsampling or JPEG compression."),
     # https://openmodeldb.info/models/4x-RealWebPhoto-v4-dat2
     REALWEBPHOTO: (
-        "Für Webfotos, auch nach mehrfachem Verkleinern und erneuter JPEG- oder WebP-Kompression. Berücksichtigt außerdem Rauschen und optische Unschärfe.",
-        "For web photos, including repeated resizing and JPEG or WebP recompression. Also addresses noise and lens blur."),
+        "Für Fotos aus dem Web, besonders nach mehrfachem Skalieren oder erneuter JPEG- oder WebP-Kompression.",
+        "For photos from the web, especially after repeated resizing or JPEG or WebP recompression."),
     # https://github.com/xinntao/Real-ESRGAN
     REALESRGAN: (
         "Allrounder für Fotos mit Rauschen, leichten Unschärfen oder Kompressionsspuren.",

@@ -856,14 +856,14 @@ class Application:
     def refresh_upscale_menu(self):
         menu = self.upscale_menu
         menu.clear_entries()
+        menu.add_choice(LANCZOS, LANCZOS, self.scaling_changed, menu=menu)
+        menu.add_separator()
         for heading, upscalers in UPSCALE_MENU_SECTIONS:
             menu.add_heading(translate(heading))
             for upscaler in upscalers:
                 if upscaler == KANDINSKY and self.active_compute != NVIDIA:
                     continue
                 menu.add_choice(upscaler, upscaler, self.scaling_changed, menu=menu)
-        menu.add_separator()
-        menu.add_choice(LANCZOS, LANCZOS, self.scaling_changed, menu=menu)
         menu.update_marks()
 
     def effective_upscaler(self, *, all_sources=False):
