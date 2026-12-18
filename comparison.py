@@ -112,6 +112,8 @@ class Comparison(tk.Canvas):
         self.drag = None
         self.pressed_handle = False
         self.pending = False
+        self.layer_key = self.last_split = self.notice_key = None
+        self.layers = ()
         self.fit_notice_job = None
         self.bind('<Configure>', self.schedule)
         self.bind('<Button-1>', self.press_divider)
@@ -136,6 +138,7 @@ class Comparison(tk.Canvas):
         self.look_basis = self.look = None
         # Decoded previews are shared with the navigation cache.
         self.before_image, self.after_image = before, after
+        self.layer_key = None
         if reset_divider:
             self.fraction = 0.5
         self.configure(cursor='')
@@ -155,6 +158,7 @@ class Comparison(tk.Canvas):
     def preview_look(self, basis, look):
         if basis is not self.look_basis or look != self.look:
             self.look_basis, self.look = basis, look
+            self.layer_key = None
             self.schedule()
 
     def hold_detail(self):
@@ -191,6 +195,7 @@ class Comparison(tk.Canvas):
     def hide_fit_notice(self):
         self.fit_notice_job = None
         self.delete('zoom_notice')
+        self.notice_key = None
 
     def cancel_fit_notice(self):
         if self.fit_notice_job is not None:
@@ -304,9 +309,10 @@ class Comparison(tk.Canvas):
 
     def draw(self):
         self.pending = False
-        self.delete('all')
         cw, ch = self.winfo_width(), self.winfo_height()
         if self.before_image is None:
+            self.delete('all')
+            self.layers, self.rendered, self.layer_key = (), None, None
             self.create_text(cw / 2, ch / 2, text=translate('Bild oder Ordner auswählen'),
                              fill=MUTED, font=('Segoe UI', 14))
             return
@@ -314,34 +320,69 @@ class Comparison(tk.Canvas):
         left, top, right, bottom = max(x, 0), max(y, 0), min(x + width, cw), min(y + height, ch)
         if right <= left or bottom <= top:
             return
-        raster = Image.new('RGB', (right - left, bottom - top))
+        size = right - left, bottom - top
         right_image = self.look_basis if self.look_basis is not None else self.after_image
-        divider = round(x + self.fraction * width) if right_image is not None else None
-        split = right if divider is None else min(right, max(left, divider))
-        for photo, a, b, shaded in ((self.before_image, left, split, False), (right_image, split, right, self.look is not None)):
-            if photo is None or b <= a:
-                continue
-            box = ((a - x) * photo.width / width, (top - y) * photo.height / height,
-                   (b - x) * photo.width / width, (bottom - y) * photo.height / height)
-            with photo.resize((b - a, bottom - top), Image.Resampling.LANCZOS, box=box) as sample:
-                if shaded:
-                    with apply_look(sample, self.look) as graded:
-                        raster.paste(graded, (a - left, 0))
-                else:
-                    raster.paste(sample, (a - left, 0))
-        if divider is not None and left <= divider <= right:
-            local_x = min(divider, right - 1) - left
-            draw_divider(raster, local_x)
-        self.rendered = ImageTk.PhotoImage(raster, master=self)
-        self.create_image(left, top, anchor='nw', image=self.rendered)
-        if divider is not None:
-            handle_x, handle_y = handle_position(divider, left, top, right, bottom)
-            self.create_image(handle_x, handle_y, image=self.handle, tags='divider_handle')
+        key = (x, y, width, height, left, top, size)
+        if key != self.layer_key:
+            self.delete('all')
+            layers = []
+            for source in (self.before_image, right_image):
+                if source is None:
+                    continue
+                box = ((left-x)*source.width/width, (top-y)*source.height/height,
+                       (right-x)*source.width/width, (bottom-y)*source.height/height)
+                sample = source.resize(size, Image.Resampling.LANCZOS, box=box)
+                if layers and self.look is not None:
+                    sample = apply_look(sample, self.look)
+                layers.append(sample.convert('RGB') if sample.mode != 'RGB' else sample)
+            self.layers = layers
+            if right_image is None:
+                self.rendered = ImageTk.PhotoImage(layers[0], master=self)
+                self.layers = ()
+            else:
+                self.rendered = tk.PhotoImage(master=self, width=size[0], height=size[1])
+            self.create_image(left, top, anchor='nw', image=self.rendered)
+            if right_image is not None:
+                self.create_image(0, 0, image=self.handle, tags='divider_handle')
+            self.last_split = self.notice_key = None
+            self.layer_key = key
+        if right_image is not None:
+            divider = round(x + self.fraction * width)
+            split = min(right, max(left, divider)) - left
+            line = min(divider, right - 1) - left if left <= divider <= right else None
+            self.paint_split(split, line, size)
+            self.coords('divider_handle', *handle_position(divider, left, top, right, bottom))
+        notice = None
         if self.pixel_size or self.zoom != 1.0:
             scale = self.display_scale(self.after_image or self.before_image)
-            self.draw_zoom_notice(left, bottom, translate('Ansicht: {0:.0f} %', scale * 100))
+            notice = translate('Ansicht: {0:.0f} %', scale * 100)
         elif self.fit_notice_job is not None:
-            self.draw_zoom_notice(left, bottom, translate('Ansicht: Eingepasst'))
+            notice = translate('Ansicht: Eingepasst')
+        if self.notice_key != notice:
+            self.delete('zoom_notice')
+            if notice:
+                self.draw_zoom_notice(left, bottom, notice)
+            self.notice_key = notice
+
+    def paint_split(self, split, line, size):
+        if self.last_split == (split, line):
+            return
+        width, height = size
+        start, end = 0, width
+        if self.last_split is not None:
+            # Include the three shaded divider columns at both its old and new position.
+            previous, _ = self.last_split
+            start = max(0, min(previous, split) - 2)
+            end = min(width, max(previous, split) + 2)
+        strip = Image.new('RGB', (end - start, height))
+        for layer, a, b in ((self.layers[0], start, split), (self.layers[1], split, end)):
+            if a < b:
+                strip.paste(layer.crop((a, 0, b, height)), (a - start, 0))
+        if line is not None:
+            draw_divider(strip, line - start)
+        patch = ImageTk.PhotoImage(strip, master=self)
+        self.tk.call(str(self.rendered), 'copy', str(patch), '-to', start, 0)
+        self.last_split = split, line
 
     def draw_zoom_notice(self, left, bottom, text):
         label = self.create_text(left + 12, max(24, bottom - 12), text=text, anchor='sw',

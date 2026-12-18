@@ -53,6 +53,8 @@ jobs:
           }
           & "$root/runtime/python/python.exe" tests/windows_controls.py $root
           if ($LASTEXITCODE -ne 0) { throw 'Windows control check failed' }
+          & "$root/runtime/python/python.exe" tests/comparison_drag.py $root
+          if ($LASTEXITCODE -ne 0) { throw 'Comparison slider check failed' }
           & "$root/runtime/python/python.exe" tests/prompt_assistant_ui.py $root
           if ($LASTEXITCODE -ne 0) { throw 'Packaged prompt assistant checks failed' }
           & "$root/runtime/python/python.exe" tests/windows_startup.py $root
