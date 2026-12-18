@@ -2,6 +2,7 @@
 from pathlib import Path
 import sys
 import time
+from tkinter import font, ttk
 from tempfile import TemporaryDirectory
 from threading import Event, Thread
 from unittest.mock import patch
@@ -19,6 +20,17 @@ def finish(ui, dialog):
         ui.window.update()
         time.sleep(.02)
     assert not dialog.busy
+
+
+def check_model_caption(dialog, expected):
+    dialog.update_idletasks()
+    button = dialog.model
+    assert dialog.model_label.get() == expected
+    style = ttk.Style(button)
+    face = font.Font(root=button, font=style.lookup(button.cget('style'), 'font') or 'TkDefaultFont')
+    y = button.winfo_height() // 2
+    visible = sum(button.identify(x, y).endswith('label') for x in range(button.winfo_width()))
+    assert visible >= face.measure(expected), (expected, visible, face.measure(expected))
 
 
 def check_running_job(ui):
@@ -149,6 +161,9 @@ with TemporaryDirectory() as temp, patch.object(app, 'SETTINGS', Path(temp) / 's
             for width,height in ((475,355),(750,520)):
                 dialog.geometry(f'{width}x{height}')
                 win.update()
+                for model, label in [('qwen', app.translate('Qwen3.5-4B · Standard')), ('gemma', 'Gemma 4 E4B')]:
+                    dialog.select_model(model)
+                    check_model_caption(dialog, label)
                 assert dialog.apply.winfo_rootx() >= dialog.winfo_rootx()
                 right = dialog.device.winfo_rootx() + dialog.device.winfo_width()
                 assert right <= dialog.winfo_rootx()+dialog.winfo_width(), (language, dialog.winfo_geometry(), right)
@@ -158,7 +173,7 @@ with TemporaryDirectory() as temp, patch.object(app, 'SETTINGS', Path(temp) / 's
                 dialog.model_menu.invoke('end')
             assert dialog.key == 'custom'
             assert ui.config['assistant_gguf'] == str(file.resolve())
-            assert dialog.model_label.get() == file.name
+            check_model_caption(dialog, file.name)
             dialog.model_menu.invoke(app.translate('Eigene GGUF aus der Liste entfernen'))
             assert dialog.key == 'qwen' and file.exists() and not ui.config['assistant_gguf']
             dialog.model_menu.invoke('Gemma 4 E4B')
