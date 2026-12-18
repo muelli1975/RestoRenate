@@ -828,7 +828,9 @@ def test_gui(root):
         assert gui.save_settings()
         copies = {p: p.read_bytes() for p in (root / 'presets').glob('*.json')}
         assert copies
-        def dismiss(dialog):
+        completed = []
+        def dismiss(dialog, window=None):
+            assert window is None or window is dialog
             cancel = dialog.initial_focus
             reset = cancel.master.children['reset']
             assert (dialog.title(), cancel.cget('text'), reset.cget('text')) == labels
@@ -845,6 +847,7 @@ def test_gui(root):
             else:
                 (reset if action == 'reset' else cancel).invoke()
             assert not dialog.winfo_exists()
+            completed.append((language, action))
 
         for language, labels in [('de', ('Alle Einstellungen zurücksetzen?', 'Abbrechen', 'Alles zurücksetzen')),
                                  ('en', ('Reset all settings?', 'Cancel', 'Reset all'))]:
@@ -853,6 +856,7 @@ def test_gui(root):
             for action in ('cancel', 'escape', 'close', 'enter'):
                 with patch('app.ResetSettingsDialog.wait_window', dismiss):
                     gui.processing_menu.invoke('end')
+                assert completed[-1:] == [(language, action)]
                 assert app.SETTINGS.read_bytes() == saved and gui.seed_value.get() == '8123'
         action = 'reset'
         with patch('app.ResetSettingsDialog.wait_window', dismiss):
