@@ -15,6 +15,9 @@ concurrency:
 
 jobs:
   verify:
+    outputs:
+      artifact_id: ${{ steps.package.outputs.artifact-id }}
+      artifact_digest: ${{ steps.package.outputs.artifact-digest }}
     runs-on: windows-2022
     timeout-minutes: 15
     env:
@@ -40,6 +43,17 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Windows package build failed' }
           $checksum = (Get-FileHash -Algorithm SHA256 "dist/$env:RR_WINDOWS_ARCHIVE").Hash.ToLowerInvariant()
           "$checksum  $env:RR_WINDOWS_ARCHIVE" | Set-Content -Encoding ascii dist/SHA256SUMS.txt
+      - name: Scan the fresh extraction with Microsoft Defender before opening it
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Update-MpSignature
+          $status = Get-MpComputerStatus
+          if (-not $status.AntivirusEnabled) { throw 'Microsoft Defender is unavailable' }
+          Write-Host "Defender signatures $($status.AntivirusSignatureVersion) from $($status.AntivirusSignatureLastUpdated)"
+          $scanner = Join-Path $env:ProgramFiles 'Windows Defender/MpCmdRun.exe'
+          & $scanner -Scan -ScanType 3 -File (Resolve-Path 'dist/smoke').Path -DisableRemediation
+          if ($LASTEXITCODE -ne 0) { throw "Defender could not clear the package (exit $LASTEXITCODE)" }
       - name: Test the EXE from a fresh extraction
         shell: pwsh
         run: |
@@ -79,6 +93,7 @@ jobs:
             dist/smoke/*menu-*.png
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
+        id: package
         with:
           name: RestoRenate_1.7_Test_Windows_x64
           retention-days: 7
@@ -101,3 +116,36 @@ jobs:
       - run: python -m pip install truststore
       - name: Generate and revise an editing instruction with the selected GGUF
         run: python tests/assistant_inference.py ${{ matrix.model }}
+
+  firefox:
+    name: Check the published test artifact in Firefox
+    if: github.ref == 'refs/heads/test/1.7-prompt-assistant'
+    needs: verify
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install selenium
+      - name: Prepare the official German Windows release of Firefox
+        shell: pwsh
+        run: |
+          $uri = 'https://download.mozilla.org/?product=firefox-latest-ssl&os=win64&lang=de'
+          $installer = Join-Path $env:RUNNER_TEMP firefox-setup.exe
+          curl.exe -fsSL --retry 2 -o $installer $uri
+          if ($LASTEXITCODE) { throw 'Firefox download failed' }
+          $signature = Get-AuthenticodeSignature $installer
+          if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'Mozilla') { throw 'Mozilla installer signature not verified' }
+          7z x $installer "-o$env:RUNNER_TEMP\fx-files" 'core/*' -y | Out-Null
+          if ($LASTEXITCODE) { throw 'Firefox extraction failed' }
+          Move-Item "$env:RUNNER_TEMP\fx-files\core" "$env:RUNNER_TEMP\mozilla"
+          Get-Item "$env:RUNNER_TEMP\mozilla\firefox.exe" | ForEach-Object {$_.VersionInfo.ProductVersion}
+      - name: Verify the browser verdict for the exact artifact offered to testers
+        env:
+          ARTIFACT_ID: ${{ needs.verify.outputs.artifact_id }}
+          ARTIFACT_DIGEST: ${{ needs.verify.outputs.artifact_digest }}
+        run: python -u tests/firefox_test_download.py
