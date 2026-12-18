@@ -55,6 +55,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Windows control check failed' }
           & "$root/runtime/python/python.exe" tests/windows_startup.py $root
           if ($LASTEXITCODE -ne 0) { throw 'Windows startup check failed' }
+          & "$root/runtime/python/python.exe" tests/comparison_drag.py $root
+          if ($LASTEXITCODE -ne 0) { throw 'Comparison slider check failed' }
           & "$root/runtime/python/python.exe" tests/lut_controls.py $root
           if ($LASTEXITCODE -ne 0) { throw 'LUT check failed' }
           & "$root/runtime/python/python.exe" tests/edit_models.py $root

@@ -50,6 +50,7 @@ jobs:
           kill "$app"
           wait "$app" || true
           trap - EXIT
+          "$root/runtime/python/bin/python3.12" tests/comparison_drag.py "$root"
           "$root/runtime/python/bin/python3.12" tests/lut_controls.py "$root"
           "$root/runtime/python/bin/python3.12" tests/edit_models.py "$root"
           "$root/runtime/python/bin/python3.12" tests/unix_smoke.py "$root"

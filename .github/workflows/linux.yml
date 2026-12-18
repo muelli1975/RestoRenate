@@ -55,6 +55,7 @@ jobs:
             sleep 2
             kill -0 "$app"
           ' _ "$root"
+          xvfb-run -a "$root/runtime/python/bin/python3.12" tests/comparison_drag.py "$root"
           xvfb-run -a "$root/runtime/python/bin/python3.12" tests/lut_controls.py "$root"
           xvfb-run -a "$root/runtime/python/bin/python3.12" tests/edit_models.py "$root"
           xvfb-run -a "$root/runtime/python/bin/python3.12" tests/unix_smoke.py "$root"
