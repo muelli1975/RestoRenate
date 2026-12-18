@@ -158,6 +158,8 @@ with TemporaryDirectory() as temp, patch.object(app, 'SETTINGS', Path(temp) / 's
             win.update()
             assert dialog.draft.get('1.0','end-1c') == before
             assert dialog.winfo_viewable()
+            send_caption = 'Senden' if language == 'de' else 'Send'
+            assert dialog.send.cget('text') == send_caption
             for width,height in ((475,355),(750,520)):
                 dialog.geometry(f'{width}x{height}')
                 win.update()
@@ -192,8 +194,10 @@ with TemporaryDirectory() as temp, patch.object(app, 'SETTINGS', Path(temp) / 's
                     assert ui.active_compute == image_device and app.read_settings()['assistant_device'] == device
                     dialog.brief.insert('1.0', request)
                     dialog.send.invoke()
+                    assert dialog.send.cget('text') == ('Abbrechen' if language == 'de' else 'Cancel')
                     assert dialog.device.instate(['disabled'])
                     finish(ui, dialog)
+                    assert dialog.send.cget('text') == send_caption
                 assert prompts[1]['current_prompt'] == 'Keep the cyclist. Use soft daylight.'
                 assert prompts[1]['previous_request'] == 'Use soft daylight.'
                 assert ui.prompt.get('1.0','end-1c') == before

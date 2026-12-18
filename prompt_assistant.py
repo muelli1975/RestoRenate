@@ -65,7 +65,7 @@ class PromptAssistant(tk.Toplevel):
             row=5, column=0, sticky='ew', padx=12)
         actions = tk.Frame(self, bg=PANEL_BG)
         actions.grid(row=6, column=0, sticky='e', padx=12, pady=(4, 12))
-        self.send = ttk.Button(actions, text=tr('Entwurf erstellen'), command=self.submit)
+        self.send = ttk.Button(actions, text=tr('Senden'), command=self.submit)
         self.send.pack(side='left', padx=3)
         self.apply = ttk.Button(actions, text=tr('Prompt übernehmen'), command=self.accept)
         self.apply.pack(side='left', padx=3)
@@ -197,7 +197,7 @@ class PromptAssistant(tk.Toplevel):
         self.device.configure(state='disabled' if self.busy else 'readonly')
         has_prompt = self.app.current_method not in NO_PROMPT
         self.apply.configure(state='normal' if has_prompt and not self.busy else 'disabled')
-        self.send.configure(text=tr('Abbrechen' if self.busy else 'Entwurf erstellen'),
+        self.send.configure(text=tr('Abbrechen' if self.busy else 'Senden'),
                             state='normal' if self.busy or has_prompt else 'disabled')
 
     def poll(self):

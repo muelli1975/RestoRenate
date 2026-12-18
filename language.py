@@ -44,7 +44,7 @@ ENGLISH = {
     'Eigene GGUF aus der Liste entfernen': 'Remove custom GGUF from list',
     'Bearbeitungsprompt': 'Editing prompt',
     'Gewünschte Änderung': 'Requested change',
-    'Entwurf erstellen': 'Create draft',
+    'Senden': 'Send',
     'Prompt übernehmen': 'Apply prompt',
     'Für die Prompt-Assistenz {0:.0f} MB herunterladen?': 'Download {0:.0f} MB for the prompt assistant?',
     'Ungültige GGUF-Datei: {0}': 'Invalid GGUF file: {0}',
@@ -58,7 +58,7 @@ ENGLISH = {
     'Der Entwurf ist unvollständig. Bitte die Anfrage kürzen.': 'The draft is incomplete. Please shorten the request.',
     'Das Sprachmodell hat keinen Entwurf geliefert.': 'The language model returned an empty draft.',
     'Enter / Umschalt + Enter': 'Enter / Shift + Enter',
-    'Im Prompt-Assistenten: Entwurf erstellen / neue Zeile': 'In the prompt assistant: create a draft / insert a new line',
+    'Im Prompt-Assistenten: Senden / neue Zeile': 'In the prompt assistant: send / insert a new line',
     'Abgebrochen': 'Cancelled',
     'Der Upscaler in diesem Preset ist nicht verfügbar. Für diese Anwendung „{0}“ verwenden?':
         'The upscaler in this preset is unavailable. Use “{0}” this time?',
