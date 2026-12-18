@@ -1,4 +1,5 @@
 """Dark Tk editor for a single local image-editing prompt."""
+from contextlib import nullcontext
 from pathlib import Path
 from queue import Empty, Queue
 from threading import Event, Thread
@@ -8,9 +9,9 @@ from tkinter import filedialog, ttk
 import app_dialogs as dialogs
 from assistant_backend import MODELS, assets, generate, local_gguf
 from language import translate as tr
-from methods import FIBO2_TURBO, TWO_IMAGE_METHODS
+from methods import FIBO2_TURBO, NO_PROMPT, TWO_IMAGE_METHODS
 from portable_paths import ROOT
-from portable_setup import NVIDIA, Setup, file_size
+from portable_setup import Setup, file_size
 from theme import BORDER, GOLD_LIGHT, HOVER_BG, PANEL_BG, SECONDARY_BG, TEXT, attach_tooltip
 
 
@@ -74,7 +75,6 @@ class PromptAssistant(tk.Toplevel):
         self.minsize(475, 355)
         self.geometry('600x450')
         self.deiconify()
-        self.grab_set()
         self.brief.focus_set()
 
     def editor(self, row, label, height):
@@ -144,6 +144,8 @@ class PromptAssistant(tk.Toplevel):
         if self.busy:
             self.cancel.set()
             return
+        if self.app.closing or self.app.current_method in NO_PROMPT:
+            return
         brief = self.brief.get('1.0', 'end-1c').strip()
         if not brief:
             self.brief.focus_set()
@@ -178,9 +180,8 @@ class PromptAssistant(tk.Toplevel):
         self.controls()
         def work():
             try:
-                if cuda and app.active_compute == NVIDIA:
-                    app.backend.close()
-                result = generate(setup, self.key, self.custom, cuda, context, self.cancel)
+                gpu = app.gpu_turn(self.cancel, setup.notify, assistant=True) if cuda else nullcontext()
+                result = generate(setup, self.key, self.custom, cuda, context, self.cancel, gpu=gpu)
                 self.events.put(('result', (brief, result)))
             except Exception as exc:
                 self.events.put(('error', str(exc)))
@@ -189,10 +190,13 @@ class PromptAssistant(tk.Toplevel):
 
     def controls(self):
         state = 'disabled' if self.busy else 'normal'
-        for widget in (self.model, self.apply, self.draft, self.brief):
+        for widget in (self.model, self.draft, self.brief):
             widget.configure(state=state)
         self.device.configure(state='disabled' if self.busy else 'readonly')
-        self.send.configure(text=tr('Abbrechen' if self.busy else 'Entwurf erstellen'))
+        has_prompt = self.app.current_method not in NO_PROMPT
+        self.apply.configure(state='normal' if has_prompt and not self.busy else 'disabled')
+        self.send.configure(text=tr('Abbrechen' if self.busy else 'Entwurf erstellen'),
+                            state='normal' if self.busy or has_prompt else 'disabled')
 
     def poll(self):
         try:
@@ -223,7 +227,7 @@ class PromptAssistant(tk.Toplevel):
 
     def accept(self):
         prompt = self.draft.get('1.0', 'end-1c').strip()
-        if self.busy or not prompt:
+        if self.busy or not prompt or self.app.current_method in NO_PROMPT or self.app.closing:
             return
         field = self.app.prompt
         field.edit_separator()

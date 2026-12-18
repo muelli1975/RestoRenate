@@ -5,7 +5,7 @@ from pathlib import Path
 import socket
 import subprocess
 from tempfile import NamedTemporaryFile
-from threading import Thread
+from threading import Lock, Thread
 import time
 import urllib.error
 import urllib.request
@@ -64,6 +64,7 @@ class Backend:
         self.process = None
         self.url = None
         self.log_reader = None
+        self.close_lock = Lock()
         self.method = None
         self.sr_node = None
         self.cpu_threads = None
@@ -174,16 +175,17 @@ class Backend:
             raise
 
     def close(self):
-        process = self.process
-        self.process = None
-        if process is not None and process.poll() is None:
-            process.terminate()
-            try:
-                process.wait(timeout=8)
-            except subprocess.TimeoutExpired:
-                process.kill()
-                process.wait()
-        if self.log_reader is not None:
-            self.log_reader.join(timeout=5)
-            self.log_reader = None
-        self.url = None
+        with self.close_lock:
+            process = self.process
+            self.process = None
+            if process is not None and process.poll() is None:
+                process.terminate()
+                try:
+                    process.wait(timeout=8)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait()
+            if self.log_reader is not None:
+                self.log_reader.join(timeout=5)
+                self.log_reader = None
+            self.url = None

@@ -3,6 +3,7 @@ from pathlib import Path
 import sys
 import time
 from tempfile import TemporaryDirectory
+from threading import Event, Thread
 from unittest.mock import patch
 
 root = Path(sys.argv[1]).resolve()
@@ -18,6 +19,72 @@ def finish(ui, dialog):
         ui.window.update()
         time.sleep(.02)
     assert not dialog.busy
+
+
+def check_running_job(ui):
+    prior_compute = ui.active_compute
+    ui.active_compute = app.NVIDIA
+    ui.action = 'run'
+    ui.busy(True)
+    with patch.object(app, 'nvidia_driver_available', return_value=True):
+        if sys.platform == 'win32':
+            assert ui.assistant_button.instate(['!disabled'])
+            ui.assistant_button.invoke()
+        else:
+            ui.open_assistant()
+    dialog = ui.assistant
+    assert dialog.winfo_exists() and not ui.window.grab_current()
+    ran = Event()
+
+    def inference(setup, key, custom, cuda, context, cancel, *, gpu):
+        with gpu:
+            ran.set()
+            return context['request']
+
+    try:
+        with patch('prompt_assistant.generate', side_effect=inference), patch.object(ui.backend, 'close') as close, \
+                patch('prompt_assistant.dialogs.askyesno', return_value=True):
+            with ui.gpu_turn(Event(), lambda _: None):
+                dialog.device.set('NVIDIA (CUDA)')
+                dialog.brief.insert('1.0', 'Keep the original colors.')
+                dialog.submit()
+                until = time.monotonic() + 5
+                while dialog.status.get() != app.translate('Warte auf die laufende Bildberechnung …') and time.monotonic() < until:
+                    ui.window.update()
+                    time.sleep(.02)
+                assert dialog.status.get() == app.translate('Warte auf die laufende Bildberechnung …')
+                assert not ran.is_set()
+                close.assert_not_called()
+                dialog.send.invoke()
+                finish(ui, dialog)
+                assert not ran.is_set()
+                close.assert_not_called()
+                dialog.device.set('CPU')
+                dialog.submit()
+                finish(ui, dialog)
+                assert ran.is_set()
+                close.assert_not_called()
+                dialog.apply.invoke()
+                assert ui.prompt.get('1.0', 'end-1c') == 'Keep the original colors.'
+                assert ui.action == 'run'
+            waiting, acquired = Event(), Event()
+
+            def image_work():
+                with ui.gpu_turn(Event(), lambda _: waiting.set()):
+                    acquired.set()
+            with ui.gpu_turn(Event(), lambda _: None, assistant=True):
+                close.assert_called_once()
+                worker = Thread(target=image_work, daemon=True)
+                worker.start()
+                assert waiting.wait(3) and not acquired.is_set()
+            worker.join(3)
+            assert acquired.is_set() and not worker.is_alive()
+    finally:
+        if dialog.winfo_exists():
+            dialog.close()
+        ui.active_compute = prior_compute
+        ui.action = None
+        ui.busy(False)
 
 
 with TemporaryDirectory() as temp, patch.object(app, 'SETTINGS', Path(temp) / 'settings.json'):
@@ -98,7 +165,7 @@ with TemporaryDirectory() as temp, patch.object(app, 'SETTINGS', Path(temp) / 's
             assert dialog.device.get() == ('NVIDIA (CUDA)' if language == 'de' else 'CPU')
             image_device = ui.active_compute
             prompts = []
-            def fake(setup, key, custom, cuda, context, cancel):
+            def fake(setup, key, custom, cuda, context, cancel, *, gpu):
                 assert key == 'gemma'
                 assert cuda == (len(prompts) == 0)
                 prompts.append(context)
@@ -122,6 +189,7 @@ with TemporaryDirectory() as temp, patch.object(app, 'SETTINGS', Path(temp) / 's
                 ui.open_assistant()
                 assert tuple(ui.assistant.device['values']) == ('CPU',)
                 ui.assistant.close()
+            check_running_job(ui)
             ui.method.set(app.translate(app.METHODS[UPSCALING]))
             ui.choose_method()
             assert not ui.prompt_header.winfo_ismapped()

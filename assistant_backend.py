@@ -1,5 +1,5 @@
 """One text-only edit proposal using a local llama.cpp server."""
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 import json
 from pathlib import Path, PurePosixPath
 import re
@@ -138,24 +138,25 @@ def local_server(executable, model, cuda, cancel, root):
         reader.join(timeout=2)
 
 
-def generate(setup, model_key, custom_path, cuda, context, cancel):
+def generate(setup, model_key, custom_path, cuda, context, cancel, *, gpu=None):
     model_spec, runtime = assets(model_key, cuda)
     model = local_gguf(setup.download(model_spec) if model_spec else custom_path)
     executable = install_server(setup, runtime)
     setup.check()
-    setup.notify(tr('Sprachmodell wird geladen …'))
-    with local_server(executable, model, cuda, cancel, setup.root) as fetch:
-        setup.notify(tr('Entwurf wird erstellt …'))
-        schema = {'type':'object', 'properties':{'prompt':{'type':'string'}},
-                  'required':['prompt'], 'additionalProperties':False}
-        payload = dict(messages=[{'role':'system','content':SYSTEM},
-                                 {'role':'user','content':json.dumps(context, ensure_ascii=False)}],
-                       temperature=.65, max_tokens=1024, chat_template_kwargs={'enable_thinking':False},
-                       response_format={'type':'json_schema','json_schema':{'name':'edit','schema':schema}})
-        choice = fetch('/v1/chat/completions', payload, 300)['choices'][0]
-        if choice.get('finish_reason') != 'stop':
-            raise ValueError(tr('Der Entwurf ist unvollständig. Bitte die Anfrage kürzen.'))
-        result = json.loads(choice['message']['content'])['prompt'].strip()
-        if not result:
-            raise ValueError(tr('Das Sprachmodell hat keinen Entwurf geliefert.'))
-        return result
+    with gpu if gpu is not None else nullcontext():
+        setup.notify(tr('Sprachmodell wird geladen …'))
+        with local_server(executable, model, cuda, cancel, setup.root) as fetch:
+            setup.notify(tr('Entwurf wird erstellt …'))
+            schema = {'type':'object', 'properties':{'prompt':{'type':'string'}},
+                      'required':['prompt'], 'additionalProperties':False}
+            payload = dict(messages=[{'role':'system','content':SYSTEM},
+                                     {'role':'user','content':json.dumps(context, ensure_ascii=False)}],
+                           temperature=.65, max_tokens=1024, chat_template_kwargs={'enable_thinking':False},
+                           response_format={'type':'json_schema','json_schema':{'name':'edit','schema':schema}})
+            choice = fetch('/v1/chat/completions', payload, 300)['choices'][0]
+            if choice.get('finish_reason') != 'stop':
+                raise ValueError(tr('Der Entwurf ist unvollständig. Bitte die Anfrage kürzen.'))
+            result = json.loads(choice['message']['content'])['prompt'].strip()
+            if not result:
+                raise ValueError(tr('Das Sprachmodell hat keinen Entwurf geliefert.'))
+            return result

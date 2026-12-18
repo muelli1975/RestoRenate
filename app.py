@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import ctypes
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 from datetime import datetime, timezone
 import json
 from preset_files import change_file, load_files
@@ -340,6 +340,7 @@ class Application:
         self.preload_download_paths = frozenset()
         self.preload_to_install = None
         self.preload_installing = False
+        self.gpu_lock = Lock()
         self.backend = Backend(ROOT, compute=self.active_compute)
         self.action = None
         self.closing = False
@@ -590,7 +591,8 @@ class Application:
                                             takefocus=True)
         self.prompt_button.grid(row=0, column=0, sticky='w')
         if sys.platform == 'win32':
-            self.assistant_button = button(self.prompt_header, 'Prompt-Assistenz …', self.open_assistant, width=-1)
+            self.assistant_button = self.labelled(ttk.Button, self.prompt_header, 'Prompt-Assistenz …',
+                                                  command=self.open_assistant, style='Input.TButton', width=-1)
             self.assistant_button.grid(row=0, column=1, sticky='e')
         self.preset_caption = tk.Label(self.prompt_header, textvariable=self.preset, bg=PANEL, fg=INK,
                                        anchor='w', justify='left', width=1, wraplength=300, padx=0, pady=0,
@@ -1635,6 +1637,8 @@ class Application:
 
     def load_method_prompt(self):
         self.schedule_window_minimum()
+        if self.assistant is not None and self.assistant.winfo_exists():
+            self.assistant.controls()
         method = self.current_method
         self.update_second_image()
         self.stop_button.configure(text=self.stop_label())
@@ -1675,7 +1679,7 @@ class Application:
         self.save_settings()
 
     def open_assistant(self):
-        if self.action or self.closing or self.current_method in NO_PROMPT:
+        if self.closing or self.current_method in NO_PROMPT:
             return
         if self.assistant is not None and self.assistant.winfo_exists():
             self.assistant.lift()
@@ -1947,8 +1951,12 @@ class Application:
             self.save_settings()
             self.refresh_processing_menu()
 
+    def assistant_working(self):
+        return self.assistant is not None and self.assistant.winfo_exists() and self.assistant.busy
+
     def can_reset_settings(self):
-        return not (self.closing or self.action is not None or self.preload_cancelled is not None)
+        return not (self.closing or self.action is not None or self.preload_cancelled is not None
+                    or self.assistant_working())
 
     def reset_settings(self):
         if not self.can_reset_settings():
@@ -2223,10 +2231,33 @@ class Application:
     def show_transfer(self, name, current, total, phase):
         self.events.put(('transfer', (name, current, total, phase)))
 
+    @contextmanager
+    def gpu_turn(self, cancel, notify, *, assistant=False):
+        if self.active_compute != NVIDIA:
+            yield
+            return
+        if not self.gpu_lock.acquire(blocking=False):
+            waiting = ('Warte auf die laufende Bildberechnung …' if assistant
+                       else 'Warte auf die Antwort der Prompt-Assistenz …')
+            notify(translate(waiting))
+            while not self.gpu_lock.acquire(timeout=.1):
+                if cancel.is_set():
+                    raise SetupCancelled(translate('Abgebrochen'))
+        try:
+            if cancel.is_set():
+                raise SetupCancelled(translate('Abgebrochen'))
+            if assistant and self.active_compute == NVIDIA:
+                self.backend.close()
+            yield
+        finally:
+            self.gpu_lock.release()
+
     def work(self, method, faces, job, upscaler, downloads, colorization=None):
         upscaler = resolve_upscaler(method, upscaler)
         finished = False
         retry_on_cpu = None
+        resources = ExitStack()
+        backend_in_use = False
 
         def status(text):
             self.events.put(('status', text))
@@ -2239,9 +2270,12 @@ class Application:
             paths = setup.ensure()
             if self.cancelled.is_set():
                 raise SetupCancelled(translate('Bearbeitung abgebrochen.'))
-            if paths is not None and self.verified_compute != setup.compute:
-                setup.verify_compute(paths[0])
-                self.verified_compute = setup.compute
+            if paths is not None:
+                resources.enter_context(self.gpu_turn(self.cancelled, status))
+                backend_in_use = True
+                if self.verified_compute != setup.compute:
+                    setup.verify_compute(paths[0])
+                    self.verified_compute = setup.compute
             self.events.put(('begin', None))
             if self.stop_after.is_set() or self.cancelled.is_set():
                 self.events.put(('done', (('Vor dem ersten Bild beendet.',),)))
@@ -2345,9 +2379,10 @@ class Application:
             with self.stop_lock:
                 self.more_results = False
             try:
-                if self.cancelled.is_set():
+                if backend_in_use and self.cancelled.is_set():
                     self.backend.close()
             finally:
+                resources.close()
                 self.events.put(('idle', (finished, retry_on_cpu)))
 
     def poll(self):
@@ -2441,7 +2476,7 @@ class Application:
         except Empty:
             pass
         self.install_pending_preloads()
-        if self.closing and not self.action and self.preload_cancelled is None:
+        if self.closing and not self.action and self.preload_cancelled is None and not self.assistant_working():
             self.finish_close()
             return
         self.update_elapsed()
@@ -2592,11 +2627,6 @@ class Application:
         self.save_settings()
 
     def close(self):
-        if self.assistant is not None and self.assistant.winfo_exists():
-            self.assistant.close()
-            if self.assistant.winfo_exists():
-                self.window.after(150, self.close)
-                return
         if self.closing:
             return
         if self.action or self.preload_cancelled is not None:
@@ -2605,10 +2635,14 @@ class Application:
             if not messagebox.askyesno(APP_NAME, translate(question),
                                        parent=self.window, language=self.language, action=('Beenden und schließen', 'Stop and close')):
                 return
-            self.closing = True
+        self.closing = True
+        if self.assistant is not None and self.assistant.winfo_exists():
+            self.assistant.close()
+        if self.action:
             self.cancelled.set()
-            if self.preload_cancelled is not None:
-                self.cancel_preload()
+        if self.preload_cancelled is not None:
+            self.cancel_preload()
+        if self.action or self.preload_cancelled is not None or self.assistant_working():
             self.status.set_message('Programm wird beendet …')
             return
         self.finish_close()

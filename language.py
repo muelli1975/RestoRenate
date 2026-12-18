@@ -50,6 +50,8 @@ ENGLISH = {
     'Ungültige GGUF-Datei: {0}': 'Invalid GGUF file: {0}',
     'Sprachmodell konnte nicht geladen werden. Details in logs/prompt-assistant.log.': 'Could not load the language model. See logs/prompt-assistant.log for details.',
     'Zeitüberschreitung beim Laden des Sprachmodells.': 'Loading the language model timed out.',
+    'Warte auf die laufende Bildberechnung …': 'Waiting for image processing to finish …',
+    'Warte auf die Antwort der Prompt-Assistenz …': 'Waiting for the prompt assistant to finish …',
     'Sprachmodell wird geladen …': 'Loading language model …',
     'Entwurf wird erstellt …': 'Creating draft …',
     'Sprachmodell wird vorbereitet …': 'Preparing language model …',
