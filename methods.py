@@ -87,24 +87,6 @@ UPSCALE_MENU_SECTIONS = (
 )
 BUNDLED_UPSCALERS = tuple(item for _, group in UPSCALE_MENU_SECTIONS[:-1] for item in group)
 UPSCALERS = (LANCZOS, *(item for _, group in UPSCALE_MENU_SECTIONS for item in group))
-# Existing settings and user presets store the former display labels.
-PREVIOUS_UPSCALER_NAMES = {
-    'UltraSharp 4×': ULTRASHARP_ORIGINAL,
-    'UltraSharp V2': ULTRASHARP,
-    'UltraSharp V2 Lite': ULTRASHARP_LITE,
-    'Real-ESRGAN': REALESRGAN,
-    'Real-ESRGAN Anime 4×': REALESRGAN_ANIME,
-    'AnimeSharp 4×': ANIMESHARP,
-    'Remacri 4×': REMACRI,
-    'RealWebPhoto v4': REALWEBPHOTO,
-    'NMKD Siax 4×': SIAX,
-    'ClearRealityV1 SPAN 4×': CLEARREALITY,
-    'PurePhoto SPAN 4×': PUREPHOTO,
-    '4× PurePhoto-SPAN': PUREPHOTO,
-    'Nomos2 HQ MoSR 4×': NOMOS2_HQ,
-    'NomosUni SPAN MultiJPG 4×': MULTIJPG,
-    'Nomos8kDAT 4×': NOMOS8K_DAT,
-}
 UPSCALE_LICENSES = {
     NICKELBACK: 'GPL-3.0-only',
     SUPERSCALE_SP: 'WTFPL',
@@ -358,8 +340,6 @@ def uses_comfy(method, upscaler):
 
 
 def resolve_upscaler(method, upscaler=None):
-    if isinstance(upscaler, str):
-        upscaler = PREVIOUS_UPSCALER_NAMES.get(upscaler, upscaler)
     if upscaler in UPSCALERS:
         return upscaler
     return LANCZOS if method in COLORIZATION_METHODS else NOMOS2_HQ

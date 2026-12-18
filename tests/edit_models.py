@@ -596,6 +596,23 @@ def check_compute_settings(directory):
             assert selected(gui) == gpu_standard
             mark(gui, 'Standard')
 
+            # An unsupported preset value must never silently select another model.
+            unavailable = dict(gui.builtin_processing_presets()['Standard'], upscaler='unknown-model')
+            gui.processing_presets['Unavailable'] = unavailable
+            gui.upscaler.set(VOSR2)
+            before = selected(gui)
+            with patch.object(app.messagebox, 'askyesno', return_value=False) as confirm:
+                gui.load_processing_preset('Unavailable', custom=True)
+                confirm.assert_called_once()
+                assert selected(gui) == before
+            with patch.object(app.messagebox, 'askyesno', return_value=True) as confirm:
+                gui.load_processing_preset('Unavailable', custom=True)
+                confirm.assert_called_once()
+                assert gui.upscaler.get() == VOSR2
+                assert not gui.processing_preset_matches(unavailable)
+                assert unavailable['upscaler'] == 'unknown-model'
+            gui.load_processing_preset('Standard')
+
         # An existing 1.2 configuration retains its explicitly selected model.
         settings.write_text(json.dumps({'compute': gpu, 'language': 'de', 'processing_by_compute': {'gpu': {
             'method': FIBO2_TURBO, 'scaling': {'restoration': {'size': ULTRA_HD, 'upscaler': NOMOS2_HQ}},

@@ -35,6 +35,8 @@ def translate(message, *values):
 
 
 ENGLISH = {
+    'Der Upscaler in diesem Preset ist nicht verfügbar. Für diese Anwendung „{0}“ verwenden?':
+        'The upscaler in this preset is unavailable. Use “{0}” this time?',
     'Direkt speichern': 'Save directly',
     'Alle Einstellungen zurücksetzen': 'Reset all settings',
     'Alle Einstellungen zurücksetzen …': 'Reset all settings …',

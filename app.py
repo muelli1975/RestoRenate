@@ -1582,9 +1582,11 @@ class Application:
             if pure and not self.action:
                 self.start_button.configure(state='disabled')
         else:
-            if pure and len(self.sources) <= 1 and not needs_enlargement(self.preview_size, (width,height)):
-                self.inactive_upscaler.set(translate('Direkt speichern') if self.preview_size == (width,height) else LANCZOS)
-                self.upscale_options.configure(textvariable=self.inactive_upscaler, state='disabled')
+            if active_scale and len(self.sources) <= 1:
+                working = restoration_size(self.preview_size, self.current_method)
+                if not needs_enlargement(working, (width, height)):
+                    self.inactive_upscaler.set(translate('Direkt speichern') if working == (width, height) else LANCZOS)
+                    self.upscale_options.configure(textvariable=self.inactive_upscaler, state='disabled')
             output = translate('Ausgabe {0} × {1} px', width, height)
         photo = ''
         if len(self.sources) > 1:
@@ -1777,7 +1779,7 @@ class Application:
 
     def processing_preset_matches(self, preset):
         method = self.current_method
-        if preset['method'] != method:
+        if preset['method'] != method or ('upscaler' in preset and preset['upscaler'] not in UPSCALERS):
             return False
         try:
             size, side = self.selected_size()
@@ -1878,6 +1880,16 @@ class Application:
         preset = builtin or self.processing_presets.get(name)
         if preset is None or preset['method'] not in self.method_ids.values():
             return
+        if 'upscaler' in preset and (preset['upscaler'] not in UPSCALERS
+                                    or preset['upscaler'] not in self.upscale_menu.choices):
+            replacement = self.upscaler.get()
+            if replacement not in self.upscale_menu.choices:
+                replacement = resolve_upscaler(preset['method'])
+            if not messagebox.askyesno('Preset', translate(
+                'Der Upscaler in diesem Preset ist nicht verfügbar. Für diese Anwendung „{0}“ verwenden?',
+                replacement), parent=self.window):
+                return
+            preset = dict(preset, upscaler=replacement)
         self.remember_prompt()
         self.remember_scaling()
         method = preset['method']
