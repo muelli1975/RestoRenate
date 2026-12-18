@@ -18,7 +18,7 @@ def check_field_focus(gui, native_maps):
     window = gui.window
     assert field_focus_maps(window) == native_maps
     style = ttk.Style(window)
-    for field in ('TEntry', 'Path.TEntry', 'TSpinbox', 'TCombobox', 'Prompt.TMenubutton'):
+    for field in ('TEntry', 'Path.TEntry', 'TSpinbox', 'TCombobox', 'Prompt.Input.TMenubutton'):
         assert all(style.lookup(field, option, ('focus',)) != GOLD_LIGHT for option in BORDER_OPTIONS), field
 
     seed_style = gui.seed_entry.cget('style')

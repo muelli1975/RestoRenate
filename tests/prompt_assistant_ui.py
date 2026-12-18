@@ -30,11 +30,33 @@ with TemporaryDirectory() as temp, patch.object(app, 'SETTINGS', Path(temp) / 's
             ui.change_language(language)
             ui.method.set(app.translate(app.METHODS[DEFAULT_METHOD]))
             ui.choose_method()
-            before = ui.prompt.get('1.0','end-1c')
-            if sys.platform == 'win32':
-                ui.prompt_menu.blocks.invoke(0)
-            else:
-                ui.open_assistant()
+            menu = ui.prompt_menu.root
+            ui.refresh_prompt_menu()
+            built_in = 'Restaurieren und kolorieren 1'
+            menu.invoke(app.translate(built_in))
+            win.update()
+            assert ui.preset.get() == app.translate(built_in)
+            assert ui.prompt.get('1.0', 'end-1c') == app.PRESETS[built_in]
+            ui.prompt_menu.categories[0].invoke(0)
+            win.update()
+            assert ui.preset.get() == app.translate('Eigener Text')
+            before = ui.prompt.get('1.0', 'end-1c')
+            name = 'Portrait ' * 14 + language
+            with patch.object(app.messagebox, 'askstring', return_value=name):
+                menu.invoke(app.translate('Prompt speichern …'))
+            ui.refresh_prompt_menu()
+            menu.invoke(app.translate(built_in))
+            menu.invoke(name)
+            win.update()
+            assert ui.preset.get() == name
+            assert '…' in ui.preset_caption.cget('text')
+            assert ui.prompt.get('1.0', 'end-1c') == before
+            with patch.object(app, 'nvidia_driver_available', return_value=True):
+                if sys.platform == 'win32':
+                    assert ui.assistant_button.winfo_rootx() >= ui.preset_caption.winfo_rootx() + ui.preset_caption.winfo_width()
+                    ui.assistant_button.invoke()
+                else:
+                    ui.open_assistant()
             dialog = ui.assistant
             assert isinstance(dialog, PromptAssistant)
             win.update()
@@ -44,25 +66,34 @@ with TemporaryDirectory() as temp, patch.object(app, 'SETTINGS', Path(temp) / 's
                 dialog.geometry(f'{width}x{height}')
                 win.update()
                 assert dialog.apply.winfo_rootx() >= dialog.winfo_rootx()
-                right = dialog.file_button.winfo_rootx() + dialog.file_button.winfo_width()
+                right = dialog.device.winfo_rootx() + dialog.device.winfo_width()
                 assert right <= dialog.winfo_rootx()+dialog.winfo_width(), (language, dialog.winfo_geometry(), right)
             file = Path(temp)/'custom.gguf'
             file.write_bytes(b'GGUF'+bytes(4)+bytes([1])+bytes(15))
             with patch('prompt_assistant.filedialog.askopenfilename', return_value=str(file)):
-                dialog.browse()
+                dialog.model_menu.invoke('end')
             assert dialog.key == 'custom'
             assert ui.config['assistant_gguf'] == str(file.resolve())
-            dialog.model.current(1)
-            dialog.select_model()
+            assert dialog.model_label.get() == file.name
+            dialog.model_menu.invoke(app.translate('Eigene GGUF aus der Liste entfernen'))
+            assert dialog.key == 'qwen' and file.exists() and not ui.config['assistant_gguf']
+            dialog.model_menu.invoke('Gemma 4 E4B')
+            assert dialog.device.get() == ('NVIDIA (CUDA)' if language == 'de' else 'CPU')
+            image_device = ui.active_compute
             prompts = []
             def fake(setup, key, custom, cuda, context, cancel):
                 assert key == 'gemma'
+                assert cuda == (len(prompts) == 0)
                 prompts.append(context)
                 return 'Keep the cyclist. '+context['request']
             with patch('prompt_assistant.generate', side_effect=fake), patch('prompt_assistant.dialogs.askyesno', return_value=True):
-                for request in ('Use soft daylight.', 'Use softer shadows.'):
+                for device, request in [('NVIDIA (CUDA)', 'Use soft daylight.'), ('CPU', 'Use softer shadows.')]:
+                    dialog.device.set(device)
+                    dialog.device.event_generate('<<ComboboxSelected>>')
+                    assert ui.active_compute == image_device and app.read_settings()['assistant_device'] == device
                     dialog.brief.insert('1.0', request)
                     dialog.send.invoke()
+                    assert dialog.device.instate(['disabled'])
                     finish(ui, dialog)
                 assert prompts[1]['current_prompt'] == 'Keep the cyclist. Use soft daylight.'
                 assert prompts[1]['previous_request'] == 'Use soft daylight.'
@@ -70,9 +101,13 @@ with TemporaryDirectory() as temp, patch.object(app, 'SETTINGS', Path(temp) / 's
                 dialog.apply.invoke()
                 assert ui.prompt.get('1.0','end-1c') == 'Keep the cyclist. Use softer shadows.'
                 assert ui.action is None
+            with patch.object(app, 'nvidia_driver_available', return_value=False):
+                ui.open_assistant()
+                assert tuple(ui.assistant.device['values']) == ('CPU',)
+                ui.assistant.close()
             ui.method.set(app.translate(app.METHODS[UPSCALING]))
             ui.choose_method()
-            assert not ui.prompt_actions.winfo_ismapped()
+            assert not ui.prompt_header.winfo_ismapped()
             ui.open_assistant()
             assert not ui.assistant.winfo_exists()
     finally:

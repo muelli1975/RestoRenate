@@ -92,18 +92,8 @@ def apply_theme(window):
               arrowcolor=[('disabled', DISABLED)])
     for input_style in ('Input.TButton', 'Input.Primary.TButton', 'Input.TMenubutton'):
         style.configure(input_style, padding=(5, 2))
+    style.configure('Prompt.Input.TMenubutton', width=0, padding=(2, 2))
     style.configure('Method.Input.TMenubutton', background=PANEL_BG, anchor='w', padding=(5, 1, 5, 2))
-    flat_menu_layout = [
-        ('Menubutton.border', {'sticky': 'nswe', 'children': [
-            ('Menubutton.padding', {'sticky': 'nswe', 'children': [
-                ('Menubutton.label', {'sticky': 'nswe'}),
-            ]}),
-        ]}),
-    ]
-    style.layout('Prompt.TMenubutton', flat_menu_layout)
-    style.configure('Prompt.TMenubutton', borderwidth=1, relief='raised', padding=(9, 2))
-    style.map('Prompt.TMenubutton', bordercolor=[('active', GOLD)],
-              darkcolor=[('active', GOLD)], lightcolor=[('active', GOLD)])
     style.configure('TEntry', fieldbackground=SECONDARY_BG, foreground=TEXT, insertcolor=TEXT)
     style.map('TEntry', fieldbackground=[('disabled', SECONDARY_BG), ('readonly', SECONDARY_BG)],
               foreground=[('disabled', DISABLED), ('readonly', TEXT)])

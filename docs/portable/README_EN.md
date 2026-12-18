@@ -1,6 +1,6 @@
 # RestoRenate 1.7 · Windows test build
 
-In the Windows test build, open **Prompt → Prompt assistant …** for an image-editing method. Describe the change, review the English draft and choose **Apply prompt**. Follow-up requests revise the draft. Image processing starts with the usual Start button. Qwen3.5-4B is the default, with Gemma 4 E4B and a local GGUF file as alternatives. The assistant uses text only. Models and llama.cpp download on first use.
+In the Windows test build, open **Prompt assistant …** above the right side of the prompt field for an image-editing method. Describe the change, review the English draft and choose **Apply prompt**. Follow-up requests revise the draft. Image processing starts with the usual Start button. Qwen3.5-4B is the default, with Gemma 4 E4B and a local GGUF file available in the Language model menu (“Open GGUF file …”). The Device selector uses its own setting for CPU or, on a compatible NVIDIA system, NVIDIA (CUDA). The assistant uses text only. Models and llama.cpp download on first use.
 
 **1.6** · Resize only calculates the target for each image after cropping and rotation. Smaller images are enlarged with the selected upscaler, larger images are reduced with Lanczos, and images at the target size are saved directly.
 
@@ -51,8 +51,8 @@ image 1. In Fibo prompts, use the placeholders `<image_1>` and `<image_2>`.
 
 In the Presets menu, “Reset all settings …” restores application defaults, including settings for every model and compute device. After confirmation the window reopens with the initial settings. Custom presets, saved prompts, images and installed models are kept.
 
-“Prompt” beside “Save prompt …” opens the existing categories
-above the button. Choosing a snippet appends an English sentence. Right-click
+The active prompt name appears beside the Prompt menu above the text field.
+The menu contains built-in and saved prompts and the categories under “Prompt snippets”. Choosing a snippet appends an English sentence. Right-click
 the field for text editing commands. “Save prompt …” adds the current text
 to the shared prompt list. “General-purpose restoration” is the default for
 new settings. The current prompt carries over when switching

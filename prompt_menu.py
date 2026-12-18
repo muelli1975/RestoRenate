@@ -153,17 +153,14 @@ EDIT_ACTIONS = (
 
 
 class PromptMenu:
-    def __init__(self, field, snippets_button, colors, language, assistant=None):
+    def __init__(self, field, button, colors, language):
         self.field = field
         menu = self.menu = tk.Menu(field, **colors)
         for _, _, event in EDIT_ACTIONS:
             menu.add_command(command=lambda event=event: field.event_generate(event))
         menu.add_command(command=lambda: field.tag_add('sel', '1.0', 'end-1c'))
-        blocks = self.blocks = tk.Menu(snippets_button, **colors)
-        self.assistant = assistant
-        if assistant:
-            blocks.add_command(command=assistant)
-            blocks.add_separator()
+        self.root = tk.Menu(button, **colors)
+        blocks = self.blocks = tk.Menu(self.root, **colors)
         self.categories = []
         for _, _, entries in CATEGORIES:
             category = tk.Menu(blocks, **colors)
@@ -172,7 +169,7 @@ class PromptMenu:
             blocks.add_cascade(menu=category)
             self.categories.append(category)
         self.set_language(language)
-        snippets_button.configure(menu=blocks)
+        button.configure(menu=self.root)
         field.bind('<Button-3>', self.popup)
         field.bind('<Shift-F10>', self.popup_at_cursor)
 
@@ -181,9 +178,7 @@ class PromptMenu:
         for index, action in enumerate(EDIT_ACTIONS):
             self.menu.entryconfigure(index, label=action[column])
         self.menu.entryconfigure('end', label=('Alles auswählen', 'Select all')[column])
-        if self.assistant:
-            self.blocks.entryconfigure(0, label=('Prompt-Assistent …', 'Prompt assistant …')[column])
-        for index, (category, labels) in enumerate(zip(self.categories, CATEGORIES), start=2 if self.assistant else 0):
+        for index, (category, labels) in enumerate(zip(self.categories, CATEGORIES)):
             self.blocks.entryconfigure(index, label=labels[column])
             for item, entry in enumerate(labels[2]):
                 category.entryconfigure(item, label=entry[column])

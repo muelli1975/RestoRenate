@@ -1,6 +1,6 @@
 # RestoRenate 1.7 · Windows-Testbuild
 
-Im Windows-Testbuild öffnet **Prompt → Prompt-Assistent …** die lokale Schreibhilfe bei Verfahren mit Texteingabe. Die gewünschte Änderung beschreiben, den englischen Entwurf prüfen und **Prompt übernehmen** wählen. Rückfragen können den Entwurf verfeinern. Die Bildbearbeitung beginnt über „Start“. Neben Qwen3.5-4B als Standard stehen Gemma 4 E4B und eigene GGUF-Dateien zur Wahl. Der Assistent erhält nur Text. Modelle und llama.cpp werden bei Bedarf heruntergeladen.
+Im Windows-Testbuild öffnet **Prompt-Assistenz …** rechts über dem Promptfeld die lokale Schreibhilfe bei Verfahren mit Texteingabe. Die gewünschte Änderung beschreiben, den englischen Entwurf prüfen und **Prompt übernehmen** wählen. Rückfragen können den Entwurf verfeinern. Die Bildbearbeitung beginnt über „Start“. Neben Qwen3.5-4B als Standard stehen Gemma 4 E4B und eigene GGUF-Dateien im Menü „Sprachmodell“ zur Wahl („GGUF-Datei öffnen …“). Unter „Gerät“ lässt sich unabhängig von der Bildbearbeitung CPU oder bei erkannter NVIDIA-Grafikkarte auch NVIDIA (CUDA) wählen. Der Assistent erhält nur Text. Modelle und llama.cpp werden bei Bedarf heruntergeladen.
 
 **1.6** · „Nur skalieren“ berechnet die Zielgröße für jedes Bild nach Beschnitt und Drehung. Kleinere Bilder werden mit dem gewählten Upscaler vergrößert, größere mit Lanczos verkleinert. Bilder in Zielgröße werden direkt gespeichert.
 

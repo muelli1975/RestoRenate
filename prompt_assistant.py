@@ -9,12 +9,13 @@ import app_dialogs as dialogs
 from assistant_backend import MODELS, assets, generate, local_gguf
 from language import translate as tr
 from methods import FIBO2_TURBO, TWO_IMAGE_METHODS
+from portable_paths import ROOT
 from portable_setup import NVIDIA, Setup, file_size
-from theme import BORDER, GOLD_LIGHT, PANEL_BG, SECONDARY_BG, TEXT
+from theme import BORDER, GOLD_LIGHT, HOVER_BG, PANEL_BG, SECONDARY_BG, TEXT, attach_tooltip
 
 
 class PromptAssistant(tk.Toplevel):
-    def __init__(self, app):
+    def __init__(self, app, *, has_cuda):
         super().__init__(app.window, bg=PANEL_BG)
         self.withdraw()
         self.app = app
@@ -35,13 +36,24 @@ class PromptAssistant(tk.Toplevel):
         self.rowconfigure(4, weight=1)
         top = tk.Frame(self, bg=PANEL_BG)
         top.grid(row=0, column=0, sticky='ew', padx=12, pady=(10, 4))
-        top.columnconfigure(0, weight=1)
-        self.model = ttk.Combobox(top, state='readonly')
-        self.model.grid(row=0, column=0, sticky='ew', padx=(0, 6))
-        self.model.bind('<<ComboboxSelected>>', self.select_model)
-        self.file_button = ttk.Button(top, text=tr('GGUF auswählen …'), command=self.browse)
-        self.file_button.grid(row=0, column=1)
+        top.columnconfigure(1, weight=1)
+        tk.Label(top, text=tr('Sprachmodell'), bg=PANEL_BG, fg=TEXT).grid(row=0, column=0, padx=(0, 5))
+        self.model_label = tk.StringVar(self)
+        self.model = ttk.Menubutton(top, style='Input.TMenubutton', textvariable=self.model_label, width=1)
+        self.model.grid(row=0, column=1, sticky='ew')
+        self.model_menu = tk.Menu(self.model, tearoff=False, background=SECONDARY_BG, foreground=TEXT,
+                                  activebackground=HOVER_BG, activeforeground=TEXT)
+        self.model.configure(menu=self.model_menu)
+        self.model_choice = tk.StringVar(self)
         self.update_models()
+        attach_tooltip(self.model, self.model_label.get)
+        tk.Label(top, text=tr('Gerät'), bg=PANEL_BG, fg=TEXT).grid(row=0, column=2, padx=(12, 5))
+        devices = ('NVIDIA (CUDA)', 'CPU') if has_cuda else ('CPU',)
+        saved_device = app.config.get('assistant_device')
+        self.device = ttk.Combobox(top, values=devices, width=14, state='readonly')
+        self.device.set(saved_device if saved_device in devices else devices[0])
+        self.device.grid(row=0, column=3, sticky='e')
+        self.device.bind('<<ComboboxSelected>>', self.select_device)
         self.draft = self.editor(1, tr('Bearbeitungsprompt'), 6)
         self.draft.insert('1.0', self.original)
         self.brief = self.editor(3, tr('Gewünschte Änderung'), 3)
@@ -79,28 +91,49 @@ class PromptAssistant(tk.Toplevel):
         return field
 
     def update_models(self):
-        names = [tr('Qwen3.5-4B · Standard'), MODELS['gemma']]
+        names = {'qwen': tr('Qwen3.5-4B · Standard'), 'gemma': MODELS['gemma']}
         if self.custom:
-            names.append(Path(self.custom).name)
-        self.model.configure(values=names)
-        self.model.current(('qwen', 'gemma', 'custom').index(self.key))
+            names['custom'] = Path(self.custom).name
+        self.model_label.set(names[self.key])
+        self.model_choice.set(self.key)
+        menu = self.model_menu
+        menu.delete(0, 'end')
+        for key, name in names.items():
+            menu.add_radiobutton(label=name, value=key, variable=self.model_choice,
+                                 command=lambda key=key: self.select_model(key))
+        menu.add_separator()
+        if self.custom:
+            menu.add_command(label=tr('Eigene GGUF aus der Liste entfernen'), command=self.forget_custom)
+        menu.add_command(label=tr('GGUF-Datei öffnen …'), command=self.browse)
 
-    def select_model(self, event=None):
-        self.key = ('qwen', 'gemma', 'custom')[self.model.current()]
+    def select_model(self, key, path=None):
+        if key == 'custom':
+            try:
+                self.custom = str(local_gguf(path or self.custom))
+            except (OSError, ValueError) as exc:
+                self.model_choice.set(self.key)
+                dialogs.showerror(self.title(), str(exc), parent=self)
+                return
+        self.key = key
+        self.update_models()
         self.app.config.update(assistant_model=self.key, assistant_gguf=self.custom)
         self.app.save_settings()
 
+    def forget_custom(self):
+        self.custom = ''
+        self.select_model('qwen' if self.key == 'custom' else self.key)
+
     def browse(self):
-        name = filedialog.askopenfilename(parent=self, filetypes=[('GGUF', '*.gguf')])
+        current = Path(self.custom).parent if self.custom else None
+        name = filedialog.askopenfilename(parent=self, title=tr('GGUF-Datei öffnen …'),
+                                          initialdir=current if current and current.is_dir() else ROOT,
+                                          filetypes=[('GGUF', '*.gguf'), (tr('Alle Dateien'), '*')])
         if name:
-            try:
-                self.custom = str(local_gguf(name))
-            except (OSError, ValueError) as exc:
-                dialogs.showerror(self.title(), str(exc), parent=self)
-                return
-            self.key = 'custom'
-            self.update_models()
-            self.select_model()
+            self.select_model('custom', name)
+
+    def select_device(self, _event):
+        self.app.config['assistant_device'] = self.device.get()
+        self.app.save_settings()
 
     def enter(self, event):
         if not self.busy:
@@ -128,7 +161,7 @@ class PromptAssistant(tk.Toplevel):
             self.events.put(('status', f'{phase} · {name} · {current/1e6:.0f}/{total/1e6:.0f} MB'))
         setup = Setup(notify=lambda msg:self.events.put(('status',msg)),
                       transfer=transfer, cancelled=self.cancel.is_set)
-        cuda = app.active_compute == NVIDIA
+        cuda = self.device.get() == 'NVIDIA (CUDA)'
         model, runtime = assets(self.key, cuda)
         files = ([model] if model else []) + runtime
         remaining = 0
@@ -145,7 +178,7 @@ class PromptAssistant(tk.Toplevel):
         self.controls()
         def work():
             try:
-                if cuda:
+                if cuda and app.active_compute == NVIDIA:
                     app.backend.close()
                 result = generate(setup, self.key, self.custom, cuda, context, self.cancel)
                 self.events.put(('result', (brief, result)))
@@ -156,9 +189,9 @@ class PromptAssistant(tk.Toplevel):
 
     def controls(self):
         state = 'disabled' if self.busy else 'normal'
-        for widget in (self.file_button, self.apply, self.draft, self.brief):
+        for widget in (self.model, self.apply, self.draft, self.brief):
             widget.configure(state=state)
-        self.model.configure(state='disabled' if self.busy else 'readonly')
+        self.device.configure(state='disabled' if self.busy else 'readonly')
         self.send.configure(text=tr('Abbrechen' if self.busy else 'Entwurf erstellen'))
 
     def poll(self):

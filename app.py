@@ -36,7 +36,7 @@ from portable_setup import (AMD, COMPUTE_DEVICES, CPU, DEFAULT_COMPUTE, GPU_HINT
 from nunchaku_setup import NUNCHAKU_CAPABILITIES, NUNCHAKU_GPU_REQUIRED
 from preload_models import PreloadProgress, choose_preloads, format_download_size, preload_label
 from methods import (CLEARREALITY, COLORIZATION_METHODS, COLORIZATION_NAMES, CPU_METHODS, DDCOLOR, DEFAULT_METHOD, LANCZOS,
-                     METHODS, METHOD_MENU_SECTIONS, MICROSOFT, NATIVE_METHODS, NO_PROMPT, QWEN2509_NUNCHAKU,
+                     METHODS, METHOD_MENU_SECTIONS, MICROSOFT, NO_PROMPT, QWEN2509_NUNCHAKU,
                      TWO_IMAGE_METHODS, UPSCALE_MENU_SECTIONS, UPSCALERS, UPSCALING, VOSR2, KANDINSKY,
                      available_methods, resolve_upscaler, uses_comfy)
 from sizes import (CUSTOM_SIZES, MAX_SIDE, NO_RESCALE, SIZE_CHOICES, ULTRA_HD, method_size,
@@ -585,37 +585,36 @@ class Application:
         self.method_widget.configure(menu=self.method_menu)
         self.controls.append(self.method_widget)
         self.refresh_method_menu()
-        self.prompt_heading = tk.StringVar(value='Prompt')
-        self.prompt_heading_widget = tk.Label(left, textvariable=self.prompt_heading, bg=PANEL, fg=INK, anchor='w',
-                                              font=('Segoe UI', 10, 'bold'))
-        self.prompt_heading_widget.grid(row=10, column=0, sticky='ew', pady=(6, 2))
+        self.restoration_heading = self.labelled(
+            tk.Label, left, 'Restaurierung', bg=PANEL, fg=INK, anchor='w', font=('Segoe UI', 10, 'bold'),
+        )
+        self.restoration_heading.grid(row=10, column=0, sticky='ew', pady=(6, 2))
+        self.prompt_header = tk.Frame(left, bg=PANEL)
+        self.prompt_header.grid(row=10, column=0, sticky='ew', pady=(6, 2))
+        self.prompt_header.columnconfigure(1, weight=1)
+        self.prompt_button = ttk.Menubutton(self.prompt_header, text='Prompt', style='Prompt.Input.TMenubutton',
+                                            takefocus=True)
+        self.prompt_button.grid(row=0, column=0, sticky='w')
+        self.preset_caption = FittedCaption(self.prompt_header, self.preset, bg=PANEL, fg=INK, anchor='w')
+        self.preset_caption.grid(row=0, column=1, sticky='ew', padx=6)
+        attach_tooltip(self.preset_caption, self.preset.get)
+        if sys.platform == 'win32':
+            self.assistant_button = button(self.prompt_header, 'Prompt-Assistenz …', self.open_assistant, width=-1)
+            self.assistant_button.grid(row=0, column=2, sticky='e')
         prompt_frame = tk.Frame(left, bg=PANEL)
         prompt_frame.grid(row=11, column=0, sticky='nsew')
         prompt_frame.grid_columnconfigure(0, weight=1)
-        prompt_frame.grid_rowconfigure(1, weight=1)
-        self.preset_widget = ttk.Combobox(prompt_frame, textvariable=self.preset, state='readonly',
-                                          values=self.preset_names())
-        self.preset_widget.grid(row=0, column=0, sticky='ew', pady=(0, 4))
-        self.preset_widget.bind('<<ComboboxSelected>>', self.choose_preset)
+        prompt_frame.grid_rowconfigure(0, weight=1)
         self.prompt = tk.Text(prompt_frame, height=2 if self.compact_window else 3, wrap='word', bg=SECONDARY_BG, fg=INK, insertbackground=INK,
                               selectbackground=HOVER_BG, selectforeground=INK, relief='flat', highlightthickness=1,
                               highlightbackground=BORDER, highlightcolor=GOLD_LIGHT,
                               padx=7, pady=6, font=('Segoe UI', 10), undo=True)
-        self.prompt.grid(row=1, column=0, sticky='nsew')
-        self.prompt_actions = tk.Frame(left, bg=PANEL)
-        self.prompt_actions.grid(row=12, column=0, sticky='ew', pady=(5, 0))
-        self.snippets_button = self.labelled(
-            ttk.Menubutton, self.prompt_actions, 'Prompt' if sys.platform == 'win32' else 'Satzbausteine', direction='above', style='Prompt.TMenubutton',
-        )
-        self.snippets_button.pack(side='left', padx=(0, 6))
-        self.prompt_menu = PromptMenu(self.prompt, self.snippets_button, menu_colors, self.language,
-                                      self.open_assistant if sys.platform == 'win32' else None)
-        self.save_prompt_button = self.labelled(
-            ttk.Button, self.prompt_actions, 'Prompt speichern …', command=self.save_preset, style='Input.TButton',
-        )
-        self.save_prompt_button.pack(side='left')
+        self.prompt.grid(row=0, column=0, sticky='nsew')
+        self.prompt_menu = PromptMenu(self.prompt, self.prompt_button, menu_colors, self.language)
+        self.prompt_menu.root.configure(postcommand=self.refresh_prompt_menu)
+        self.refresh_preset_names()
         self.microsoft_options = tk.Frame(prompt_frame, bg=PANEL)
-        self.microsoft_options.grid(row=0, column=0, rowspan=2, sticky='new')
+        self.microsoft_options.grid(row=0, column=0, sticky='new')
         scratches = self.labelled(checkbox, self.microsoft_options, 'Kratzer reparieren', variable=self.scratches)
         scratches.pack(anchor='w', pady=(0, 4))
         faces = self.labelled(checkbox, self.microsoft_options, 'Gesichter verbessern',
@@ -1508,7 +1507,7 @@ class Application:
     def presets(self):
         return {**PRESETS, **self.custom}
 
-    def preset_names(self):
+    def refresh_preset_names(self):
         self.preset_labels = {name: translate(name) for name in PRESETS}
         reserved = {*self.preset_labels.values(), translate('Eigener Text')}
         for name in self.custom:
@@ -1522,7 +1521,6 @@ class Application:
             self.preset_labels[name] = label
             reserved.add(label)
         self.preset_ids = {label: name for name, label in self.preset_labels.items()}
-        return list(self.preset_ids)
 
     def preset_key(self):
         return self.preset_ids.get(self.preset.get(), 'Eigener Text')
@@ -1677,23 +1675,17 @@ class Application:
         self.update_second_image()
         self.stop_button.configure(text=self.stop_label())
         self.microsoft_options.grid_remove()
-        self.prompt_heading.set(translate('Restaurierung') if method == MICROSOFT else 'Prompt')
-        if method in NATIVE_METHODS:
-            self.prompt_heading_widget.grid_remove()
-        else:
-            self.prompt_heading_widget.grid()
+        self.restoration_heading.grid_remove()
         if method in NO_PROMPT:
             if method == MICROSOFT:
+                self.restoration_heading.grid()
                 self.update_microsoft_colorization()
                 self.microsoft_options.grid()
-            for widget in (self.preset_widget, self.prompt, self.variant_row, self.seed_row, self.seed_actions):
+            for widget in (self.prompt_header, self.prompt, self.variant_row, self.seed_row, self.seed_actions):
                 widget.grid_remove()
-            self.prompt_actions.grid_remove()
             return
-        for widget in (self.preset_widget, self.prompt, self.variant_row, self.seed_row, self.seed_actions):
+        for widget in (self.prompt_header, self.prompt, self.variant_row, self.seed_row, self.seed_actions):
             widget.grid()
-        self.prompt_actions.grid()
-        self.preset_widget.configure(values=self.preset_names())
         saved_prompt = self.draft.get('prompt')
         saved_preset = self.draft.get('preset')
         if isinstance(saved_prompt, str):
@@ -1725,9 +1717,19 @@ class Application:
         if self.assistant is not None and self.assistant.winfo_exists():
             self.assistant.lift()
             return
-        self.assistant = PromptAssistant(self)
+        self.assistant = PromptAssistant(self, has_cuda=nvidia_driver_available())
 
-    def choose_preset(self, event=None):
+    def refresh_prompt_menu(self):
+        menu = self.prompt_menu.root
+        menu.delete(0, 'end')
+        menu.add_cascade(label=translate('Satzbausteine'), menu=self.prompt_menu.blocks)
+        menu.add_separator()
+        for label in self.preset_ids:
+            menu.add_radiobutton(label=label, variable=self.preset, value=label, command=self.choose_preset)
+        menu.add_separator()
+        menu.add_command(label=translate('Prompt speichern …'), command=self.save_preset)
+
+    def choose_preset(self):
         value = self.presets.get(self.preset_key())
         if value is not None:
             self.prompt.delete('1.0', 'end')
@@ -1745,7 +1747,7 @@ class Application:
 
     def leave_editor_on_click(self, event):
         focused = self.window.focus_get()
-        if focused is self.prompt and event.widget not in (self.prompt, self.snippets_button):
+        if focused is self.prompt and event.widget not in (self.prompt, self.prompt_button):
             self.window.focus_set()
         elif focused in (self.variant_widget, self.seed_entry) and event.widget is not focused:
             self.window.focus_set()
@@ -1775,7 +1777,7 @@ class Application:
         if not self.change_preset_file('prompts', '.txt', name, value, self.custom):
             return
         self.custom[name] = value
-        self.preset_widget.configure(values=self.preset_names())
+        self.refresh_preset_names()
         self.preset.set(self.preset_labels[name])
         self.draft = {'prompt': value, 'preset': name}
         if self.save_settings() and self.action is None:
@@ -2012,7 +2014,7 @@ class Application:
                     variants=str(self.variant_count),
                     scratches=self.scratches.get(), faces=self.faces.get(),
                     lut={'strength': self.look_controls.look().strength}, **self.microsoft_colorization_settings())
-        for key in ('assistant_model', 'assistant_gguf'):
+        for key in ('assistant_model', 'assistant_gguf', 'assistant_device'):
             if self.config.get(key):
                 data[key] = self.config[key]
         stage = SETTINGS.with_suffix('.tmp')
@@ -2611,8 +2613,7 @@ class Application:
         self.refresh_method_menu()
         self.refresh_upscale_menu()
         self.refresh_processing_menu()
-        self.prompt_heading.set(translate('Restaurierung') if self.current_method == MICROSOFT else 'Prompt')
-        self.preset_widget.configure(values=self.preset_names())
+        self.refresh_preset_names()
         self.preset.set(self.preset_labels.get(preset, translate(preset)))
         self.size_ids = {translate(choice): choice for choice in SIZE_CHOICES}
         self.size.set(translate(size))

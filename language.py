@@ -37,7 +37,11 @@ def translate(message, *values):
 ENGLISH = {
     'Prompt-Assistent': 'Prompt assistant',
     'Qwen3.5-4B · Standard': 'Qwen3.5-4B · Default',
-    'GGUF auswählen …': 'Choose GGUF …',
+    'Prompt-Assistenz …': 'Prompt assistant …',
+    'Gerät': 'Device',
+    'Sprachmodell': 'Language model',
+    'GGUF-Datei öffnen …': 'Open GGUF file …',
+    'Eigene GGUF aus der Liste entfernen': 'Remove custom GGUF from list',
     'Bearbeitungsprompt': 'Editing prompt',
     'Gewünschte Änderung': 'Requested change',
     'Entwurf erstellen': 'Create draft',
