@@ -1,0 +1,22 @@
+"""Live Windows CPU test of the pinned runtime and shipped model definitions."""
+from pathlib import Path
+import sys
+from threading import Event
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from portable_setup import Setup
+from assistant_backend import generate
+
+if __name__ == '__main__':
+    cancel = Event()
+    setup = Setup()
+    key = sys.argv[1]
+    context = dict(method='Fibo2-Edit', image_1_available=True, image_2_available=False,
+                   current_prompt='', request='Mach den Hintergrund blau und behalte die rote Jacke.')
+    draft = generate(setup, key, '', False, context, cancel)
+    print(key, draft, flush=True)
+    assert 'blue' in draft.lower() and 'red' in draft.lower()
+    context.update(current_prompt=draft, previous_request=context['request'],
+                   request='Ändere die Hintergrundfarbe zu Grün. Die rote Jacke soll bleiben.')
+    updated = generate(setup, key, '', False, context, cancel)
+    print(key, updated, flush=True)
+    assert 'green' in updated.lower() and 'red' in updated.lower()

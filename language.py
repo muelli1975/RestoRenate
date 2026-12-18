@@ -35,6 +35,25 @@ def translate(message, *values):
 
 
 ENGLISH = {
+    'Prompt-Assistent': 'Prompt assistant',
+    'Qwen3.5-4B · Standard': 'Qwen3.5-4B · Default',
+    'GGUF auswählen …': 'Choose GGUF …',
+    'Bearbeitungsprompt': 'Editing prompt',
+    'Gewünschte Änderung': 'Requested change',
+    'Entwurf erstellen': 'Create draft',
+    'Prompt übernehmen': 'Apply prompt',
+    'Für die Prompt-Assistenz {0:.0f} MB herunterladen?': 'Download {0:.0f} MB for the prompt assistant?',
+    'Ungültige GGUF-Datei: {0}': 'Invalid GGUF file: {0}',
+    'Sprachmodell konnte nicht geladen werden. Details in logs/prompt-assistant.log.': 'Could not load the language model. See logs/prompt-assistant.log for details.',
+    'Zeitüberschreitung beim Laden des Sprachmodells.': 'Loading the language model timed out.',
+    'Sprachmodell wird geladen …': 'Loading language model …',
+    'Entwurf wird erstellt …': 'Creating draft …',
+    'Sprachmodell wird vorbereitet …': 'Preparing language model …',
+    'Der Entwurf ist unvollständig. Bitte die Anfrage kürzen.': 'The draft is incomplete. Please shorten the request.',
+    'Das Sprachmodell hat keinen Entwurf geliefert.': 'The language model returned an empty draft.',
+    'Enter / Umschalt + Enter': 'Enter / Shift + Enter',
+    'Im Prompt-Assistenten: Entwurf erstellen / neue Zeile': 'In the prompt assistant: create a draft / insert a new line',
+    'Abgebrochen': 'Cancelled',
     'Der Upscaler in diesem Preset ist nicht verfügbar. Für diese Anwendung „{0}“ verwenden?':
         'The upscaler in this preset is unavailable. Use “{0}” this time?',
     'Direkt speichern': 'Save directly',

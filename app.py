@@ -44,6 +44,7 @@ from sizes import (CUSTOM_SIZES, MAX_SIDE, NO_RESCALE, SIZE_CHOICES, ULTRA_HD, m
 from photo_colors import Colorizer
 from progress_track import ProgressTrack
 from prompt_menu import PromptMenu
+from prompt_assistant import PromptAssistant
 from selection_menu import SelectionMenu
 from model_hints import ModelHints
 from theme import (APP_BG as BG, PANEL_BG as PANEL, SECONDARY_BG, HOVER_BG, BORDER,
@@ -288,6 +289,7 @@ class Application:
         self.window = window
         sample = ROOT / 'test' / '1898_Houdini_Harry.jpg'
         show_sample = not SETTINGS.exists() and sample.is_file()
+        self.assistant = None
         self.config = read_settings()
         self.language = configure_language(self.config.get('language'))
         self.window.title(f'{APP_NAME} – {APP_VERSION}')
@@ -603,10 +605,11 @@ class Application:
         self.prompt_actions = tk.Frame(left, bg=PANEL)
         self.prompt_actions.grid(row=12, column=0, sticky='ew', pady=(5, 0))
         self.snippets_button = self.labelled(
-            ttk.Menubutton, self.prompt_actions, 'Satzbausteine', direction='above', style='Prompt.TMenubutton',
+            ttk.Menubutton, self.prompt_actions, 'Prompt' if sys.platform == 'win32' else 'Satzbausteine', direction='above', style='Prompt.TMenubutton',
         )
         self.snippets_button.pack(side='left', padx=(0, 6))
-        self.prompt_menu = PromptMenu(self.prompt, self.snippets_button, menu_colors, self.language)
+        self.prompt_menu = PromptMenu(self.prompt, self.snippets_button, menu_colors, self.language,
+                                      self.open_assistant if sys.platform == 'win32' else None)
         self.save_prompt_button = self.labelled(
             ttk.Button, self.prompt_actions, 'Prompt speichern …', command=self.save_preset, style='Input.TButton',
         )
@@ -1716,6 +1719,14 @@ class Application:
         self.check_ready()
         self.save_settings()
 
+    def open_assistant(self):
+        if self.action or self.closing or self.current_method in NO_PROMPT:
+            return
+        if self.assistant is not None and self.assistant.winfo_exists():
+            self.assistant.lift()
+            return
+        self.assistant = PromptAssistant(self)
+
     def choose_preset(self, event=None):
         value = self.presets.get(self.preset_key())
         if value is not None:
@@ -2001,6 +2012,9 @@ class Application:
                     variants=str(self.variant_count),
                     scratches=self.scratches.get(), faces=self.faces.get(),
                     lut={'strength': self.look_controls.look().strength}, **self.microsoft_colorization_settings())
+        for key in ('assistant_model', 'assistant_gguf'):
+            if self.config.get(key):
+                data[key] = self.config[key]
         stage = SETTINGS.with_suffix('.tmp')
         try:
             SETTINGS.parent.mkdir(parents=True, exist_ok=True)
@@ -2618,6 +2632,11 @@ class Application:
         self.save_settings()
 
     def close(self):
+        if self.assistant is not None and self.assistant.winfo_exists():
+            self.assistant.close()
+            if self.assistant.winfo_exists():
+                self.window.after(150, self.close)
+                return
         if self.closing:
             return
         if self.action or self.preload_cancelled is not None:

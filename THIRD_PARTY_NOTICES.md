@@ -2,6 +2,10 @@
 
 RestoRenate’s application code is covered by the [MIT license](LICENSE). Each portable package has a copy of this index tailored to the files it contains, including its Python dependencies, tools and bundled model weights.
 
+## Optional Windows prompt assistant
+
+The assistant downloads its runtime and models on demand. The model menu uses [Qwen3.5-4B Q4_K_M](https://huggingface.co/lmstudio-community/Qwen3.5-4B-GGUF) and [Gemma 4 E4B QAT Q4_0](https://huggingface.co/google/gemma-4-E4B-it-qat-q4_0-gguf). The Windows CPU and CUDA binaries come from [llama.cpp b13171](https://github.com/ggml-org/llama.cpp/releases/tag/b13171). Runtime notices from the downloaded archives are kept alongside the local executable.
+
 ## Source and media
 
 | Component | Source | License or credits |

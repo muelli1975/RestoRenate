@@ -70,7 +70,7 @@ def build(base, output, platform, smoke_dir, base_sha256=None):
         code = package / '_internal'
         for path in ROOT.glob('*.py'):
             shutil.copy2(path, code / path.name)
-        for name in ('constraints-comfy-unix.txt', 'download_manifest.json', 'method_downloads.json',
+        for name in ('constraints-comfy-unix.txt', 'download_manifest.json', 'method_downloads.json', 'assistant_downloads.json',
                      'exiftool_restorenate.config'):
             shutil.copy2(ROOT / name, code / name)
         for name in ('README.md', 'README_DE_EN.txt'):

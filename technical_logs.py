@@ -9,7 +9,7 @@ import time
 MAX_LOG_BYTES = 2 * 1024 * 1024
 BACKUP_COUNT = 2
 MAX_LOG_AGE = 30 * 24 * 60 * 60
-TECHNICAL_LOG_NAMES = ('application.log', 'backend.log', 'setup.log', 'launcher_error.log')
+TECHNICAL_LOG_NAMES = ('application.log', 'backend.log', 'setup.log', 'launcher_error.log', 'prompt-assistant.log')
 _log_lock = Lock()
 
 

@@ -302,6 +302,7 @@ GUIDE_COLUMNS = (
             ('Strg + 0 / Esc / Doppelklick ins Bild', 'Ansicht einpassen'),
             ('Bild auf / Bild ab', 'Vorheriges / nächstes Ergebnis'),
             ('F1', 'Bedienhilfe öffnen oder schließen'),
+            ('Enter / Umschalt + Enter', 'Im Prompt-Assistenten: Entwurf erstellen / neue Zeile'),
         )),
         ('LUT', (
             ('C', 'LUT ein-/ausschalten'),

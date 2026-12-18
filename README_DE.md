@@ -1,4 +1,6 @@
-# RestoRenate 1.6
+# RestoRenate 1.7 · Windows-Testbuild
+
+Im Windows-Testbuild öffnet **Prompt → Prompt-Assistent …** die lokale Schreibhilfe bei Verfahren mit Texteingabe. Die gewünschte Änderung beschreiben, den englischen Entwurf prüfen und **Prompt übernehmen** wählen. Rückfragen können den Entwurf verfeinern. Die Bildbearbeitung beginnt über „Start“. Neben Qwen3.5-4B als Standard stehen Gemma 4 E4B und eigene GGUF-Dateien zur Wahl. Der Assistent erhält nur Text. Modelle und llama.cpp werden bei Bedarf heruntergeladen.
 
 **1.6** · „Nur skalieren“ berechnet die Zielgröße für jedes Bild nach Beschnitt und Drehung. Kleinere Bilder werden mit dem gewählten Upscaler vergrößert, größere mit Lanczos verkleinert. Bilder in Zielgröße werden direkt gespeichert.
 

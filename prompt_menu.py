@@ -153,13 +153,17 @@ EDIT_ACTIONS = (
 
 
 class PromptMenu:
-    def __init__(self, field, snippets_button, colors, language):
+    def __init__(self, field, snippets_button, colors, language, assistant=None):
         self.field = field
         menu = self.menu = tk.Menu(field, **colors)
         for _, _, event in EDIT_ACTIONS:
             menu.add_command(command=lambda event=event: field.event_generate(event))
         menu.add_command(command=lambda: field.tag_add('sel', '1.0', 'end-1c'))
         blocks = self.blocks = tk.Menu(snippets_button, **colors)
+        self.assistant = assistant
+        if assistant:
+            blocks.add_command(command=assistant)
+            blocks.add_separator()
         self.categories = []
         for _, _, entries in CATEGORIES:
             category = tk.Menu(blocks, **colors)
@@ -177,7 +181,9 @@ class PromptMenu:
         for index, action in enumerate(EDIT_ACTIONS):
             self.menu.entryconfigure(index, label=action[column])
         self.menu.entryconfigure('end', label=('Alles auswählen', 'Select all')[column])
-        for index, (category, labels) in enumerate(zip(self.categories, CATEGORIES)):
+        if self.assistant:
+            self.blocks.entryconfigure(0, label=('Prompt-Assistent …', 'Prompt assistant …')[column])
+        for index, (category, labels) in enumerate(zip(self.categories, CATEGORIES), start=2 if self.assistant else 0):
             self.blocks.entryconfigure(index, label=labels[column])
             for item, entry in enumerate(labels[2]):
                 category.entryconfigure(item, label=entry[column])

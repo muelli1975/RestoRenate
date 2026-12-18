@@ -2,7 +2,7 @@ name: Build and test Windows x64
 
 on:
   push:
-    branches: [main, test/1.6-upscale]
+    branches: [test/1.7-prompt-assistant]
   pull_request:
   workflow_dispatch:
 
@@ -19,7 +19,7 @@ jobs:
     timeout-minutes: 15
     env:
       GH_TOKEN: ${{ github.token }}
-      RR_WINDOWS_ARCHIVE: RestoRenate_1.6_Windows_x64.zip
+      RR_WINDOWS_ARCHIVE: RestoRenate_1.7_Test_Windows_x64.zip
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -44,7 +44,7 @@ jobs:
         shell: pwsh
         run: |
           $root = (Resolve-Path 'dist/smoke/RestoRenate').Path
-          & ./tests/windows_exe.ps1 $root '1.6'
+          & ./tests/windows_exe.ps1 $root '1.7'
           & "$root/runtime/python/python.exe" -c "import sys; from pathlib import Path; sys.path.insert(0, 'dist/smoke/RestoRenate/_internal'); from portable_paths import ROOT; from portable_setup import Setup; assert (ROOT / 'assets/restorenate.ico').is_file(); assert Setup().root == ROOT"
           if ($LASTEXITCODE -ne 0) { throw 'Portable layout check failed' }
           $guides = @(Get-ChildItem -LiteralPath $root -File -Filter 'README*' | ForEach-Object Name | Sort-Object)
@@ -53,6 +53,8 @@ jobs:
           }
           & "$root/runtime/python/python.exe" tests/windows_controls.py $root
           if ($LASTEXITCODE -ne 0) { throw 'Windows control check failed' }
+          & "$root/runtime/python/python.exe" tests/prompt_assistant_ui.py $root
+          if ($LASTEXITCODE -ne 0) { throw 'Packaged prompt assistant checks failed' }
           & "$root/runtime/python/python.exe" tests/windows_startup.py $root
           if ($LASTEXITCODE -ne 0) { throw 'Windows startup check failed' }
           & "$root/runtime/python/python.exe" tests/lut_controls.py $root
@@ -76,9 +78,24 @@ jobs:
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         with:
-          name: RestoRenate_1.6_Windows_x64
+          name: RestoRenate_1.7_Test_Windows_x64
           retention-days: 7
           path: |
             dist/${{ env.RR_WINDOWS_ARCHIVE }}
             dist/SHA256SUMS.txt
           if-no-files-found: error
+  assistant-inference:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        model: [qwen, gemma]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install truststore
+      - name: Generate and revise an editing instruction with the selected GGUF
+        run: python tests/assistant_inference.py ${{ matrix.model }}
