@@ -251,6 +251,37 @@ class FittedCaption(tk.Label):
             self.configure(text=text)
 
 
+class ResetSettingsDialog(simpledialog.Dialog):
+    def body(self, master):
+        self.configure(background=PANEL)
+        master.configure(background=PANEL)
+        self.resizable(False, False)
+        first = translate('Alle Programmeinstellungen sowie die Vorgaben für jedes Modell und Rechengerät werden auf die Standardwerte zurückgesetzt. Anschließend öffnet sich das Programmfenster neu.')
+        second = translate('Ungespeicherte Eingaben werden verworfen. Eigene Presets, gespeicherte Prompts, Bilder und installierte Modelle bleiben erhalten.')
+        ttk.Label(master, text=f'{first}\n\n{second}', wraplength='300p', justify='left', background=PANEL).pack(padx=12, pady=(12, 4))
+
+    def buttonbox(self):
+        actions = tk.Frame(self, background=PANEL)
+        actions.pack(anchor='e', padx=17, pady=(4, 14))
+        cancel = ttk.Button(actions, name='cancel', text=translate('Abbrechen'), command=self.cancel)
+        reset = ttk.Button(actions, name='reset', text=translate('Alles zurücksetzen'), command=self.ok)
+        cancel.pack(side='left', padx=(0, 8))
+        reset.pack(side='left')
+        self.initial_focus = cancel
+        for button in (cancel, reset):
+            button.bind('<Return>', self.activate_button)
+            button.bind('<KP_Enter>', self.activate_button)
+        self.bind('<Escape>', self.cancel)
+
+    @staticmethod
+    def activate_button(event):
+        event.widget.invoke()
+        return 'break'
+
+    def apply(self):
+        self.result = True
+
+
 class Application:
     def __init__(self, window):
         self.window = window
@@ -1944,10 +1975,7 @@ class Application:
     def reset_settings(self):
         if not self.can_reset_settings():
             return
-        if not messagebox.askyesno(translate('Alle Einstellungen zurücksetzen'),
-                                   translate('Alle Programmeinstellungen zurücksetzen und für jedes Modell wieder die Modellvorgaben verwenden?'),
-                                   detail=translate('Das Programmfenster öffnet sich neu. Ungespeicherte Eingaben werden verworfen. Gespeicherte Presets, Prompts, Bilder und installierte Modelle bleiben erhalten.'),
-                                   default=messagebox.NO, parent=self.window):
+        if not ResetSettingsDialog(self.window, translate('Alle Einstellungen zurücksetzen?')).result:
             return
         try:
             SETTINGS.unlink(missing_ok=True)

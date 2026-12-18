@@ -828,15 +828,34 @@ def test_gui(root):
         assert gui.save_settings()
         copies = {p: p.read_bytes() for p in (root / 'presets').glob('*.json')}
         assert copies
-        for language in ('de', 'en'):
+        def dismiss(dialog):
+            cancel = dialog.initial_focus
+            reset = cancel.master.children['reset']
+            assert (dialog.title(), cancel.cget('text'), reset.cget('text')) == labels
+            if action == 'close':
+                dialog.tk.call(dialog.protocol('WM_DELETE_WINDOW'))
+            elif action == 'escape':
+                reset.focus_force()
+                dialog.update()
+                reset.event_generate('<Escape>')
+            elif action == 'enter':
+                cancel.focus_force()
+                dialog.update()
+                cancel.event_generate('<Return>')
+            else:
+                (reset if action == 'reset' else cancel).invoke()
+            assert not dialog.winfo_exists()
+
+        for language, labels in [('de', ('Alle Einstellungen zurücksetzen?', 'Abbrechen', 'Alles zurücksetzen')),
+                                 ('en', ('Reset all settings?', 'Cancel', 'Reset all'))]:
             gui.change_language(language)
-            label = gui.processing_menu.entrycget('end', 'label')
-            assert label == app.translate('Alle Einstellungen zurücksetzen …')
-        saved = app.SETTINGS.read_bytes()
-        with patch.object(app.messagebox, 'askyesno', return_value=False):
-            gui.processing_menu.invoke('end')
-        assert app.SETTINGS.read_bytes() == saved and gui.seed_value.get() == '8123'
-        with patch.object(app.messagebox, 'askyesno', return_value=True):
+            saved = app.SETTINGS.read_bytes()
+            for action in ('cancel', 'escape', 'close', 'enter'):
+                with patch('app.ResetSettingsDialog.wait_window', dismiss):
+                    gui.processing_menu.invoke('end')
+                assert app.SETTINGS.read_bytes() == saved and gui.seed_value.get() == '8123'
+        action = 'reset'
+        with patch('app.ResetSettingsDialog.wait_window', dismiss):
             gui.processing_menu.invoke('end')
         assert gui.restart_requested and not app.SETTINGS.exists()
         window = tk.Tk()
