@@ -52,6 +52,8 @@ Für Fibo die Platzhalter `<image_1>` und `<image_2>` verwenden.
 
 ## Prompts und Presets
 
+Im Menü „Presets“ setzt „Alle Einstellungen zurücksetzen …“ die Programmeinstellungen und die Auswahl für sämtliche Modelle und Berechnungsgeräte zurück. Nach der Bestätigung öffnet sich das Programmfenster mit den Startvorgaben. Eigene Presets, gespeicherte Prompts, Bilder und installierte Modelle bleiben erhalten.
+
 „Satzbausteine“ neben „Prompt speichern …“ öffnet oberhalb des Buttons die
 vorhandenen Kategorien. Ein Baustein hängt einen englischen Satz an den
 Prompt an. Rechtsklick im Textfeld öffnet das Textmenü. „Prompt speichern …“

@@ -803,8 +803,33 @@ def test_gui(root):
         gui.events.put(('status', 'event after settings error'))
         wait_for(lambda: gui.status.get() == 'event after settings error')
         check_microsoft_colorization_controls(gui)
+
+        gui.seed_value.set('8123')
+        gui.processing_by_compute['gpu'] = {'method': UPSCALING}
+        assert gui.save_settings()
+        copies = {p: p.read_bytes() for p in (root / 'presets').glob('*.json')}
+        assert copies
+        for language in ('de', 'en'):
+            gui.change_language(language)
+            label = gui.processing_menu.entrycget('end', 'label')
+            assert label == app.translate('Alle Einstellungen zurücksetzen …')
+        saved = app.SETTINGS.read_bytes()
+        with patch.object(app.messagebox, 'askyesno', return_value=False):
+            gui.processing_menu.invoke('end')
+        assert app.SETTINGS.read_bytes() == saved and gui.seed_value.get() == '8123'
+        with patch.object(app.messagebox, 'askyesno', return_value=True):
+            gui.processing_menu.invoke('end')
+        assert gui.restart_requested and not app.SETTINGS.exists()
+        window = tk.Tk()
+        window.withdraw()
+        fresh = app.Application(window)
+        assert fresh.active_compute == app.DEFAULT_COMPUTE
+        assert fresh.current_method == fresh.builtin_processing_presets()['Standard']['method']
+        assert fresh.seed is None and fresh.look_controls.look().strength == 100
+        assert all(p.read_bytes() == data for p, data in copies.items())
     finally:
-        window.destroy()
+        if window.tk.call('info', 'commands', '.'):
+            window.destroy()
 
 
 if __name__ == '__main__':

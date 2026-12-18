@@ -309,6 +309,7 @@ class Application:
         self.backend = Backend(ROOT, compute=self.active_compute)
         self.action = None
         self.closing = False
+        self.restart_requested = False
         self.sources = []
         self.crops = {}
         self.rotations = {}
@@ -1763,7 +1764,11 @@ class Application:
                 self.processing_delete_menu.add_command(label=name, command=lambda key=name: self.delete_processing_preset(key))
             self.processing_menu.add_cascade(label=translate('Eigenes Preset löschen'), menu=self.processing_delete_menu)
 
+        self.processing_menu.add_separator()
+        self.processing_menu.add_command(label=translate('Alle Einstellungen zurücksetzen …'), command=self.reset_settings)
+
     def update_processing_mark(self):
+        self.processing_menu.entryconfigure('end', state='normal' if self.can_reset_settings() else 'disabled')
         key = self.active_processing_preset
         kind, _, name = key.partition(':')
         presets = self.processing_presets if kind == 'custom' else self.builtin_processing_presets()
@@ -1921,6 +1926,27 @@ class Application:
                 self.active_processing_preset = ''
             self.save_settings()
             self.refresh_processing_menu()
+
+    def can_reset_settings(self):
+        return not (self.closing or self.action is not None or self.preload_cancelled is not None)
+
+    def reset_settings(self):
+        if not self.can_reset_settings():
+            return
+        if not messagebox.askyesno(translate('Alle Einstellungen zurücksetzen'),
+                                   translate('Alle Programmeinstellungen zurücksetzen und für jedes Modell wieder die Modellvorgaben verwenden?'),
+                                   detail=translate('Das Programmfenster öffnet sich neu. Ungespeicherte Eingaben werden verworfen. Gespeicherte Presets, Prompts, Bilder und installierte Modelle bleiben erhalten.'),
+                                   default=messagebox.NO, parent=self.window):
+            return
+        try:
+            SETTINGS.unlink(missing_ok=True)
+        except OSError as exc:
+            messagebox.showerror(translate('Alle Einstellungen zurücksetzen'),
+                                 translate('Die Einstellungen konnten nicht zurückgesetzt werden.') + '\n' + str(exc), parent=self.window)
+            return
+        self.restart_requested = True
+        self.closing = True
+        self.finish_close()
 
     def save_settings(self):
         self.remember_prompt()
@@ -2568,7 +2594,8 @@ class Application:
 
     def finish_close(self):
         try:
-            self.save_settings()
+            if not self.restart_requested:
+                self.save_settings()
         finally:
             self.backend.close()
             self.destroy_window()
@@ -2614,21 +2641,27 @@ def run_gui():
             window.destroy()
             return
         prepare_technical_logs(ROOT / 'logs')
-        window = create_window()
-        Application(window)
-        if sys.platform == 'win32':
-            window.update_idletasks()
-            suppress_transition = set_window_transitions_disabled(window, True)
-            # Windows completes the native client sizing after the frame is mapped.
-            window.attributes('-alpha', 0.0)
-            window.deiconify()
-            window.update()
-            if not window.tk.call('info', 'commands', str(window)):
-                return  # The user closed the window while Tk was processing startup events.
-            window.attributes('-alpha', 1.0)
-            if suppress_transition:
-                window.after(150, set_window_transitions_disabled, window, False)
-        window.mainloop()
+        while run_window():
+            pass
+
+
+def run_window():
+    window = create_window()
+    app = Application(window)
+    if sys.platform == 'win32':
+        window.update_idletasks()
+        suppress_transition = set_window_transitions_disabled(window, True)
+        # Windows completes the native client sizing after the frame is mapped.
+        window.attributes('-alpha', 0.0)
+        window.deiconify()
+        window.update()
+        if not window.tk.call('info', 'commands', str(window)):
+            return app.restart_requested  # The user closed the window while Tk was processing startup events.
+        window.attributes('-alpha', 1.0)
+        if suppress_transition:
+            window.after(150, set_window_transitions_disabled, window, False)
+    window.mainloop()
+    return app.restart_requested
 
 
 if __name__ == '__main__':
