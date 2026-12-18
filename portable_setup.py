@@ -510,19 +510,6 @@ class Setup:
             remaining[spec['path']] = spec['size'] - existing if existing <= spec['size'] else spec['size']
         return remaining
 
-    def setup_status(self):
-        if self.ready():
-            return 'Verfahren bereit'
-        remaining = self.remaining_downloads()
-        model_paths = [spec['path'] for spec in self.models if not spec['path'].endswith('.whl')]
-        if any(remaining.get(path, 0) for path in model_paths):
-            return 'Modelldownload erforderlich'
-        if any(remaining.values()):
-            return 'Laufzeit-Download erforderlich'
-        if UNIX_RUNTIME and self.comfy and not self.runtime_ready():
-            return 'Laufzeit-Installation erforderlich'
-        return 'Prüfung erforderlich'
-
     def remaining_download_bytes(self):
         return sum(self.remaining_downloads().values())
 

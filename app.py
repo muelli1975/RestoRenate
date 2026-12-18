@@ -359,7 +359,6 @@ class Application:
         self.stay_on_input = False
         self.status = LocalizedText()
         self.status.set_message('Bereit')
-        self.setup_status = tk.StringVar()
         self.input_value = tk.StringVar()
         last_input = self.config.get('input_folder')
         self.input_folder = last_input if isinstance(last_input, str) else ''
@@ -409,8 +408,6 @@ class Application:
         self.window.bind('<Next>', lambda event: self.browse_results(event, 1))
         if show_sample:
             self.pick_sources(sample)
-        else:
-            self.check_ready()
         self.window.after(75, self.poll)
 
     def labelled(self, widget, parent, text, **options):
@@ -457,11 +454,8 @@ class Application:
                                          command=self.choose_compute)
         self.compute_button.configure(menu=compute_menu)
         self.compute_button.pack(side='right', padx=(0, 4))
-        self.setup_notice = tk.Label(header, textvariable=self.setup_status, bg=BG, fg=MUTED, padx=10)
-        self.setup_notice.grid(row=0, column=1, sticky='e')
-        header.bind('<Configure>', self.fit_setup_notice)
-        self.header_controls.bind('<Configure>', self.fit_setup_notice)
-        self.setup_status.trace_add('write', lambda *_: self.window.after_idle(self.fit_setup_notice))
+        header.bind('<Configure>', self.fit_header)
+        self.header_controls.bind('<Configure>', self.fit_header)
         self.controls.extend((self.language_button, self.processing_button, self.compute_button))
         self.refresh_processing_menu()
 
@@ -591,16 +585,18 @@ class Application:
         self.restoration_heading.grid(row=10, column=0, sticky='ew', pady=(6, 2))
         self.prompt_header = tk.Frame(left, bg=PANEL)
         self.prompt_header.grid(row=10, column=0, sticky='ew', pady=(6, 2))
-        self.prompt_header.columnconfigure(1, weight=1)
+        self.prompt_header.columnconfigure(0, weight=1)
         self.prompt_button = ttk.Menubutton(self.prompt_header, text='Prompt', style='Prompt.Input.TMenubutton',
                                             takefocus=True)
         self.prompt_button.grid(row=0, column=0, sticky='w')
-        self.preset_caption = FittedCaption(self.prompt_header, self.preset, bg=PANEL, fg=INK, anchor='w')
-        self.preset_caption.grid(row=0, column=1, sticky='ew', padx=6)
-        attach_tooltip(self.preset_caption, self.preset.get)
         if sys.platform == 'win32':
             self.assistant_button = button(self.prompt_header, 'Prompt-Assistenz …', self.open_assistant, width=-1)
-            self.assistant_button.grid(row=0, column=2, sticky='e')
+            self.assistant_button.grid(row=0, column=1, sticky='e')
+        self.preset_caption = tk.Label(self.prompt_header, textvariable=self.preset, bg=PANEL, fg=INK,
+                                       anchor='w', justify='left', width=1, wraplength=300, padx=0, pady=0,
+                                       borderwidth=0, highlightthickness=0)
+        self.preset_caption.grid(row=1, column=0, columnspan=2, sticky='ew', pady=(2, 0))
+        self.preset_caption.bind('<Configure>', self.wrap_prompt_name)
         prompt_frame = tk.Frame(left, bg=PANEL)
         prompt_frame.grid(row=11, column=0, sticky='nsew')
         prompt_frame.grid_columnconfigure(0, weight=1)
@@ -618,7 +614,7 @@ class Application:
         scratches = self.labelled(checkbox, self.microsoft_options, 'Kratzer reparieren', variable=self.scratches)
         scratches.pack(anchor='w', pady=(0, 4))
         faces = self.labelled(checkbox, self.microsoft_options, 'Gesichter verbessern',
-                              variable=self.faces, command=self.check_ready)
+                              variable=self.faces)
         faces.pack(anchor='w')
         colorization = tk.Frame(self.microsoft_options, bg=PANEL)
         colorization.pack(fill='x', pady=(4, 0))
@@ -684,10 +680,10 @@ class Application:
             row=0, column=0, sticky='ew',
         )
         self.after_heading = tk.Label(top, text=translate('Nachher'), fg=INK, bg=PANEL, width=1, anchor='e')
-        self.after_heading.grid(row=0, column=3, sticky='ew')
+        self.after_heading.grid(row=0, column=2, sticky='ew', padx=(0, 4))
         self.compare_save = self.labelled(ttk.Button, top, 'Vergleich speichern', style='Input.TButton',
                                          command=self.export_comparison, state='disabled', width=-1)
-        self.compare_save.grid(row=0, column=2, padx=(0, 4))
+        self.compare_save.grid(row=0, column=3, sticky='e')
         attach_tooltip(self.compare_save, lambda: translate('Mit der aktuellen Teilung speichern'))
         self.result_caption = FittedCaption(top, self.caption, fg=MUTED, bg=PANEL, anchor='center')
         self.result_caption.grid(row=0, column=1, sticky='ew', padx=8)
@@ -744,7 +740,11 @@ class Application:
         if (width, height) != self.window.minsize():
             self.window.minsize(width, height)
 
-    def fit_setup_notice(self, _event=None):
+    def wrap_prompt_name(self, event):
+        if self.preset_caption.winfo_pixels(self.preset_caption['wraplength']) != event.width:
+            self.preset_caption.configure(wraplength=event.width)
+
+    def fit_header(self, _event=None):
         available = self.header.winfo_width() - 2 * self.header.winfo_pixels(self.header['padx'])
         title = self.brand_title.winfo_reqwidth()
         subtitle = self.brand_subtitle.winfo_reqwidth()
@@ -754,14 +754,6 @@ class Application:
         if self.brand_subtitle.pack_info()['side'] != side:
             self.brand_title.pack_configure(side=side, anchor='w')
             self.brand_subtitle.pack_configure(side=side, anchor='w', pady=(0 if stacked_brand else 6, 0))
-        if not self.setup_status.get():
-            self.setup_notice.grid_remove()
-            return
-        required = (max(title, subtitle) if stacked_brand else title + subtitle) + controls + self.setup_notice.winfo_reqwidth()
-        compact = available < required
-        if self.setup_notice.grid_info().get('row') != int(compact):
-            self.setup_notice.grid_configure(row=int(compact), column=0 if compact else 1,
-                                             columnspan=3 if compact else 1)
 
     def fit_compare_headings(self, _event=None):
         measure = self.result_caption.font.measure
@@ -773,7 +765,7 @@ class Application:
             self.compare_save.configure(text=caption)
         width = max(measure(translate(heading)) for heading in ('Vorher', 'Nachher', 'LUT-Vorschau')) + 4
         self.compare_header.columnconfigure(0, minsize=width + self.compare_save.winfo_reqwidth() + 4)
-        self.compare_header.columnconfigure(3, minsize=width)
+        self.compare_header.columnconfigure(2, minsize=width + 4)
 
     def build_result_navigation(self, right):
         navigation = self.result_navigation = tk.Frame(right, bg=PANEL)
@@ -889,7 +881,6 @@ class Application:
     def scaling_changed(self, event=None):
         if not self.action:
             self.update_size_controls()
-            self.check_ready()
             self.save_settings()
 
     def refresh_upscale_menu(self):
@@ -927,23 +918,6 @@ class Application:
             if needs_enlargement(restoration_size(original, method), target):
                 return upscaler
         return LANCZOS
-
-    def check_ready(self):
-        upscaler = self.effective_upscaler()
-        setup = Setup(ROOT, method=self.current_method, faces=self.faces.get(),
-                      upscaler=upscaler, compute=self.active_compute, colorization=self.microsoft_colorization())
-        self.setup_status_key = setup.setup_status()
-        self.ready = self.setup_status_key == 'Verfahren bereit'
-        self.update_setup_status()
-
-    def update_setup_status(self):
-        if self.ready:
-            self.setup_status.set('')
-            return
-        status = translate(self.setup_status_key)
-        if self.active_compute == CPU and self.current_method not in NO_PROMPT:
-            status += ' · ' + translate('Hoher CPU-Aufwand')
-        self.setup_status.set(status)
 
     def choose_compute(self):
         selection = self.compute.get()
@@ -1088,7 +1062,6 @@ class Application:
         selected = choose_preloads(self.window, ROOT, self.active_compute, self.supports_nunchaku())
         if self.closing:
             return
-        self.check_ready()
         if selected:
             requests, downloads = selected
             self.preload_cancelled = Event()
@@ -1151,7 +1124,6 @@ class Application:
                 except (OSError, RuntimeError, ValueError) as exc:
                     TechnicalLog(ROOT / 'logs/application.log').write(traceback.format_exc() + '\n')
                     failures.append(f'{preload_label(method, upscaler)} · {exc}')
-                self.events.put(('preload_refresh', None))
         except Exception as exc:
             TechnicalLog(ROOT / 'logs/application.log').write(traceback.format_exc() + '\n')
             failures.append(str(exc))
@@ -1171,9 +1143,6 @@ class Application:
                     )
             else:
                 self.finish_preload(failures)
-        elif kind == 'preload_refresh':
-            if not self.closing:
-                self.check_ready()
         elif not self.preload_cancelled.is_set():
             if kind == 'preload_approve':
                 self.preload_progress.ask(*value)
@@ -1210,7 +1179,6 @@ class Application:
                 message = translate('Einrichtung abgeschlossen.')
             self.preload_progress.finish(message, detail, success=not (cancelled or failures),
                                          dismiss_hidden=not failures)
-            self.check_ready()
             if not self.action:
                 self.update_dimensions()
 
@@ -1255,7 +1223,6 @@ class Application:
             self.show_result(reset_divider=True)
         else:
             self.show_input(before)
-        self.check_ready()
 
     def show_input(self, before):
         self.compare.show(before, reset_divider=True)
@@ -1285,7 +1252,6 @@ class Application:
         self.preview_source = source
         if self.refresh_input_preview() and changed:
             self.status.set_message('Beschnitt übernommen.' if crops else 'Beschnitt zurückgesetzt.')
-        self.check_ready()
 
     def rotate_source(self, turns):
         if self.action or not self.sources:
@@ -1304,7 +1270,6 @@ class Application:
         self.preview_source = source
         if self.refresh_input_preview():
             self.status.set_message('Drehung übernommen.' if rotation else 'Drehung zurückgesetzt.')
-        self.check_ready()
 
     def choose_second_image(self):
         title = translate('Zweites Bild auswählen')
@@ -1666,7 +1631,6 @@ class Application:
 
     def microsoft_colorization_changed(self, _event=None):
         self.update_microsoft_colorization()
-        self.check_ready()
         self.save_settings()
 
     def load_method_prompt(self):
@@ -1708,7 +1672,6 @@ class Application:
         self.load_scaling()
         self.update_size_controls()
         self.load_method_prompt()
-        self.check_ready()
         self.save_settings()
 
     def open_assistant(self):
@@ -1968,7 +1931,6 @@ class Application:
         self.update_seed()
         self.update_size_controls()
         self.load_method_prompt()
-        self.check_ready()
         self.active_processing_preset = processing_preset_key(name, custom=builtin is None)
         if self.save_settings():
             self.status.set_message('Preset „{0}“ geladen.', name)
@@ -2464,7 +2426,6 @@ class Application:
                         self.look_controls.enabled.set(False)
                     self.action = None
                     self.last_file_error = None
-                    self.check_ready()
                     self.busy(False)
                     if self.closing:
                         continue
@@ -2472,7 +2433,6 @@ class Application:
                     if retry_on_cpu and not self.cancelled.is_set() and not self.stop_after.is_set():
                         reason, job, upscaler = retry_on_cpu
                         if self.offer_cpu_fallback(reason):
-                            self.check_ready()
                             setup = self.setup_for_job(upscaler)
                             if setup is not None:
                                 self.launch(job, upscaler=upscaler, setup=setup)
@@ -2607,7 +2567,6 @@ class Application:
         self.update_preload_button()
         if self.preload_progress is not None:
             self.preload_progress.localize()
-        self.update_setup_status()
         self.method_ids = self.available_method_ids()
         self.method.set(translate(METHODS[self.current_method]))
         self.refresh_method_menu()

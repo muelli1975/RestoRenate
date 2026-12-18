@@ -49,11 +49,28 @@ with TemporaryDirectory() as temp, patch.object(app, 'SETTINGS', Path(temp) / 's
             menu.invoke(name)
             win.update()
             assert ui.preset.get() == name
-            assert '…' in ui.preset_caption.cget('text')
+            for width in (win.minsize()[0], app.START_WINDOW_WIDTH):
+                win.geometry(f'{width}x{win.winfo_height()}')
+                win.update()
+                caption = ui.preset_caption
+                assert caption.cget('text') == name
+                assert caption.winfo_width() == ui.prompt_header.winfo_width()
+                assert caption.winfo_y() >= ui.prompt_button.winfo_y() + ui.prompt_button.winfo_height()
+                assert caption.winfo_rooty() + caption.winfo_height() <= ui.prompt.winfo_rooty()
+                assert int(caption.cget('wraplength')) == caption.winfo_width()
+                if sys.platform == 'win32':
+                    button = ui.assistant_button
+                    assert button.winfo_y() + button.winfo_height() <= caption.winfo_y()
+                    assert button.winfo_x() + button.winfo_width() == ui.prompt_header.winfo_width()
+                long_height = caption.winfo_height()
+                ui.preset.set('Test')
+                win.update()
+                assert long_height > caption.winfo_height()
+                ui.preset.set(name)
+                win.update()
             assert ui.prompt.get('1.0', 'end-1c') == before
             with patch.object(app, 'nvidia_driver_available', return_value=True):
                 if sys.platform == 'win32':
-                    assert ui.assistant_button.winfo_rootx() >= ui.preset_caption.winfo_rootx() + ui.preset_caption.winfo_width()
                     ui.assistant_button.invoke()
                 else:
                     ui.open_assistant()

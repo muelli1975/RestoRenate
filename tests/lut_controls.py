@@ -419,18 +419,10 @@ def test_gui(root):
             pane = gui.settings_panel
             assert window.winfo_height() >= window.minsize()[1]
             assert pane.winfo_height() >= pane.winfo_reqheight()
-            with patch.object(app.Setup, 'setup_status', return_value='Verfahren bereit'):
-                gui.check_ready()
-                window.update()
-                assert gui.ready and not gui.setup_status.get() and not gui.setup_notice.winfo_ismapped()
-            with patch.object(app.Setup, 'setup_status', return_value='Modelldownload erforderlich'):
-                gui.check_ready()
-                window.update()
-                assert not gui.ready and gui.setup_notice.winfo_ismapped()
-                assert app.translate('Modelldownload erforderlich') in gui.setup_status.get()
-                assert gui.setup_notice.winfo_width() >= gui.setup_notice.winfo_reqwidth()
-            gui.check_ready()
-            window.update()
+            assert set(gui.header.grid_slaves()) == {gui.brand, gui.header_controls}
+            assert gui.after_heading.winfo_rootx() + gui.after_heading.winfo_width() <= gui.compare_save.winfo_rootx()
+            assert gui.compare_save.winfo_rootx() + gui.compare_save.winfo_width() == (
+                gui.compare_header.winfo_rootx() + gui.compare_header.winfo_width())
             lut_row = gui.look_controls.frame
             assert gui.compare.winfo_rooty() + gui.compare.winfo_height() <= lut_row.winfo_rooty()
             assert lut_row.winfo_rooty() + lut_row.winfo_height() <= gui.result_navigation.winfo_rooty()
@@ -453,8 +445,13 @@ def test_gui(root):
         assert controls.save_button.instate(['disabled'])
         assert controls.choose.instate(['disabled'])
         caption_geometry = gui.result_caption.winfo_rootx(), gui.result_caption.winfo_width()
+        assert gui.after_heading.cget('text') == app.translate('Nachher')
+        heading_x = gui.after_heading.winfo_rootx()
+        save_x = gui.compare_save.winfo_rootx()
         controls.check.toggle()
         window.update()
+        assert gui.after_heading.cget('text') == app.translate('LUT-Vorschau')
+        assert (gui.after_heading.winfo_rootx(), gui.compare_save.winfo_rootx()) == (heading_x, save_x)
         assert controls.enabled.get() and gui.compare.look_basis is original
         assert (gui.result_caption.winfo_rootx(), gui.result_caption.winfo_width()) == caption_geometry
         assert abs(2 * gui.result_caption.winfo_rootx() + gui.result_caption.winfo_width()

@@ -56,7 +56,7 @@ Für Fibo die Platzhalter `<image_1>` und `<image_2>` verwenden.
 
 Im Menü „Presets“ setzt „Alle Einstellungen zurücksetzen …“ die Programmeinstellungen und die Auswahl für sämtliche Modelle und Berechnungsgeräte zurück. Nach der Bestätigung öffnet sich das Programmfenster mit den Startvorgaben. Eigene Presets, gespeicherte Prompts, Bilder und installierte Modelle bleiben erhalten.
 
-Über dem Textfeld zeigt RestoRenate neben dem Menü „Prompt“ den aktuellen Promptnamen an.
+Der vollständige Promptname steht in einer eigenen Zeile unter dem Menü „Prompt“, direkt über dem Textfeld. Lange Namen werden umgebrochen.
 Das Menü enthält die mitgelieferten und eigenen Prompts sowie die Kategorien unter „Satzbausteine“. Ein Baustein hängt einen englischen Satz an den
 Prompt an. Rechtsklick im Textfeld öffnet das Textmenü. „Prompt speichern …“
 legt den eigenen Text in der gemeinsamen Promptliste ab.

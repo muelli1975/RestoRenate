@@ -51,7 +51,7 @@ image 1. In Fibo prompts, use the placeholders `<image_1>` and `<image_2>`.
 
 In the Presets menu, “Reset all settings …” restores application defaults, including settings for every model and compute device. After confirmation the window reopens with the initial settings. Custom presets, saved prompts, images and installed models are kept.
 
-The active prompt name appears beside the Prompt menu above the text field.
+The full prompt name appears on its own line below the Prompt menu, just above the text field. Long names wrap onto additional lines.
 The menu contains built-in and saved prompts and the categories under “Prompt snippets”. Choosing a snippet appends an English sentence. Right-click
 the field for text editing commands. “Save prompt …” adds the current text
 to the shared prompt list. “General-purpose restoration” is the default for
