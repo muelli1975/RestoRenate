@@ -39,7 +39,7 @@ from methods import (CLEARREALITY, COLORIZATION_METHODS, COLORIZATION_NAMES, CPU
                      TWO_IMAGE_METHODS, UPSCALE_MENU_SECTIONS, UPSCALERS, UPSCALING, VOSR2, KANDINSKY,
                      available_methods, resolve_upscaler, uses_comfy)
 from sizes import (CUSTOM_SIZES, MAX_SIDE, NO_RESCALE, SIZE_CHOICES, ULTRA_HD, method_size,
-                   needs_enlargement, output_size, restoration_size, size_choices, enlargement_size, usable_for_upscale)
+                   needs_enlargement, output_size, restoration_size, size_choices, usable_for_upscale)
 from photo_colors import Colorizer
 from progress_track import ProgressTrack
 from prompt_menu import PromptMenu
@@ -520,7 +520,7 @@ class Application:
         self.upscale_menu = SelectionMenu(self.upscale_options, self.upscaler, **dict(menu_colors, disabledforeground=GOLD))
         self.upscale_options.configure(menu=self.upscale_menu)
         self.upscale_options.grid(row=1, column=0, sticky='ew', padx=(0, field_gap))
-        self.upscale_hints = ModelHints(self.upscale_options, lambda: self.upscaler.get() if self.size_choice() != NO_RESCALE else None, lambda: self.language)
+        self.upscale_hints = ModelHints(self.upscale_options, lambda: self.upscale_options.cget('text') if self.upscale_options.instate(['!disabled']) else None, lambda: self.language)
         self.upscale_hints.bind_menu(self.upscale_menu)
         self.refresh_upscale_menu()
         size_row = tk.Frame(scaling, bg=PANEL)
@@ -1566,21 +1566,25 @@ class Application:
             self.side_entry.pack(side='left', padx=(5, 0))
         else:
             self.side_entry.pack_forget()
+        active_scale = choice != NO_RESCALE
+        self.inactive_upscaler.set(translate('Aus'))
+        self.upscale_options.configure(textvariable=self.upscaler if active_scale else self.inactive_upscaler,
+                                       state='normal' if active_scale and not self.action else 'disabled')
         if self.preview_size is None:
             self.dimensions.set('')
             return
         input_width, input_height = self.preview_size
         try:
             selection = self.selected_size()
-            if pure:
-                width, height = enlargement_size(self.preview_size, *selection)
-            else:
-                width, height = output_size(self.preview_size, *selection, method=self.current_method)
+            width, height = output_size(self.preview_size, *selection, method=self.current_method)
         except ValueError as exc:
             output = str(exc) if pure else translate('Zielgröße ungültig')
             if pure and not self.action:
                 self.start_button.configure(state='disabled')
         else:
+            if pure and len(self.sources) <= 1 and not needs_enlargement(self.preview_size, (width,height)):
+                self.inactive_upscaler.set(translate('Direkt speichern') if self.preview_size == (width,height) else LANCZOS)
+                self.upscale_options.configure(textvariable=self.inactive_upscaler, state='disabled')
             output = translate('Ausgabe {0} × {1} px', width, height)
         photo = ''
         if len(self.sources) > 1:
@@ -1601,11 +1605,6 @@ class Application:
         if not active.winfo_manager():
             self.side_entry.pack_forget()
             active.pack(side='left',fill='x',expand=True)
-        rescale = self.size_choice() != NO_RESCALE
-        self.upscale_options.configure(
-            textvariable=self.upscaler if rescale else self.inactive_upscaler,
-            state='disabled' if self.action or not rescale else 'normal',
-        )
         self.update_dimensions()
 
     def load_microsoft_colorization(self, settings):
@@ -2004,7 +2003,7 @@ class Application:
                 # Check the whole batch before downloads or writes. Never silently omit a file.
                 for source in self.sources:
                     try:
-                        enlargement_size(self.source_size(source), *size_choice)
+                        output_size(self.source_size(source), *size_choice, method=UPSCALING)
                     except (ValueError, OSError, SyntaxError) as exc:
                         raise ValueError(f'{source.name} · {exc}') from exc
             else:

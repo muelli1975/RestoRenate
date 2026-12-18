@@ -1,6 +1,6 @@
 # RestoRenate 1.6
 
-**1.6** · Upscale only requires a larger target after cropping and rotation. For folders, RestoRenate checks every image before starting and names the first incompatible file. Factors 2× and 4× apply to each image independently. Other methods keep their existing size options.
+**1.6** · Resize only calculates the target for each image after cropping and rotation. Smaller images are enlarged with the selected upscaler, larger images are reduced with Lanczos, and images at the target size are saved directly.
 
 The generative upscalers include SeedVR2 7B INT8 and Kandinsky ImageSR 2.0 Q8. SeedVR2 7B shares the 3B VAE. Kandinsky requires an NVIDIA GPU with native BF16 support and uses creativity 4. Both models download on demand and may change details. Compare faces and text in historical photos with the original.
 
@@ -136,11 +136,11 @@ The custom path and output mode are saved separately.
 “Output size” shows the calculated dimensions for the current image.
 The 1080, 1440, 2160 and 4320 px options set image height (7680 × 4320 px at 16:9 for the 4320 px option). “Long edge” and “Short
 edge” use the entered side length. RestoRenate preserves the aspect ratio.
-“No resizing” exports at the working size. “Upscale only” starts with the
+“No resizing” exports at the working size. “Resize only” starts with the
 input image. AI upscaling applies when enlarging the image. Real-ESRGAN 2×/4× Plus
 selects its 2× or 4× model. Lanczos resizes to the exact output dimensions.
 The GPU restoration default is Fibo 2.0 Edit Turbo with a height of 2160 px
-and 4× ClearRealityV1. “Upscale only” defaults to 2160 px and 4× Nomos2 HQ MoSR.
+and 4× ClearRealityV1. “Resize only” defaults to 2160 px and 4× Nomos2 HQ MoSR.
 Lanczos comes first in the upscaler menu. Models follow by architecture, starting with ESRGAN and DAT. Tooltips describe suitable subjects and typical visual effects.
 4× FaceUpDAT suits good-quality portraits, and 4× NomosUni SPAN MultiJPG handles JPEG-compressed and previously resized images. Generative upscalers appear at the end of the list and download on demand.
 Real-ESRGAN 4× Plus Anime 6B and 4× AnimeSharp are intended for drawings and illustrations.

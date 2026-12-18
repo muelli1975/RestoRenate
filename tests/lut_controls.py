@@ -33,7 +33,7 @@ from portable_paths import CODE
 from portable_setup import COMFY_CONSTRAINTS, UNIX_RUNTIME
 from preload_models import PreloadDialog
 from restoration import export_look_variant, restore
-from sizes import DOUBLE_SIZE, NO_RESCALE
+from sizes import DOUBLE_SIZE, NO_RESCALE, SHORT_SIDE, output_size
 from reference_controls import check_reference_controls
 from setup_downloads import check_downloads
 
@@ -60,6 +60,20 @@ def test_export(root):
     with Image.open(saved) as variant:
         assert variant.size == (90, 48)
         assert len(record['luts']) == 2
+    for shape in ((1536,1024), (1024,1536), (1080,720), (768,512)):
+        target = output_size(shape, SHORT_SIDE,720,method=UPSCALING)
+        assert target == ((1080,720) if shape[0] > shape[1] else (720,1080))
+        if min(shape) < 720:
+            continue
+        scan = root / ('resize-%dx%d.png' % shape)
+        photo = Image.linear_gradient('L').resize(shape).convert('RGB')
+        photo.save(scan)
+        record = {'method': UPSCALING, 'models': {}, 'prompt': '', 'seed': None}
+        dest, _ = restore(None, {}, scan, root/'output', 'PNG', None, '', None, lambda _: None,
+                          lambda: False, record, method=UPSCALING, upscaler=SUPERSCALE_8, size_choice=(SHORT_SIDE,720))
+        with Image.open(dest) as result:
+            assert result.size == target
+            assert result.tobytes() == photo.resize(target,Image.Resampling.LANCZOS).tobytes()
     graph = {'4': {'inputs': {}}, '30': {'inputs': {}}, '7': {'inputs': {'reference': ['30', 0]}}}
     settings = {'original_size': image.size, 'second_rotation': 1, 'second_crop': (10, 12, 50, 52),
                 'second_size': (32, 32)}

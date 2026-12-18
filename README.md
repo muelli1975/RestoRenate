@@ -1,6 +1,6 @@
 # RestoRenate 1.6
 
-**1.6** · Upscale only requires a larger target after cropping and rotation. For folders, RestoRenate checks every image before starting and names the first incompatible file. Factors 2× and 4× apply to each image independently. Other methods keep their existing size options.
+**1.6** · Resize only calculates the target for each image after cropping and rotation. Smaller images are enlarged with the selected upscaler, larger images are reduced with Lanczos, and images at the target size are saved directly.
 
 The generative upscalers include SeedVR2 7B INT8 and Kandinsky ImageSR 2.0 Q8. SeedVR2 7B shares the 3B VAE. Kandinsky requires an NVIDIA GPU with native BF16 support and uses creativity 4. Both models download on demand and may change details. Compare faces and text in historical photos with the original.
 

@@ -35,14 +35,14 @@ def translate(message, *values):
 
 
 ENGLISH = {
+    'Direkt speichern': 'Save directly',
     'Alle Einstellungen zurücksetzen': 'Reset all settings',
     'Alle Einstellungen zurücksetzen …': 'Reset all settings …',
     'Alle Programmeinstellungen zurücksetzen und für jedes Modell wieder die Modellvorgaben verwenden?': 'Reset all application settings and restore the defaults for every model?',
     'Das Programmfenster öffnet sich neu. Ungespeicherte Eingaben werden verworfen. Gespeicherte Presets, Prompts, Bilder und installierte Modelle bleiben erhalten.': 'The application window will reopen. Unsaved input will be discarded. Saved presets, prompts, images and installed models will be kept.',
     'Die Einstellungen konnten nicht zurückgesetzt werden.': 'The settings could not be reset.',
     'Modellhinweise': 'Model notes',
-    'Ziel muss größer als {0} × {1} px sein.': 'Target must exceed {0} × {1} px.',
-    'Nur größere Ziele wählen. Bei Ordnern gilt das für jedes Bild.': 'Choose a larger target. In folders, this applies to every image.',
+    'Kleinere Ziele mit Lanczos, größere mit dem gewählten Upscaler skalieren. Bei Ordnern gilt das für jedes Bild einzeln.': 'Smaller targets use Lanczos. Larger targets use the selected upscaler. This applies to each image in a folder.',
     'Kandinsky ImageSR benötigt eine NVIDIA-Grafikkarte mit nativer BF16-Unterstützung.': 'Kandinsky ImageSR requires an NVIDIA GPU with native BF16 support.',
     'Vergleich speichern': 'Save comparison',
     'Vergleich wird gespeichert …': 'Saving comparison …',
@@ -378,7 +378,7 @@ ENGLISH = {
     'Nachher': 'After',
     'Name für das Preset': 'Name for the preset',
     'Name für den Prompt': 'Name for the prompt',
-    'Nur hochskalieren': 'Upscale only',
+    'Nur skalieren': 'Resize only',
     'Ohne Nachskalierung': 'No resizing',
     'Ordner …': 'Folder …',
     'Phase': 'Phase',

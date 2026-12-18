@@ -1,6 +1,6 @@
 # RestoRenate 1.6
 
-**1.6** · Unter „Nur hochskalieren“ muss das Ziel größer als die Vorlage nach Beschnitt und Drehung sein. Bei einem Ordner prüft RestoRenate vor dem Start alle Bilder. Passt das Ziel für ein Bild nicht, nennt die Meldung den Dateinamen. 2× und 4× beziehen sich auf jedes einzelne Bild. Die anderen Verfahren behalten ihre bisherigen Ausgabegrößen.
+**1.6** · „Nur skalieren“ berechnet die Zielgröße für jedes Bild nach Beschnitt und Drehung. Kleinere Bilder werden mit dem gewählten Upscaler vergrößert, größere mit Lanczos verkleinert. Bilder in Zielgröße werden direkt gespeichert.
 
 Unter „Generative Upscaler“ stehen auch SeedVR2 7B INT8 und Kandinsky ImageSR 2.0 Q8 zur Wahl. SeedVR2 7B teilt den VAE mit 3B. Kandinsky benötigt eine NVIDIA-Grafikkarte mit nativer BF16-Unterstützung und arbeitet mit Kreativität 4. Beide Modelle werden bei Bedarf heruntergeladen und können Details verändern. Bei historischen Fotos insbesondere Gesichter und Schrift mit dem Original vergleichen.
 
@@ -151,11 +151,11 @@ landen direkt dort. Der eigene Pfad und der Modus werden getrennt gespeichert.
 „Zielgröße“ zeigt die berechneten Maße für das aktuelle Bild. 1080, 1440, 2160 und
 4320 px bezeichnen die Bildhöhe (bei 16:9 ergeben 4320 px Höhe 7680 × 4320 px). „Lange Seite“ und „Kurze Seite“
 verwenden eine eingegebene Seitenlänge. Die App hält das Seitenverhältnis.
-„Ohne Nachskalierung“ speichert in Arbeitsauflösung. „Nur hochskalieren“
+„Ohne Nachskalierung“ speichert in Arbeitsauflösung. „Nur skalieren“
 arbeitet mit dem Eingabebild. KI-Upscaling wird beim Vergrößern verwendet.
 Real-ESRGAN 2×/4× Plus wählt das passende Modell für die Skalierung. Lanczos passt auf die exakte
 Zielgröße an. Die GPU-Voreinstellung für Restaurierung ist Fibo 2.0 Edit Turbo
-mit 2160 px Bildhöhe und 4× ClearRealityV1. „Nur hochskalieren“ verwendet
+mit 2160 px Bildhöhe und 4× ClearRealityV1. „Nur skalieren“ verwendet
 als eigene Vorgabe 2160 px Bildhöhe und 4× Nomos2 HQ MoSR.
 Im Upscaler-Menü steht Lanczos zuerst. Die Modelle folgen nach Architektur, beginnend mit ESRGAN und DAT. Die Tooltips beschreiben geeignete Motive und typische Bildeffekte.
 4× FaceUpDAT eignet sich für Porträts mit guter Ausgangsqualität, 4× NomosUni SPAN MultiJPG für JPEG-komprimiertes und bereits skaliertes Material. Die generativen Upscaler stehen am Ende der Liste und werden bei Bedarf geladen.

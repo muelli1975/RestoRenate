@@ -149,7 +149,7 @@ METHODS = {
     DDCOLOR_TINY: 'Kolorieren · DDColor Tiny',
     DEOLDIFY_STABLE: 'Kolorieren · DeOldify Stable',
     DEOLDIFY_ARTISTIC: 'Kolorieren · DeOldify Artistic',
-    UPSCALING: 'Nur hochskalieren',
+    UPSCALING: 'Nur skalieren',
 }
 COLORIZATION_NAMES = {method: METHODS[method].removeprefix('Kolorieren · ') for method in COLORIZATION_METHODS}
 METHOD_FILENAME_LABELS = {

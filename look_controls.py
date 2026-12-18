@@ -294,7 +294,7 @@ GUIDE_COLUMNS = (
             ('Doppelklick auf den Griff', 'Trennlinie zentrieren'),
             ('← / →', 'Nach einem Klick ins Vorschaubild die Trennlinie verschieben'),
             ('Vergleich speichern', 'Mit der aktuellen Teilung speichern'),
-            ('Nur hochskalieren', 'Nur größere Ziele wählen. Bei Ordnern gilt das für jedes Bild.'),
+            ('Nur skalieren', 'Kleinere Ziele mit Lanczos, größere mit dem gewählten Upscaler skalieren. Bei Ordnern gilt das für jedes Bild einzeln.'),
             ('Mausrad', 'Ansichtszoom'),
             ('Mitteltaste + Ziehen', 'Vergrößerte Ansicht verschieben'),
             ('Strg + 1', '100-%-Ansicht'),

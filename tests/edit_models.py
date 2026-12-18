@@ -366,7 +366,7 @@ def check_layout(source, language):
             assert gui.processing_menu.entrycget(0, 'label') == app.translate('Standard')
             assert gui.processing_menu.entrycget(1, 'label') == app.translate('Detailrekonstruktion')
             menu = gui.method_menu
-            headings = ('Bearbeiten', 'Kolorieren', 'Nur hochskalieren') if language == 'de' else ('Edit', 'Colorize', 'Upscale only')
+            headings = ('Bearbeiten', 'Kolorieren', 'Nur skalieren') if language == 'de' else ('Edit', 'Colorize', 'Resize only')
             assert menu_labels(menu) == [headings[0], METHODS[FIBO2_TURBO], 'FireRed', 'FLUX', METHODS[MICROSOFT],
                                          'Qwen', headings[1], 'DDColor', 'DeOldify', headings[2]]
             assert menu.entrycget(headings[0], 'state') == menu.entrycget(headings[1], 'state') == 'disabled'
@@ -456,29 +456,29 @@ def check_layout(source, language):
             gui.update_dimensions()
             option.invoke(idx)
             assert gui.selected_size()[0] == QHD
-            assert app.enlargement_size(gui.preview_size,*gui.selected_size()) == (2560,1440)
+            assert app.output_size(gui.preview_size,*gui.selected_size(),method=UPSCALING) == (2560,1440)
             assert UHD_8K in app.size_choices(FIBO2_TURBO)
             gui.size.set(app.translate(UHD_8K))
             option, idx = gui.scale_menu.choices[app.translate(UHD_8K)]
             for shape, target in [((1920,1080),(7680,4320)), ((800,1200),(2880,4320)),
-                                  ((7680,4320),None), ((5000,1000),None)]:
+                                  ((7680,4320),(7680,4320)), ((5000,1000),None)]:
                 gui.preview_size = shape
                 gui.update_dimensions()
                 assert gui.selected_size()[0] == UHD_8K
                 assert (option.entrycget(idx,'state') == 'normal') == bool(target)
                 if target:
-                    assert app.enlargement_size(shape,*gui.selected_size()) == target
+                    assert app.output_size(shape,*gui.selected_size(),method=UPSCALING) == target
             for shape in ((1920,1080),(1080,1920),(3840,2160),(768,512)):
                 gui.preview_size = shape
                 gui.size.set(app.translate(FULL_HD))
                 gui.update_dimensions()
                 option, idx = gui.scale_menu.choices[app.translate(FULL_HD)]
-                assert (option.entrycget(idx,'state')=='disabled') == (shape[1]>=1080)
-                assert gui.start_button.instate(['disabled']) == (shape[1]>=1080)
+                assert option.entrycget(idx,'state')=='normal'
+                assert gui.start_button.instate(['!disabled'])
             gui.preview_size = actual
             gui.size.set(app.translate(CUSTOM_SIZE))
             gui.side_pixels.set(str(max(gui.preview_size)))
-            assert gui.start_button.instate(['disabled'])
+            assert gui.start_button.instate(['!disabled'])
             gui.side_pixels.set(str(max(gui.preview_size)*2))
             assert gui.start_button.instate(['!disabled'])
             gui.size.set(app.translate(DOUBLE_SIZE))
@@ -490,10 +490,10 @@ def check_layout(source, language):
             original_sources = gui.sources
             gui.sources = [source,other]
             try:
-                with patch.object(app.messagebox,'showinfo') as info, patch.object(gui,'setup_for_job') as setup:
+                with patch.object(app.messagebox,'showinfo') as info, patch.object(gui,'setup_for_job',return_value=None) as setup:
                     gui.start_clicked()
-                    assert 'larger.png' in info.call_args.args[1]
-                    setup.assert_not_called()
+                    info.assert_not_called()
+                    setup.assert_called_once()
             finally:
                 gui.sources = original_sources
                 other.unlink()

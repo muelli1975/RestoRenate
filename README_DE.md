@@ -1,6 +1,6 @@
 # RestoRenate 1.6
 
-**1.6** · Unter „Nur hochskalieren“ muss das Ziel größer als die Vorlage nach Beschnitt und Drehung sein. Bei einem Ordner prüft RestoRenate vor dem Start alle Bilder. Passt das Ziel für ein Bild nicht, nennt die Meldung den Dateinamen. 2× und 4× beziehen sich auf jedes einzelne Bild. Die anderen Verfahren behalten ihre bisherigen Ausgabegrößen.
+**1.6** · „Nur skalieren“ berechnet die Zielgröße für jedes Bild nach Beschnitt und Drehung. Kleinere Bilder werden mit dem gewählten Upscaler vergrößert, größere mit Lanczos verkleinert. Bilder in Zielgröße werden direkt gespeichert.
 
 Unter „Generative Upscaler“ stehen auch SeedVR2 7B INT8 und Kandinsky ImageSR 2.0 Q8 zur Wahl. SeedVR2 7B teilt den VAE mit 3B. Kandinsky benötigt eine NVIDIA-Grafikkarte mit nativer BF16-Unterstützung und arbeitet mit Kreativität 4. Beide Modelle werden bei Bedarf heruntergeladen und können Details verändern. Bei historischen Fotos insbesondere Gesichter und Schrift mit dem Original vergleichen.
 
