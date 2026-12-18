@@ -27,7 +27,7 @@ from comparison import Comparison, compose_comparison
 from crop import CropRegion
 from crop_dialog import edit_crops
 from export_metadata import APP_NAME, APP_VERSION, MAX_SEED, parse_seed, seed_from_metadata
-from imaging import EXTENSIONS, FORMATS, collect, exiftool_executable, normalize_output_format, open_photo, photo_size, save_result
+from imaging import EXTENSIONS, FORMATS, PreviewImageCache, collect, exiftool_executable, normalize_output_format, open_photo, photo_size, save_result
 from local_backend import Backend, BackendStartError
 from look_controls import LookControls, open_controls
 from looks import Look, catalog
@@ -350,6 +350,7 @@ class Application:
         self.second_crop = None
         self.second_thumbnail = None
         self.results = []
+        self.preview_images = PreviewImageCache()
         self.result_records = {}
         self.index = -1
         self.last_result_index = -1
@@ -1223,14 +1224,16 @@ class Application:
             messagebox.showerror(translate('Eingabe'), str(exc), parent=self.window)
             return
         source = sources[0]
+        previews = PreviewImageCache()
         before = None
         try:
-            before, _ = open_photo(source)
+            before = previews.read(source)
         except (OSError, ValueError) as exc:
             if path.is_file():
                 messagebox.showerror(translate('Eingabe'), str(exc), parent=self.window)
                 return
             self.status.set_message('Vorschau für {0}: {1}', source.name, exc)
+        self.preview_images = previews
         self.sources = sources
         self.crops = {}
         self.rotations = {}
@@ -1247,8 +1250,6 @@ class Application:
         self.index = len(self.results) - 1
         self.look_controls.load_input(use_kept=remember_input)
         if self.index >= 0:
-            if before is not None:
-                before.close()
             self.show_result(reset_divider=True)
         else:
             self.show_input(before)
@@ -1384,7 +1385,7 @@ class Application:
         self.index = -1
         source = self.preview_source
         try:
-            before, _ = open_photo(source, crop=self.crops.get(source), rotation=self.rotations.get(source, 0))
+            before = self.preview_images.read(source, crop=self.crops.get(source), rotation=self.rotations.get(source, 0))
         except (OSError, ValueError, SyntaxError) as exc:
             before = None
             self.status.set_message('Vorschau für {0}: {1}', source.name, exc)
@@ -1424,6 +1425,7 @@ class Application:
                                  parent=self.window)
             return
         self.results.clear()
+        self.preview_images.clear()
         self.last_result_index = -1
         if self.sources and self.index >= 0:
             self.refresh_input_preview()
@@ -2524,8 +2526,8 @@ class Application:
         before = None
         after = None
         try:
-            before, _ = open_photo(source, crop=crop, rotation=rotation)
-            after, _ = open_photo(output)
+            before = self.preview_images.read(source, crop=crop, rotation=rotation)
+            after = self.preview_images.read(output)
         except (OSError, ValueError) as exc:
             self.caption.set_message('{0} · Vorschau nicht verfügbar', output.name)
             self.status.set_message('Vorschau: {0}', exc)

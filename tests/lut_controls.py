@@ -577,6 +577,7 @@ def test_gui(root):
         assert gui.action is None and len(gui.results) == 1
         saved = gui.compare.after_image
         assert saved is not None and not controls.enabled.get() and gui.compare.look_basis is None
+        saved_pixel = saved.getpixel((0, 0))
         controls.check.toggle()
         assert gui.compare.look_basis is saved
         controls.check.toggle()
@@ -607,8 +608,11 @@ def test_gui(root):
         wait_for(lambda: gui.action is None)
         assert gui.action is None and len(gui.results) == 2 and gui.index == 1
         assert gui.next_button.instate(['disabled'])
-        gui.prev_button.invoke()
-        assert gui.index == 0 and not gui.next_button.instate(['disabled'])
+        with patch('imaging.open_photo', side_effect=AssertionError('Cached navigation decoded the photo again')):
+            gui.prev_button.invoke()
+            assert gui.index == 0 and gui.compare.after_image is saved
+            assert gui.compare.after_image.getpixel((0, 0)) == saved_pixel
+        assert not gui.next_button.instate(['disabled'])
         gui.preview_switch.invoke()
         gui.preview_switch.invoke()
         assert gui.index == 0

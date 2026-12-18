@@ -1,6 +1,7 @@
 """Photo preparation, colour-managed output and metadata transfer."""
 from __future__ import annotations
 
+from collections import OrderedDict
 from hashlib import sha256
 import io
 import logging
@@ -122,6 +123,38 @@ def open_photo(path, *, crop=None, rotation=0):
                 rgb = align_photo(rgb, crop.alignment, crop.box)
         rgb.info.clear()
         return rgb, dpi
+
+
+class PreviewImageCache:
+    """Share decoded preview pixels between Tk views within the current selection."""
+
+    def __init__(self, max_bytes=256 * 1024**2):
+        self.max_bytes = max_bytes
+        self.entries = OrderedDict()
+
+    def clear(self):
+        self.entries.clear()
+
+    def read(self, path, *, crop=None, rotation=0):
+        path = Path(path)
+        key = (path, crop, rotation)
+        with path.open('rb') as stream:
+            stat = os.fstat(stream.fileno())
+            stamp = (stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns)
+            cached = self.entries.pop(key, None)
+            if cached is not None and cached[0] == stamp:
+                self.entries[key] = cached
+                return cached[1]
+            image, _ = open_photo(stream, crop=crop, rotation=rotation)
+        # Pillow stores decoded RGB pixels in four-byte slots.
+        size = image.width * image.height * 4
+        if size <= self.max_bytes:
+            self.entries[key] = (stamp, image, size)
+            used = sum(entry[2] for entry in self.entries.values())
+            while used > self.max_bytes or len(self.entries) > 4:
+                _, (_, _, evicted_size) = self.entries.popitem(last=False)
+                used -= evicted_size
+        return image
 
 
 def prepare(image, size, *, alignment=16, canvas=None):

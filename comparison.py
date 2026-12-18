@@ -134,9 +134,7 @@ class Comparison(tk.Canvas):
         self.view_key = view_key
         self.detail_state = None
         self.look_basis = self.look = None
-        for old in (self.before_image, self.after_image):
-            if old is not None and old is not before and old is not after:
-                old.close()
+        # Decoded previews are shared with the navigation cache.
         self.before_image, self.after_image = before, after
         if reset_divider:
             self.fraction = 0.5
