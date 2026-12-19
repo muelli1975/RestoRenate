@@ -638,6 +638,7 @@ def test_gui(root):
                 scrolling = panels.body.winfo_reqheight() > panels.canvas.winfo_height()
             assert bool(panels.scrollbar.winfo_ismapped()) == scrolling
             assert panels.panels[1].grid_info()['column'] == columns - 1
+            assert all(int(key.grid_info()['pady']) >= 1 for key, _ in panels.rows)
             for label, _ in panels.labels:
                 assert label.winfo_ismapped()
                 x = label.winfo_rootx() - panels.canvas.winfo_rootx()
