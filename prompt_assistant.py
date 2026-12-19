@@ -12,7 +12,7 @@ from language import translate as tr
 from methods import FIBO2_TURBO, NO_PROMPT, TWO_IMAGE_METHODS
 from portable_paths import ROOT
 from portable_setup import Setup
-from theme import BORDER, GOLD_LIGHT, HOVER_BG, PANEL_BG, SECONDARY_BG, TEXT, attach_tooltip
+from theme import BORDER, GOLD_LIGHT, HOVER_BG, PANEL_BG, SECONDARY_BG, TEXT
 
 
 class PromptAssistant(tk.Toplevel):
@@ -42,11 +42,11 @@ class PromptAssistant(tk.Toplevel):
         self.model_label = tk.StringVar(self, value=tr('Qwen3.5-4B · Standard'))
         self.model = ttk.Menubutton(top, style='Input.TMenubutton', textvariable=self.model_label)
         self.model.grid(row=0, column=1, sticky='ew')
-        self.model_menu = tk.Menu(self.model, tearoff=False, background=SECONDARY_BG, foreground=TEXT,
+        self.model_menu = tk.Menu(self.model, tearoff=False, postcommand=self.build_model_menu,
+                                  background=SECONDARY_BG, foreground=TEXT,
                                   activebackground=HOVER_BG, activeforeground=TEXT)
         self.model.configure(menu=self.model_menu)
         self.model_choice = tk.StringVar(self)
-        attach_tooltip(self.model, self.model_label.get)
         tk.Label(top, text=tr('Gerät'), bg=PANEL_BG, fg=TEXT).grid(row=0, column=2, padx=(12, 5))
         devices = ('NVIDIA (CUDA)', 'CPU') if has_cuda else ('CPU',)
         saved_device = app.config.get('assistant_device')
@@ -74,7 +74,7 @@ class PromptAssistant(tk.Toplevel):
         # Measure the widest built-in name with the active language, font and display scale.
         self.update_idletasks()
         self.minsize(max(475, top.winfo_reqwidth() + 24), 355)
-        self.update_models()
+        self.model_label.set(self.model_names()[self.key])
         self.geometry('600x450')
         self.deiconify()
         self.brief.focus_set()
@@ -92,14 +92,17 @@ class PromptAssistant(tk.Toplevel):
         field.pack(side='left', fill='both', expand=True)
         return field
 
-    def update_models(self):
+    def model_names(self):
         names = {'qwen': tr('Qwen3.5-4B · Standard'), 'gemma': MODELS['gemma']}
         if self.custom:
             names['custom'] = Path(self.custom).name
-        self.model_label.set(names[self.key])
-        self.model_choice.set(self.key)
+        return names
+
+    def build_model_menu(self):
         menu = self.model_menu
         menu.delete(0, 'end')
+        self.model_choice.set(self.key)
+        names = self.model_names()
         for key, name in names.items():
             menu.add_radiobutton(label=name, value=key, variable=self.model_choice,
                                  command=lambda key=key: self.select_model(key))
@@ -117,7 +120,7 @@ class PromptAssistant(tk.Toplevel):
                 dialogs.showerror(self.title(), str(exc), parent=self)
                 return
         self.key = key
-        self.update_models()
+        self.model_label.set(self.model_names()[self.key])
         self.app.config.update(assistant_model=self.key, assistant_gguf=self.custom)
         self.app.save_settings()
 

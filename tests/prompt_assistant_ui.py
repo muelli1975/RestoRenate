@@ -28,6 +28,23 @@ def finish(ui, dialog):
     assert not dialog.busy
 
 
+def check_model_menu(dialog, language):
+    menu = dialog.model_menu
+    if sys.platform == 'win32':
+        from native_popup import capture_popup
+        capture_popup(menu, root.parent / f'assistant-menu-{language}-{dialog.key}.png')
+    else:
+        dialog.tk.call(menu.cget('postcommand'))
+    assert not dialog.model.bind('<Enter>')
+    selected = []
+    for index in range(menu.index('end') + 1):
+        if menu.type(index) == 'radiobutton':
+            assert int(menu.entrycget(index, 'indicatoron')) == 1
+            if dialog.getvar(menu.entrycget(index, 'variable')) == menu.entrycget(index, 'value'):
+                selected.append(menu.entrycget(index, 'label'))
+    assert selected == [dialog.model_label.get()], (selected, dialog.model_label.get())
+
+
 def check_model_caption(dialog, expected):
     dialog.update_idletasks()
     button = dialog.model
@@ -236,6 +253,7 @@ with TemporaryDirectory() as temp, patch.object(app, 'SETTINGS', Path(temp) / 's
                 for model, label in [('qwen', app.translate('Qwen3.5-4B · Standard')), ('gemma', 'Gemma 4 E4B')]:
                     dialog.select_model(model)
                     check_model_caption(dialog, label)
+                    check_model_menu(dialog, language)
                 assert dialog.apply.winfo_rootx() >= dialog.winfo_rootx()
                 right = dialog.device.winfo_rootx() + dialog.device.winfo_width()
                 assert right <= dialog.winfo_rootx()+dialog.winfo_width(), (language, dialog.winfo_geometry(), right)
@@ -246,8 +264,10 @@ with TemporaryDirectory() as temp, patch.object(app, 'SETTINGS', Path(temp) / 's
             assert dialog.key == 'custom'
             assert ui.config['assistant_gguf'] == str(file.resolve())
             check_model_caption(dialog, file.name)
+            check_model_menu(dialog, language)
             dialog.model_menu.invoke(app.translate('Eigene GGUF aus der Liste entfernen'))
             assert dialog.key == 'qwen' and file.exists() and not ui.config['assistant_gguf']
+            check_model_menu(dialog, language)
             dialog.model_menu.invoke('Gemma 4 E4B')
             assert dialog.device.get() == ('NVIDIA (CUDA)' if language == 'de' else 'CPU')
             image_device = ui.active_compute

@@ -586,7 +586,7 @@ class Application:
         )
         self.restoration_heading.grid(row=10, column=0, sticky='ew', pady=(6, 2))
         self.prompt_header = tk.Frame(left, bg=PANEL)
-        self.prompt_header.grid(row=10, column=0, sticky='ew', pady=(6, 4))
+        self.prompt_header.grid(row=10, column=0, sticky='ew', pady=(6, 0))
         self.prompt_header.columnconfigure(0, weight=1)
         self.prompt_button = ttk.Menubutton(self.prompt_header, text='Prompt', style='Prompt.Input.TMenubutton',
                                             takefocus=True)
@@ -598,7 +598,7 @@ class Application:
         self.preset_caption = tk.Label(self.prompt_header, textvariable=self.preset, bg=PANEL, fg=INK,
                                        anchor='w', justify='left', width=1, wraplength=300, padx=0, pady=0,
                                        borderwidth=0, highlightthickness=0)
-        self.preset_caption.grid(row=1, column=0, columnspan=2, sticky='ew', pady=(5, 0))
+        self.preset_caption.grid(row=1, column=0, columnspan=2, sticky='ew', pady=(5, 4))
         self.preset_caption.bind('<Configure>', self.wrap_prompt_name)
         prompt_frame = tk.Frame(left, bg=PANEL)
         prompt_frame.grid(row=11, column=0, sticky='nsew')
