@@ -34,8 +34,12 @@ def check_model_menu(dialog, language):
         from native_popup import capture_popup
         destination = root.parent / f'assistant-menu-{language}-{dialog.key}.png'
         capture_popup(menu, destination)
+        from PIL import Image, ImageChops, ImageColor
+        from theme import GOLD_LIGHT
+        with Image.open(destination) as shot:
+            marks = shot.convert('RGB').crop((0, 0, 22, shot.height))
+            assert ImageColor.getrgb(GOLD_LIGHT) in set(marks.getdata()), destination
         if dialog.key == 'gemma':
-            from PIL import Image, ImageChops
             with Image.open(root.parent / f'assistant-menu-{language}-qwen.png') as qwen, Image.open(destination) as gemma:
                 assert qwen.size == gemma.size
                 # Both menu layouts have the same labels. The indicator must visibly move between rows.

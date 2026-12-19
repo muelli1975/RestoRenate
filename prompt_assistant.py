@@ -119,7 +119,7 @@ class PromptAssistant(tk.Toplevel):
         self.model_choice.set(self.key)
         names = self.model_names()
         for key, name in names.items():
-            menu.add_radiobutton(label=name, value=key, variable=self.model_choice,
+            menu.add_radiobutton(selectcolor=GOLD_LIGHT, label=name, value=key, variable=self.model_choice,
                                  command=lambda key=key: self.select_model(key))
         menu.add_separator()
         if self.custom:
