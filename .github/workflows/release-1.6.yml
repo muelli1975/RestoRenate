@@ -1,7 +1,7 @@
 name: Publish RestoRenate 1.6
 on:
   push:
-    branches: [test/1.6-upscale]
+    branches: [main, test/1.6-upscale]
 permissions:
   contents: read
   actions: read
@@ -50,6 +50,8 @@ jobs:
         run: |
           set -euo pipefail
           test "$(gh api "repos/$GH_REPO/git/ref/heads/$GITHUB_REF_NAME" --jq .object.sha)" = "$GITHUB_SHA"
-          gh api --method PATCH "repos/$GH_REPO/git/refs/heads/main" -f sha="$GITHUB_SHA" -F force=false --jq .object.sha | grep -Fx "$GITHUB_SHA"
+          if [[ "$GITHUB_REF_NAME" != main ]]; then
+            gh api --method PATCH "repos/$GH_REPO/git/refs/heads/main" -f sha="$GITHUB_SHA" -F force=false --jq .object.sha | grep -Fx "$GITHUB_SHA"
+          fi
           python3 scripts/release_assets.py dist docs/releases/1.6.md 1.6
           gh api --method PATCH "repos/$GH_REPO/git/refs/tags/v1.6" -f sha="$GITHUB_SHA" -F force=false --jq .object.sha | grep -Fx "$GITHUB_SHA"
