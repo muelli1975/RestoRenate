@@ -1,4 +1,5 @@
 """Transient LUT preview and output controls for the comparison pane."""
+from portable_paths import ROOT
 import tkinter as tk
 from tkinter import font, ttk
 
@@ -438,7 +439,10 @@ class GuidePanels(tk.Frame):
 def controls_dialog(parent):
     dialog = tk.Toplevel(parent)
     dialog.withdraw()
+    dialog.attributes('-alpha', 0)
     dialog.transient(parent)
+    if dialog.tk.call('tk', 'windowingsystem') == 'win32':
+        dialog.iconbitmap(str(ROOT / 'assets/restorenate.ico'))
     dialog.configure(bg=PANEL_BG)
     heading_font = font.nametofont('TkDefaultFont').copy()
     heading_font.configure(size=17, weight='bold')
@@ -475,6 +479,10 @@ def controls_dialog(parent):
     x = max(0, min(dialog.winfo_screenwidth() - width, parent.winfo_rootx() + (parent.winfo_width() - width) // 2))
     y = max(0, min(dialog.winfo_screenheight() - height - 48, parent.winfo_rooty() + (parent.winfo_height() - height) // 2))
     dialog.geometry(f'{width}x{height}+{x}+{y}')
+    # Geometry and scrollbar decisions need the mapped canvas dimensions.
+    # Keep the native window transparent until both are settled.
     dialog.deiconify()
+    dialog.update_idletasks()
+    dialog.attributes('-alpha', 1)
     dialog.focus_set()
     return dialog

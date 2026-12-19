@@ -2660,6 +2660,10 @@ def create_window():
             window.iconbitmap(icon_path)
         except tk.TclError as exc:
             TechnicalLog(ROOT / 'logs/application.log').write(f'Programmsymbol konnte nicht geladen werden: {exc}\n')
+    elif window.tk.call('tk', 'windowingsystem') == 'x11':
+        with Image.open(ROOT / 'assets/restorenate.ico') as source:
+            window._program_icon = ImageTk.PhotoImage(source, master=window)
+        window.iconphoto(True, window._program_icon)
     return window
 
 
