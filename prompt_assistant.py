@@ -16,6 +16,36 @@ from prompt_menu import TextEditMenu
 from theme import BORDER, DISABLED, GOLD_LIGHT, HOVER_BG, PANEL_BG, SECONDARY_BG, TEXT
 
 
+def text_scrollbar(field, *, command=None):
+    """Keep the text width stable even when the vertical scrollbar is hidden."""
+    parent = field.master
+    bar = ttk.Scrollbar(parent, orient='vertical', command=command or field.yview)
+    parent.columnconfigure(1, minsize=bar.winfo_reqwidth())
+    def update(first, last):
+        bar.set(first, last)
+        if float(first) > 0 or float(last) < 1:
+            if not bar.winfo_manager():
+                bar.grid(row=0, column=1, sticky='ns')
+        elif bar.winfo_manager():
+            bar.grid_remove()
+    field.configure(yscrollcommand=update)
+    return bar
+
+
+def field_focus(event):
+    """Route a click without moving focus in response to generated text."""
+    widget = event.widget
+    window = widget.winfo_toplevel()
+    if isinstance(widget, tk.Text):
+        if str(widget.cget('state')) != 'disabled':
+            widget.focus_set()
+    elif isinstance(widget, (ttk.Button, ttk.Checkbutton, ttk.Menubutton, ttk.Combobox)):
+        if widget.instate(('!disabled',)):
+            widget.focus_set()
+    elif isinstance(window.focus_get(), tk.Text) and isinstance(widget, (tk.Frame, ttk.Frame, tk.Label, ttk.Label)):
+        window.focus_set()
+
+
 class PromptAssistant(tk.Toplevel):
     def __init__(self, app, *, has_cuda):
         super().__init__(app.window, bg=PANEL_BG)
@@ -62,10 +92,12 @@ class PromptAssistant(tk.Toplevel):
                                       font=('Segoe UI', 10, 'bold'), anchor='w')
         self.message_label.grid(row=2, column=0, sticky='w', padx=12, pady=(6, 3))
         self.brief = self.editor(3, 3)
-        self.bind('<Button-1>', self.editor_focus, add='+')
-        self.brief.bind('<Return>', self.enter)
-        self.brief.bind('<Shift-Return>', lambda e: self.brief.event_generate('<<Newline>>') or 'break')
-        self.brief.bind('<<Newline>>', lambda e: self.brief.insert('insert', '\n'))
+        self.bind('<Button-1>', field_focus, add='+')
+        newline = self.brief.bind_class('Text', '<Return>')
+        for key in ('Return', 'KP_Enter'):
+            self.brief.bind(f'<{key}>', self.enter)
+            self.brief.bind(f'<Shift-{key}>', newline + '\nbreak')
+            self.brief.bind(f'<Control-{key}>', lambda _: 'break')
         self.status = tk.StringVar()
         tk.Label(self, textvariable=self.status, bg=PANEL_BG, fg=TEXT, anchor='w', wraplength=430).grid(
             row=4, column=0, sticky='ew', padx=12)
@@ -95,19 +127,11 @@ class PromptAssistant(tk.Toplevel):
         field.edit_menu = TextEditMenu(field, dict(tearoff=False, background=SECONDARY_BG, foreground=TEXT,
                                                   activebackground=HOVER_BG, activeforeground=TEXT,
                                                   disabledforeground=DISABLED), self.app.language)
-        scroll = ttk.Scrollbar(area, command=field.yview)
-        scroll.pack(side='right', fill='y')
-        field.configure(yscrollcommand=scroll.set)
-        field.pack(side='left', fill='both', expand=True)
+        area.columnconfigure(0, weight=1)
+        area.rowconfigure(0, weight=1)
+        field.grid(row=0, column=0, sticky='nsew')
+        field.scrollbar = text_scrollbar(field)
         return field
-
-    def editor_focus(self, event):
-        editors = (self.brief, self.draft)
-        if event.widget in editors:
-            if event.widget.cget('state') != 'disabled':
-                event.widget.focus_set()
-        elif self.focus_get() in editors:
-            self.focus_set()
 
     def model_names(self):
         names = {'qwen': tr('Qwen3.5-4B · Standard'), 'gemma': MODELS['gemma']}
@@ -209,6 +233,8 @@ class PromptAssistant(tk.Toplevel):
         state = 'disabled' if self.busy else 'normal'
         for widget in (self.model, self.draft, self.brief):
             widget.configure(state=state)
+        for field in (self.draft, self.brief):
+            field.configure(highlightcolor=BORDER if self.busy else GOLD_LIGHT)
         self.device.configure(state='disabled' if self.busy else 'readonly')
         has_prompt = self.app.current_method not in NO_PROMPT
         self.apply.configure(state='normal' if has_prompt and not self.busy else 'disabled')
@@ -237,7 +263,6 @@ class PromptAssistant(tk.Toplevel):
                     self.draft.delete('1.0', 'end')
                     self.draft.insert('1.0', prompt)
                     self.brief.delete('1.0', 'end')
-                    self.brief.focus_set()
                 return
         except Empty:
             self.after(80, self.poll)

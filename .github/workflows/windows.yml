@@ -22,7 +22,7 @@ jobs:
     timeout-minutes: 15
     env:
       GH_TOKEN: ${{ github.token }}
-      RR_WINDOWS_ARCHIVE: RestoRenate_1.7_Test_Windows_x64.zip
+      RR_WINDOWS_ARCHIVE: RestoRenate_1.7_Windows_x64.zip
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -82,6 +82,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Packaged prompt assistant checks failed' }
           & "$root/runtime/python/python.exe" tests/windows_startup.py $root
           if ($LASTEXITCODE -ne 0) { throw 'Windows startup check failed' }
+          & "$root/runtime/python/python.exe" tests/comparison_drag.py $root
+          if ($LASTEXITCODE -ne 0) { throw 'Comparison slider check failed' }
           & "$root/runtime/python/python.exe" tests/lut_controls.py $root
           if ($LASTEXITCODE -ne 0) { throw 'LUT check failed' }
           & "$root/runtime/python/python.exe" tests/edit_models.py $root
@@ -108,7 +110,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         id: package
         with:
-          name: RestoRenate_1.7_Test_Windows_x64
+          name: RestoRenate_1.7_Windows_x64
           retention-days: 7
           path: |
             dist/${{ env.RR_WINDOWS_ARCHIVE }}
@@ -131,7 +133,7 @@ jobs:
         run: python tests/assistant_inference.py ${{ matrix.model }}
 
   firefox:
-    name: Check the published test artifact in Firefox
+    name: Check the Windows artifact in Firefox
     if: github.ref == 'refs/heads/test/1.7-prompt-assistant'
     needs: verify
     runs-on: windows-2022
@@ -157,7 +159,7 @@ jobs:
           if ($LASTEXITCODE) { throw 'Firefox extraction failed' }
           Move-Item "$env:RUNNER_TEMP\fx-files\core" "$env:RUNNER_TEMP\mozilla"
           Get-Item "$env:RUNNER_TEMP\mozilla\firefox.exe" | ForEach-Object {$_.VersionInfo.ProductVersion}
-      - name: Verify the browser verdict for the exact artifact offered to testers
+      - name: Verify the browser verdict for the exact artifact prepared for release
         env:
           ARTIFACT_ID: ${{ needs.verify.outputs.artifact_id }}
           ARTIFACT_DIGEST: ${{ needs.verify.outputs.artifact_digest }}

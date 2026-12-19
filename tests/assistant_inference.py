@@ -1,9 +1,10 @@
-"""Live Windows CPU test of the pinned runtime and shipped model definitions."""
+"""Live CPU test of the pinned runtime and shipped model definitions."""
 from pathlib import Path
 import sys
 from threading import Event
 from unittest.mock import patch
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+package = Path(sys.argv[2]).resolve() if len(sys.argv) > 2 else Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(package / '_internal' if (package / '_internal').is_dir() else package))
 from portable_setup import Setup
 from assistant_backend import AssistantPreload, generate
 

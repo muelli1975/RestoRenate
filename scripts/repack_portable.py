@@ -1,6 +1,8 @@
 """Build a checked portable archive on top of a verified RestoRenate 1.0 runtime."""
 import argparse
+from datetime import datetime
 from hashlib import file_digest
+import os
 from pathlib import Path
 import shutil
 import stat
@@ -38,6 +40,9 @@ def extract(base, stage):
                 path.symlink_to(link)
             else:
                 package.extract(member, stage)
+                if not member.is_dir():
+                    timestamp = datetime(*member.date_time).timestamp()
+                    os.utime(path, (timestamp, timestamp))
                 if mode & 0o777:
                     path.chmod(mode & 0o777)
 

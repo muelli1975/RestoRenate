@@ -281,6 +281,18 @@ with TemporaryDirectory() as temp, patch.object(app, 'SETTINGS', Path(temp) / 's
                     assert field.cget(option) == ui.prompt.cget(option), option
                 assert field.bind('<Button-3>') and field.bind('<Shift-F10>')
                 assert field.edit_menu.menu.entrycget(0, 'label') == ('Ausschneiden' if language == 'de' else 'Cut')
+            for field in (dialog.draft, dialog.brief):
+                original = field.get('1.0', 'end-1c')
+                field.delete('1.0', 'end')
+                win.update()
+                width = field.winfo_width()
+                assert not field.scrollbar.winfo_ismapped()
+                field.insert('1.0', 'line\n' * 100)
+                win.update()
+                assert field.scrollbar.winfo_ismapped() and field.winfo_width() == width
+                field.delete('1.0', 'end')
+                field.insert('1.0', original)
+                win.update()
             send_caption = 'Senden' if language == 'de' else 'Send'
             assert dialog.send.cget('text') == send_caption
             for width,height in ((475,355),(750,520)):

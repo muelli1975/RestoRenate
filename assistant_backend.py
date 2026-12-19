@@ -7,6 +7,7 @@ import re
 import shutil
 import socket
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 from threading import Event, Thread
 from time import monotonic
@@ -54,7 +55,8 @@ def selected_device(saved, has_cuda):
 def assets(model_key, cuda):
     catalog = json.loads((CODE / 'assistant_downloads.json').read_text(encoding='utf-8'))
     model = catalog[model_key] if model_key in MODELS else None
-    return model, catalog['cuda' if cuda else 'cpu']
+    runtime = catalog['cuda' if cuda else 'cpu'] if sys.platform == 'win32' else []
+    return model, runtime
 
 
 @dataclass(frozen=True)
@@ -76,6 +78,11 @@ class AssistantPreload:
 
 
 def install_server(setup, specs):
+    if sys.platform != 'win32':
+        executable = CODE / 'tools' / 'llama-server'
+        if not executable.is_file():
+            raise FileNotFoundError(executable)
+        return executable
     directory = setup.root / 'backend' / Path(specs[0]['path']).stem
     directory.mkdir(parents=True, exist_ok=True)
     for spec in specs:

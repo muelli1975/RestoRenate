@@ -2,7 +2,7 @@ name: Build and test macOS Apple Silicon
 
 on:
   push:
-    branches: [main, test/1.6-upscale]
+    branches: [main, test/1.7-prompt-assistant]
   pull_request:
   workflow_dispatch:
 
@@ -16,7 +16,7 @@ concurrency:
 jobs:
   macos:
     runs-on: macos-15
-    timeout-minutes: 35
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - name: Build a clean package
@@ -26,13 +26,13 @@ jobs:
           root='package/RestoRenate'
           mkdir dist
           bash scripts/package_unix.sh "$root"
-          ditto -c -k --keepParent "$root" dist/RestoRenate_1.6_macOS_AppleSilicon.zip
-          (cd dist && shasum -a 256 RestoRenate_1.6_macOS_AppleSilicon.zip > SHA256SUMS.txt)
+          ditto -c -k --keepParent "$root" dist/RestoRenate_1.7_macOS_AppleSilicon.zip
+          (cd dist && shasum -a 256 RestoRenate_1.7_macOS_AppleSilicon.zip > SHA256SUMS.txt)
       - name: Run the extracted package on Apple Silicon
         shell: bash
         run: |
           set -euo pipefail
-          ditto -x -k dist/RestoRenate_1.6_macOS_AppleSilicon.zip fresh
+          ditto -x -k dist/RestoRenate_1.7_macOS_AppleSilicon.zip fresh
           mv fresh/RestoRenate "fresh/RestoRenate portable"
           root="$PWD/fresh/RestoRenate portable"
           codesign --verify --strict "$root/RestoRenate.app"
@@ -50,11 +50,20 @@ jobs:
           kill "$app"
           wait "$app" || true
           trap - EXIT
+          "$root/runtime/python/bin/python3.12" tests/comparison_drag.py "$root"
           "$root/runtime/python/bin/python3.12" tests/lut_controls.py "$root"
           "$root/runtime/python/bin/python3.12" tests/edit_models.py "$root"
           "$root/runtime/python/bin/python3.12" tests/unix_smoke.py "$root"
           "$root/runtime/python/bin/python3.12" tests/test_import_profiles.py --package "$root"
           "$root/runtime/python/bin/python3.12" tests/export_formats.py "$root"
+      - name: Test the packaged prompt assistant and a live revision
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$PWD/fresh/RestoRenate portable"
+          python="$root/runtime/python/bin/python3.12"
+          "$python" tests/assistant_native_fields.py "$root"
+          "$python" tests/assistant_inference.py gemma "$root"
       - name: Verify that an initialized package can be moved
         shell: bash
         run: |

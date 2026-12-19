@@ -591,10 +591,9 @@ class Application:
         self.prompt_button = ttk.Menubutton(self.prompt_header, text='Prompt', style='Prompt.Input.TMenubutton',
                                             takefocus=True)
         self.prompt_button.grid(row=0, column=0, sticky='w')
-        if sys.platform == 'win32':
-            self.assistant_button = self.labelled(ttk.Button, self.prompt_header, 'Prompt-Assistenz …',
-                                                  command=self.open_assistant, style='Input.TButton', width=-1)
-            self.assistant_button.grid(row=0, column=1, sticky='e')
+        self.assistant_button = self.labelled(ttk.Button, self.prompt_header, 'Prompt-Assistenz …',
+                                              command=self.open_assistant, style='Input.TButton', width=-1)
+        self.assistant_button.grid(row=0, column=1, sticky='e')
         self.preset_caption = tk.Label(self.prompt_header, textvariable=self.preset, bg=PANEL, fg=GOLD_LIGHT,
                                        anchor='w', justify='left', width=1, wraplength=300, padx=0, pady=0,
                                        borderwidth=0, highlightthickness=0)
@@ -1069,8 +1068,8 @@ class Application:
         if self.preload_progress is not None and self.preload_progress.winfo_exists():
             self.preload_progress.show()
             return
-        assistant_device = (selected_device(self.config.get('assistant_device'), nvidia_driver_available())
-                            if sys.platform == 'win32' else None)
+        assistant_device = selected_device(self.config.get('assistant_device'),
+                                           sys.platform == 'win32' and nvidia_driver_available())
         selected = choose_preloads(self.window, ROOT, self.active_compute, self.supports_nunchaku(), assistant_device)
         if self.closing:
             return
@@ -1705,7 +1704,7 @@ class Application:
         if self.assistant is not None and self.assistant.winfo_exists():
             self.assistant.lift()
             return
-        self.assistant = PromptAssistant(self, has_cuda=nvidia_driver_available())
+        self.assistant = PromptAssistant(self, has_cuda=sys.platform == 'win32' and nvidia_driver_available())
 
     def refresh_prompt_menu(self):
         menu = self.prompt_menu.root

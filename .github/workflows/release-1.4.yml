@@ -64,15 +64,15 @@ jobs:
           tag=v1.4
           download="https://github.com/$GH_REPO/releases/download/$tag"
           notes=release-notes.md
-          cp .github/release-notes/v1.4.md "$notes"
+          cp docs/releases/1.4.md "$notes"
           {
-            printf '\n## Downloads and SHA-256\n\n'
-            printf '| File | SHA-256 |\n| --- | --- |\n'
+            printf '\n## Downloads · SHA-256\n\n'
+            printf '| Datei / File | SHA-256 |\n| --- | --- |\n'
             while read -r digest name; do
               printf '| [%s](%s/%s) | `%s` |\n' "$name" "$download" "$name" "$digest"
             done < dist/SHA256SUMS.txt
             printf '\n[SHA256SUMS.txt](%s/SHA256SUMS.txt)\n' "$download"
-            printf '\n[Source revision for the packages](https://github.com/%s/commit/%s)\n' "$GH_REPO" "$GITHUB_SHA"
+            printf '\n[Quellstand der Pakete / Package source revision](https://github.com/%s/commit/%s)\n' "$GH_REPO" "$GITHUB_SHA"
           } >> "$notes"
 
           release_info() {

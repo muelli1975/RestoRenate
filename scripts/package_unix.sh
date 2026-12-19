@@ -18,7 +18,7 @@ mkdir -p "$root/_internal" "$root/runtime" "$root/tools"
 rm -f -- "$root/README.md" "$root/README_DE_EN.txt"
 cp Start.sh docs/portable/README_DE.md docs/portable/README_EN.md LICENSE "$root/"
 cp -r assets vendor licenses "$root/"
-cp ./*.py constraints-comfy-unix.txt download_manifest.json method_downloads.json exiftool_restorenate.config "$root/_internal/"
+cp ./*.py constraints-comfy-unix.txt download_manifest.json method_downloads.json assistant_downloads.json exiftool_restorenate.config "$root/_internal/"
 
 stage=$(mktemp -d)
 trap 'rm -rf -- "$stage"' EXIT
@@ -51,6 +51,18 @@ git -C "$stage/comfy" archive --format=tar "$comfy_commit" | tar -xf - -C "$root
 "$python" -I scripts/bundle_upscalers.py "$root"
 
 "$python" -I scripts/package_notices.py "$root"
+
+mkdir -p "$root/_internal/tools"
+git clone --quiet --depth=1 --branch b13171 https://github.com/ggml-org/llama.cpp.git "$stage/llama"
+git -C "$stage/llama" rev-parse HEAD > "$root/_internal/tools/llama-source-commit.txt"
+cmake -S "$stage/llama" -B "$stage/llama/build" -DCMAKE_BUILD_TYPE=Release \
+    -DBUILD_SHARED_LIBS=OFF -DGGML_NATIVE=OFF -DGGML_METAL=OFF \
+    -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_TOOLS=ON \
+    -DLLAMA_BUILD_SERVER=ON -DLLAMA_CURL=OFF
+cmake --build "$stage/llama/build" --config Release --target llama-server --parallel 3
+cp "$stage/llama/build/bin/llama-server" "$root/_internal/tools/"
+cp "$stage/llama/LICENSE" "$root/licenses/llama.cpp-LICENSE.txt"
+"$root/_internal/tools/llama-server" --version
 
 chmod +x "$root/Start.sh"
 if [[ $(uname -s) == Darwin ]]; then
