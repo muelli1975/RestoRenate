@@ -595,7 +595,7 @@ class Application:
             self.assistant_button = self.labelled(ttk.Button, self.prompt_header, 'Prompt-Assistenz …',
                                                   command=self.open_assistant, style='Input.TButton', width=-1)
             self.assistant_button.grid(row=0, column=1, sticky='e')
-        self.preset_caption = tk.Label(self.prompt_header, textvariable=self.preset, bg=PANEL, fg=INK,
+        self.preset_caption = tk.Label(self.prompt_header, textvariable=self.preset, bg=PANEL, fg=GOLD_LIGHT,
                                        anchor='w', justify='left', width=1, wraplength=300, padx=0, pady=0,
                                        borderwidth=0, highlightthickness=0)
         self.preset_caption.grid(row=1, column=0, columnspan=2, sticky='ew', pady=(5, 4))

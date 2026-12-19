@@ -233,6 +233,7 @@ with TemporaryDirectory() as temp, patch.object(app, 'SETTINGS', Path(temp) / 's
                 win.geometry(f'{width}x{win.winfo_height()}')
                 win.update()
                 caption = ui.preset_caption
+                assert caption.cget('foreground') == app.GOLD_LIGHT
                 assert caption.cget('text') == name
                 assert caption.winfo_width() == ui.prompt_header.winfo_width()
                 assert caption.winfo_y() >= ui.prompt_button.winfo_y() + ui.prompt_button.winfo_height()
@@ -344,6 +345,7 @@ if sys.platform == 'win32':
                 win.deiconify()
                 win.update()
                 caption = ui.preset_caption
+                assert caption.cget('foreground') == app.GOLD_LIGHT
                 ui.preset.set('Porträt')
                 win.update()
                 one_line_height = caption.winfo_height()
