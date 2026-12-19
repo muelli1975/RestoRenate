@@ -74,6 +74,8 @@ jobs:
           }
           & "$root/runtime/python/python.exe" tests/windows_controls.py $root
           if ($LASTEXITCODE -ne 0) { throw 'Windows control check failed' }
+          & "$root/runtime/python/python.exe" tests/check_f1_windows.py "$root/RestoRenate.exe" "RestoRenate – 1.7" "dist/smoke/guide-packaged.png"
+          if ($LASTEXITCODE -ne 0) { throw 'Packaged F1 check failed' }
           & "$root/runtime/python/python.exe" tests/comparison_drag.py $root
           if ($LASTEXITCODE -ne 0) { throw 'Comparison slider check failed' }
           & "$root/runtime/python/python.exe" tests/prompt_assistant_ui.py $root
@@ -95,6 +97,7 @@ jobs:
         with:
           name: windows-reference-control
           path: |
+            dist/smoke/assistant-layout-*.png
             dist/smoke/guide-*.png
             dist/smoke/prompt-spacing-*.png
             dist/smoke/reference-controls.png

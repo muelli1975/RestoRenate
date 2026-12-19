@@ -34,8 +34,8 @@ class PromptAssistant(tk.Toplevel):
         key = app.config.get('assistant_model', 'qwen')
         self.key = key if key in MODELS or (key == 'custom' and self.custom) else 'qwen'
         self.columnconfigure(0, weight=1)
-        self.rowconfigure(2, weight=1)
-        self.rowconfigure(4, weight=1)
+        self.rowconfigure(1, weight=1)
+        self.rowconfigure(3, weight=1)
         top = tk.Frame(self, bg=PANEL_BG)
         top.grid(row=0, column=0, sticky='ew', padx=12, pady=(10, 4))
         top.columnconfigure(1, weight=1)
@@ -55,18 +55,22 @@ class PromptAssistant(tk.Toplevel):
         self.device.set(selected_device(saved_device, has_cuda))
         self.device.grid(row=0, column=3, sticky='e')
         self.device.bind('<<ComboboxSelected>>', self.select_device)
-        self.draft = self.editor(1, tr('Bearbeitungsprompt'), 6)
+        self.draft = self.editor(1, 6)
+        self.draft.configure(font=('Segoe UI', 11), padx=12, pady=10, spacing2=2)
         self.draft.insert('1.0', self.original)
-        self.brief = self.editor(3, tr('Gewünschte Änderung'), 3)
+        self.message_label = tk.Label(self, text=tr('Nachricht'), bg=PANEL_BG, fg=TEXT,
+                                      font=('Segoe UI', 10, 'bold'), anchor='w')
+        self.message_label.grid(row=2, column=0, sticky='w', padx=12, pady=(6, 3))
+        self.brief = self.editor(3, 3)
         self.bind('<Button-1>', self.editor_focus, add='+')
         self.brief.bind('<Return>', self.enter)
         self.brief.bind('<Shift-Return>', lambda e: self.brief.event_generate('<<Newline>>') or 'break')
         self.brief.bind('<<Newline>>', lambda e: self.brief.insert('insert', '\n'))
         self.status = tk.StringVar()
         tk.Label(self, textvariable=self.status, bg=PANEL_BG, fg=TEXT, anchor='w', wraplength=430).grid(
-            row=5, column=0, sticky='ew', padx=12)
+            row=4, column=0, sticky='ew', padx=12)
         actions = tk.Frame(self, bg=PANEL_BG)
-        actions.grid(row=6, column=0, sticky='e', padx=12, pady=(4, 12))
+        actions.grid(row=5, column=0, sticky='e', padx=12, pady=(4, 12))
         self.send = ttk.Button(actions, text=tr('Senden'), command=self.submit)
         self.send.pack(side='left', padx=3)
         self.apply = ttk.Button(actions, text=tr('Prompt übernehmen'), command=self.accept)
@@ -81,11 +85,9 @@ class PromptAssistant(tk.Toplevel):
         self.deiconify()
         self.brief.focus_set()
 
-    def editor(self, row, label, height):
-        tk.Label(self, text=label, bg=PANEL_BG, fg=GOLD_LIGHT).grid(
-            row=row, column=0, sticky='w', padx=12, pady=(6, 2))
+    def editor(self, row, height):
         area = tk.Frame(self, bg=PANEL_BG)
-        area.grid(row=row+1, column=0, sticky='nsew', padx=12)
+        area.grid(row=row, column=0, sticky='nsew', padx=12)
         field = tk.Text(area, height=height, width=30, wrap='word', bg=SECONDARY_BG, fg=TEXT,
                         insertbackground=TEXT, selectbackground=HOVER_BG, selectforeground=TEXT,
                         highlightthickness=1, highlightbackground=BORDER, highlightcolor=GOLD_LIGHT,

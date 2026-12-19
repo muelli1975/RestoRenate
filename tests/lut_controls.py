@@ -686,6 +686,14 @@ def test_gui(root):
         assert panels.canvas.winfo_viewable()
         assert all(label.winfo_viewable() for label, _ in panels.labels)
 
+        # Check natural opening geometry before the resize tests change it.
+        view = panels.canvas
+        lowest = max(label.winfo_rooty() + label.winfo_height() for label, _ in panels.labels)
+        assert view.winfo_rooty() + view.winfo_height() - lowest <= panels.px(18)
+        assert all(int(key.grid_info()['pady']) >= 2 for key, _ in panels.rows)
+        if view.winfo_height() >= panels.body.winfo_reqheight() and panels.columns == 2:
+            assert help_dialog.winfo_width() <= panels.px(1040) + 1
+
         # Windows runners may have a narrower desktop than the three-column test.
         help_dialog.maxsize(max(help_dialog.maxsize()[0], panels.px(1400)), help_dialog.maxsize()[1])
 

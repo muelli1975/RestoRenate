@@ -5,7 +5,7 @@ import hashlib
 from queue import Queue
 import shutil
 import time
-from tkinter import font, ttk
+from tkinter import Label, font, ttk
 from tempfile import TemporaryDirectory
 from threading import Event, Thread
 from unittest.mock import patch
@@ -260,6 +260,20 @@ with TemporaryDirectory() as temp, patch.object(app, 'SETTINGS', Path(temp) / 's
             win.update()
             assert dialog.draft.get('1.0','end-1c') == before
             assert dialog.winfo_viewable()
+            assert dialog.message_label.cget('text') == ('Nachricht' if language == 'de' else 'Message')
+            assert dialog.message_label.cget('foreground') == dialog.brief.cget('foreground')
+            assert dialog.message_label.winfo_rootx() == dialog.brief.master.winfo_rootx()
+            assert dialog.draft.master.winfo_rooty() < dialog.message_label.winfo_rooty() < dialog.brief.master.winfo_rooty()
+            assert [w for w in dialog.winfo_children() if isinstance(w, Label) and str(w.cget('text'))] == [dialog.message_label]
+            for widget, size, weight in ((dialog.message_label, 10, 'bold'), (dialog.draft, 11, 'normal'),
+                                          (dialog.brief, 10, 'normal')):
+                face = font.Font(root=dialog, font=widget.cget('font'))
+                assert (face.cget('family'), face.cget('size'), face.cget('weight')) == ('Segoe UI', size, weight)
+            if sys.platform == 'win32':
+                from PIL import ImageGrab
+                x, y = dialog.winfo_rootx(), dialog.winfo_rooty()
+                ImageGrab.grab((x, y, x + dialog.winfo_width(), y + dialog.winfo_height())).save(
+                    root.parent / f'assistant-layout-{language}.png')
             for field in (dialog.draft, dialog.brief):
                 for option in ('background', 'foreground', 'insertbackground', 'selectbackground',
                                'selectforeground', 'highlightcolor', 'highlightbackground'):
