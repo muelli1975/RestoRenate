@@ -639,7 +639,9 @@ def test_gui(root):
             if scrolling is None:
                 # The native macOS font can wrap rows at the nominal desktop size.
                 scrolling = panels.body.winfo_reqheight() > panels.canvas.winfo_height()
-            assert bool(panels.scrollbar.winfo_ismapped()) == scrolling
+            assert bool(panels.scrollbar.winfo_ismapped()) == scrolling, (
+                [p.winfo_reqheight() for p in panels.panels], panels.canvas.winfo_height(),
+                help_dialog.geometry(), app.translate("Bedienhilfe"))
             assert panels.panels[1].grid_info()['column'] == columns - 1
             assert all(int(key.grid_info()['pady']) >= 1 for key, _ in panels.rows)
             for label, _ in panels.labels:

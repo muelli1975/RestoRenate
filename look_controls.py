@@ -309,12 +309,12 @@ GUIDE_COLUMNS = (
             ('C halten + ↑ / ↓', 'LUT-Stärke um 5 Prozentpunkte ändern'),
             ('Beibehalten', 'LUT und Stärke für das nächste Eingabebild übernehmen'),
         )),
+    ),
+    (
         ('Bildbearbeitungsregler', (
             ('Umschalt + Mausrad', 'Bildbearbeitungsregler über Schiene oder Griff verstellen'),
             ('Doppelklick', 'Bildbearbeitungsregler auf Standardwert zurücksetzen'),
         )),
-    ),
-    (
         ('Ausschnitt', (
             ('Original (Standard)', 'Seitenverhältnis des Eingabebildes beibehalten'),
             ('Mit der linken Maustaste im Rahmen ziehen', 'Ausschnitt verschieben'),
