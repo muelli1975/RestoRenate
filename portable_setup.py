@@ -511,12 +511,14 @@ class Setup:
         return sum(self.remaining_downloads().values())
 
     def download_preload_files(self):
-        if shutil.disk_usage(self.root).free < self.remaining_download_bytes() + 128 * 1024**2:
+        missing = self.remaining_downloads()
+        if shutil.disk_usage(self.root).free < sum(missing.values()) + 128 * 1024**2:
             raise RuntimeError(translate('Für die Einrichtung ist zu wenig freier Speicher vorhanden.'))
         # Only save verified archives and weights. Installing packages or changing
         # the running backend belongs to the separate setup phase.
         for spec in self.download_specs():
-            self.download(spec)
+            if spec['path'] in missing:
+                self.download(spec)
 
     def color_ready(self):
         return not self.color_runtime or (self.color_runtime_path / 'onnxruntime/__init__.py').is_file()

@@ -4,6 +4,7 @@ from __future__ import annotations
 import ctypes
 from datetime import datetime, timezone
 import json
+from preset_files import change_file, load_files
 import os
 from pathlib import Path
 from queue import Empty, Queue
@@ -106,7 +107,7 @@ BUILTIN_PROCESSING_PRESETS = {
 CPU_PROCESSING_PRESETS = {
     'Standard': {'method': MICROSOFT, 'size': NO_RESCALE, 'upscaler': LANCZOS},
 }
-SETTINGS = ROOT / 'settings' / 'settings.json'
+SETTINGS = ROOT / 'settings.json'
 JOBS_LOG = ROOT / 'logs' / 'jobs.jsonl'
 FILE_TYPES = [('Bilddateien', ' '.join('*' + ext for ext in sorted(EXTENSIONS))), ('Alle Dateien', '*')]
 ROTATION_CHOICES = (('90° links', -1), ('90° rechts', 1), ('180°', 2), ('Drehung zurücksetzen', None))
@@ -265,10 +266,10 @@ class Application:
         self.load_microsoft_colorization(self.config)
         self.variant_count = VARIANT_COUNTS.get(str(self.config.get('variants')), 1)
         self.variants = tk.StringVar(value=str(self.variant_count))
-        self.custom = self.read_custom_presets(self.config.get('presets'))
+        self.custom = self.read_custom_presets(load_files(SETTINGS.parent / 'prompts', '.txt'))
         draft = self.config.get('prompt_draft')
         self.draft = draft if isinstance(draft, dict) and isinstance(draft.get('prompt'), str) else {}
-        self.processing_presets = read_processing_presets(self.config.get('processing_presets'))
+        self.processing_presets = read_processing_presets(load_files(SETTINGS.parent / 'presets', '.json'))
         self.seed = parse_seed(self.config.get('seed'))
         self.seed_value = tk.StringVar(value='')
         self.events = Queue()
@@ -1018,7 +1019,7 @@ class Application:
                                   cancelled=self.preload_cancelled.is_set, method=method, faces=faces,
                                   upscaler=upscaler, compute=compute, download_limits=downloads,
                                   confirm_download=confirm)
-                    if setup.ready():
+                    if not install and not setup.remaining_downloads() and not setup.runtime_needs_setup():
                         continue
                     notify(preload_label(method, upscaler))
                     if install:
@@ -1029,7 +1030,7 @@ class Application:
                         setup.ensure()
                     else:
                         setup.download_preload_files()
-                        if not setup.ready():
+                        if setup.runtime_needs_setup():
                             pending.append((method, faces, upscaler))
                 except SetupCancelled:
                     self.preload_cancelled.set()
@@ -1586,6 +1587,14 @@ class Application:
         elif focused in (self.variant_widget, self.seed_entry) and event.widget is not focused:
             self.window.focus_set()
 
+    def change_preset_file(self, folder, suffix, name, value, entries):
+        try:
+            change_file(SETTINGS.parent / folder, suffix, name, value, existing=name in entries)
+        except OSError as exc:
+            self.status.set_message('Einstellungen konnten nicht gespeichert werden: {0}', exc)
+            return False
+        return True
+
     def save_preset(self):
         value = self.prompt.get('1.0', 'end-1c').strip()
         if not value:
@@ -1599,6 +1608,8 @@ class Application:
             messagebox.showinfo(title, translate('Bitte einen eigenen Namen verwenden.'), parent=self.window)
             return
         if name in self.custom and not messagebox.askyesno(title, translate('„{0}“ ersetzen?', name), parent=self.window):
+            return
+        if not self.change_preset_file('prompts', '.txt', name, value, self.custom):
             return
         self.custom[name] = value
         self.preset_widget.configure(values=self.preset_names())
@@ -1676,6 +1687,8 @@ class Application:
             'Preset', translate('„{0}“ ersetzen?', name), parent=self.window,
         ):
             return
+        if not self.change_preset_file('presets', '.json', name, preset, self.processing_presets):
+            return
         self.processing_presets[name] = preset
         saved = self.save_settings()
         self.refresh_processing_menu()
@@ -1731,6 +1744,8 @@ class Application:
         if self.action or name not in self.processing_presets:
             return
         if messagebox.askyesno('Preset', translate('„{0}“ löschen?', name), parent=self.window):
+            if not self.change_preset_file('presets', '.json', name, None, self.processing_presets):
+                return
             del self.processing_presets[name]
             self.save_settings()
             self.refresh_processing_menu()
@@ -1741,9 +1756,8 @@ class Application:
         data = dict(input_folder=self.input_folder, output_in_source=self.output_in_source.get(),
                     custom_output=self.custom_output.get().strip(),
                     format=self.output_format.get(), seed=self.seed, compute=self.compute.get(),
-                    processing_by_compute=self.processing_by_compute, prompt_draft=self.draft, presets=self.custom,
+                    processing_by_compute=self.processing_by_compute, prompt_draft=self.draft,
                     language=self.language,
-                    processing_presets=self.processing_presets,
                     variants=str(self.variant_count),
                     scratches=self.scratches.get(), faces=self.faces.get(),
                     lut={'strength': self.look_controls.look().strength}, **self.microsoft_colorization_settings())
@@ -2358,6 +2372,8 @@ def run_gui():
             window.attributes('-alpha', 0.0)
             window.deiconify()
             window.update()
+            if not window.tk.call('info', 'commands', str(window)):
+                return
             window.attributes('-alpha', 1.0)
             if suppress_transition:
                 window.after(150, set_window_transitions_disabled, window, False)

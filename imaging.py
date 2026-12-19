@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from hashlib import sha256
 import io
+import logging
 import math
 import os
 from pathlib import Path
@@ -41,6 +42,27 @@ def photo_size(path, *, rotation=0):
         return source.size[::-1] if swap != bool(rotation % 2) else source.size
 
 
+def _to_srgb(image, profile, path):
+    if image.mode.startswith('I;16'):
+        # Pillow's ordinary RGB conversion clips 16-bit gray values at 255.
+        image = Image.fromarray((np.asarray(image) >> 8).astype(np.uint8))
+    if profile:
+        try:
+            embedded = ImageCms.ImageCmsProfile(io.BytesIO(profile))
+            space = embedded.profile.xcolor_space.strip()
+            pixels = image
+            if space == 'RGB' and image.mode not in ('RGB', 'CMYK', 'LAB'):
+                pixels = image.convert('RGB')
+            elif space == 'GRAY' and image.mode in ('1', 'LA'):
+                pixels = image.convert('L')
+            return ImageCms.profileToProfile(pixels, embedded, SRGB, outputMode='RGB')
+        except (OSError, ValueError, TypeError, ImageCms.PyCMSError) as exc:
+            logging.getLogger(__name__).warning(
+                'Opening %s without its embedded ICC profile: %s', path, exc,
+            )
+    return image.convert('RGB')
+
+
 def open_photo(path, *, crop=None, rotation=0):
     """Return upright, sRGB pixels and optional original resolution metadata."""
     with Image.open(path) as source:
@@ -62,17 +84,9 @@ def open_photo(path, *, crop=None, rotation=0):
             dpi = dpi[::-1]
         profile = source.info.get('icc_profile')
         alpha = (upright.convert('RGBA').getchannel('A')
-                 if 'A' in upright.getbands() or 'transparency' in upright.info else None)
-        if profile:
-            rgb_source = upright if upright.mode in ('RGB', 'CMYK', 'L', 'LAB') else upright.convert('RGB')
-            try:
-                rgb = ImageCms.profileToProfile(
-                    rgb_source, ImageCms.ImageCmsProfile(io.BytesIO(profile)), SRGB, outputMode='RGB',
-                )
-            except (OSError, ValueError, ImageCms.PyCMSError) as exc:
-                raise ValueError(translate('Das eingebettete Farbprofil konnte nicht nach sRGB umgerechnet werden.')) from exc
-        else:
-            rgb = upright.convert('RGB')
+                 if upright.mode in ('RGBA', 'LA', 'PA', 'RGBa', 'La')
+                 or 'transparency' in upright.info else None)
+        rgb = _to_srgb(upright, profile, path)
         if alpha is not None:
             rgb = Image.composite(rgb, Image.new('RGB', rgb.size, 'white'), alpha)
         rgb.info.clear()
