@@ -17,18 +17,10 @@ from theme import BORDER, DISABLED, GOLD_LIGHT, HOVER_BG, PANEL_BG, SECONDARY_BG
 
 
 def text_scrollbar(field, *, command=None):
-    """Keep the text width stable even when the vertical scrollbar is hidden."""
-    parent = field.master
-    bar = ttk.Scrollbar(parent, orient='vertical', command=command or field.yview)
-    parent.columnconfigure(1, minsize=bar.winfo_reqwidth())
-    def update(first, last):
-        bar.set(first, last)
-        if float(first) > 0 or float(last) < 1:
-            if not bar.winfo_manager():
-                bar.grid(row=0, column=1, sticky='ns')
-        elif bar.winfo_manager():
-            bar.grid_remove()
-    field.configure(yscrollcommand=update)
+    """Place the scrollbar flush against the field for short and long text."""
+    bar = ttk.Scrollbar(field.master, orient='vertical', command=command or field.yview)
+    bar.grid(row=0, column=1, sticky='ns')
+    field.configure(yscrollcommand=bar.set)
     return bar
 
 

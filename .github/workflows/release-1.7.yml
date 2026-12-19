@@ -50,21 +50,6 @@ jobs:
         run: |
           set -euo pipefail
           test "$(gh api "repos/$GH_REPO/git/ref/heads/$GITHUB_REF_NAME" --jq .object.sha)" = "$GITHUB_SHA"
-          tag=v1.7
-          notes=docs/releases/1.7.md
-          if gh release view "$tag" --json isDraft >/dev/null 2>&1; then
-            gh release view "$tag" --json isDraft,targetCommitish | jq -e --arg sha "$GITHUB_SHA" '.isDraft and .targetCommitish == $sha'
-            gh release upload "$tag" dist/* --clobber
-          else
-            gh release create "$tag" dist/* --target "$GITHUB_SHA" --title 'RestoRenate 1.7' --notes-file "$notes" --draft
-          fi
-          gh release view "$tag" --json assets > "$RUNNER_TEMP/rr-assets.json"
-          jq -e '.assets | length == 4' "$RUNNER_TEMP/rr-assets.json"
-          for file in dist/*; do
-            name=$(basename "$file")
-            hash=$(sha256sum "$file" | cut -d' ' -f1)
-            jq -e --arg n "$name" --arg digest "sha256:$hash" 'any(.assets[]; .name == $n and .digest == $digest and .state == "uploaded")' "$RUNNER_TEMP/rr-assets.json"
-          done
+          python3 scripts/release_assets.py dist docs/releases/1.7.md 1.7
+          gh api --method PATCH "repos/$GH_REPO/git/refs/tags/v1.7" -f sha="$GITHUB_SHA" -F force=false --jq .object.sha | grep -Fx "$GITHUB_SHA"
           gh api --method PATCH "repos/$GH_REPO/git/refs/heads/main" -f sha="$GITHUB_SHA" -F force=false --jq .object.sha | grep -Fx "$GITHUB_SHA"
-          gh release edit "$tag" --draft=false --latest --notes-file "$notes"
-          gh release view "$tag" --json isDraft,isPrerelease | jq -e '(.isDraft or .isPrerelease) | not'

@@ -286,7 +286,15 @@ with TemporaryDirectory() as temp, patch.object(app, 'SETTINGS', Path(temp) / 's
                 field.delete('1.0', 'end')
                 win.update()
                 width = field.winfo_width()
-                assert not field.scrollbar.winfo_ismapped()
+                bar = field.scrollbar
+                assert bar.winfo_ismapped()
+                assert field.winfo_rootx() + width == bar.winfo_rootx()
+                assert bar.winfo_rootx() + bar.winfo_width() == field.master.winfo_rootx() + field.master.winfo_width()
+                assert (bar.winfo_rooty(), bar.winfo_height()) == (field.winfo_rooty(), field.winfo_height())
+                field.focus_force()
+                win.update()
+                assert win.focus_get() is field
+                assert str(field.cget('highlightcolor')) == app.GOLD_LIGHT
                 field.insert('1.0', 'line\n' * 100)
                 win.update()
                 assert field.scrollbar.winfo_ismapped() and field.winfo_width() == width

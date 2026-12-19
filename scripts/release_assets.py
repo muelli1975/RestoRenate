@@ -70,7 +70,7 @@ def replace_assets(release, files, notes, stage):
 
 
 def refresh_release(folder, notes, version="1.5"):
-    if version not in ("1.5", "1.6"):
+    if version not in ("1.5", "1.6", "1.7"):
         raise ValueError(f"Unsupported release: {version}")
     tag = "v" + version
     repo = "repos/" + os.environ["GITHUB_REPOSITORY"]
