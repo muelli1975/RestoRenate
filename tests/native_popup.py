@@ -5,7 +5,7 @@ from queue import Queue
 from threading import Thread
 from time import monotonic, sleep
 
-from PIL import ImageGrab
+from PIL import ImageChops, ImageGrab
 
 
 def capture_popup(menu, destination, headings=(), *, hover_index=None, hint_seen=None):

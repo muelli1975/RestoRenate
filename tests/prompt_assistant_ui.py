@@ -32,7 +32,17 @@ def check_model_menu(dialog, language):
     menu = dialog.model_menu
     if sys.platform == 'win32':
         from native_popup import capture_popup
-        capture_popup(menu, root.parent / f'assistant-menu-{language}-{dialog.key}.png')
+        destination = root.parent / f'assistant-menu-{language}-{dialog.key}.png'
+        capture_popup(menu, destination)
+        if dialog.key == 'gemma':
+            from PIL import Image, ImageChops
+            with Image.open(root.parent / f'assistant-menu-{language}-qwen.png') as qwen, Image.open(destination) as gemma:
+                assert qwen.size == gemma.size
+                # Both menu layouts have the same labels. The indicator must visibly move between rows.
+                changes = ImageChops.difference(qwen.convert('RGB'), gemma.convert('RGB'))
+                margin = changes.crop((0, 0, min(22, changes.width), changes.height))
+                rows = [y for y in range(margin.height) if margin.crop((0, y, margin.width, y + 1)).getbbox()]
+                assert rows and any(b - a > 2 for a, b in zip(rows, rows[1:])), (destination, rows)
     else:
         dialog.tk.call(menu.cget('postcommand'))
     assert not dialog.model.bind('<Enter>')
