@@ -91,7 +91,8 @@ def check(folder, url, requests, payload):
     # a good existing model from a damaged file of exactly the same length.
     existing, corrupt = setup.models[0], setup.models[-1]
     assert not setup.valid(existing) and not setup.valid(corrupt)
-    assert setup.download(existing, local_only=True) == folder / 'existing'
+    verified_path = setup.download(existing, local_only=True)
+    assert verified_path is not None and verified_path.samefile(folder / 'existing'), verified_path
     assert setup.valid(existing) and setup.download(corrupt, local_only=True) is None
     assert requests == [('missing', None), ('partial', 'bytes=4-')]
 
