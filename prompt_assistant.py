@@ -21,7 +21,7 @@ class PromptAssistant(tk.Toplevel):
         super().__init__(app.window, bg=PANEL_BG)
         self.withdraw()
         self.app = app
-        self.title(tr('Prompt-Assistent'))
+        self.title(tr('Prompt-Assistenz'))
         self.transient(app.window)
         self.protocol('WM_DELETE_WINDOW', self.close)
         self.events = Queue()

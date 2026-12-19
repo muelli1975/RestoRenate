@@ -260,6 +260,7 @@ with TemporaryDirectory() as temp, patch.object(app, 'SETTINGS', Path(temp) / 's
             win.update()
             assert dialog.draft.get('1.0','end-1c') == before
             assert dialog.winfo_viewable()
+            assert dialog.title() == ('Prompt-Assistenz' if language == 'de' else 'Prompt assistant')
             assert dialog.message_label.cget('text') == ('Nachricht' if language == 'de' else 'Message')
             assert dialog.message_label.cget('foreground') == dialog.brief.cget('foreground')
             assert dialog.message_label.winfo_rootx() == dialog.brief.master.winfo_rootx()

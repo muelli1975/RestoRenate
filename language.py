@@ -43,7 +43,6 @@ ENGLISH = {
     'Kopie gespeichert · {0}': 'Copy saved · {0}',
     'Bild wird exportiert …': 'Exporting image …',
     'Gespeichertes Ergebnis in voller Auflösung in einem anderen Format sichern': 'Save the selected full-resolution result in another format',
-    'Prompt-Assistent': 'Prompt assistant',
     'Qwen3.5-4B · Standard': 'Qwen3.5-4B · Default',
     'Prompt-Assistenz …': 'Prompt assistant …',
     'Gerät': 'Device',
