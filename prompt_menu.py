@@ -152,49 +152,22 @@ EDIT_ACTIONS = (
 )
 
 
-class PromptMenu:
-    def __init__(self, field, button, colors, language):
+class TextEditMenu:
+    def __init__(self, field, colors, language):
         self.field = field
         menu = self.menu = tk.Menu(field, **colors)
         for _, _, event in EDIT_ACTIONS:
             menu.add_command(command=lambda event=event: field.event_generate(event))
         menu.add_command(command=lambda: field.tag_add('sel', '1.0', 'end-1c'))
-        self.root = tk.Menu(button, **colors)
-        blocks = self.blocks = tk.Menu(self.root, **colors)
-        self.categories = []
-        for _, _, entries in CATEGORIES:
-            category = tk.Menu(blocks, **colors)
-            for _, _, sentence in entries:
-                category.add_command(command=lambda sentence=sentence: self.append(sentence))
-            blocks.add_cascade(menu=category)
-            self.categories.append(category)
-        self.set_language(language)
-        button.configure(menu=self.root)
+        self.set_edit_language(language)
         field.bind('<Button-3>', self.popup)
         field.bind('<Shift-F10>', self.popup_at_cursor)
 
-    def set_language(self, language):
+    def set_edit_language(self, language):
         column = int(language == 'en')
         for index, action in enumerate(EDIT_ACTIONS):
             self.menu.entryconfigure(index, label=action[column])
         self.menu.entryconfigure('end', label=('Alles auswählen', 'Select all')[column])
-        for index, (category, labels) in enumerate(zip(self.categories, CATEGORIES)):
-            self.blocks.entryconfigure(index, label=labels[column])
-            for item, entry in enumerate(labels[2]):
-                category.entryconfigure(item, label=entry[column])
-
-    def append(self, sentence):
-        if self.field.cget('state') == 'disabled':
-            return
-        current = self.field.get('1.0', 'end-1c')
-        separator = '\n' if current and not current.endswith('\n') else ''
-        self.field.edit_separator()
-        self.field.insert('end-1c', separator + sentence)
-        self.field.edit_separator()
-        self.field.tag_remove('sel', '1.0', 'end')
-        self.field.mark_set('insert', 'end-1c')
-        self.field.see('insert')
-        self.field.focus_set()
 
     def popup(self, event):
         return self.show(event.x_root, event.y_root)
@@ -215,3 +188,41 @@ class PromptMenu:
         finally:
             self.menu.grab_release()
         return 'break'
+
+
+class PromptMenu(TextEditMenu):
+    def __init__(self, field, button, colors, language):
+        super().__init__(field, colors, language)
+        self.root = tk.Menu(button, **colors)
+        blocks = self.blocks = tk.Menu(self.root, **colors)
+        self.categories = []
+        for _, _, entries in CATEGORIES:
+            category = tk.Menu(blocks, **colors)
+            for _, _, sentence in entries:
+                category.add_command(command=lambda sentence=sentence: self.append(sentence))
+            blocks.add_cascade(menu=category)
+            self.categories.append(category)
+        self.set_language(language)
+        button.configure(menu=self.root)
+
+    def set_language(self, language):
+        self.set_edit_language(language)
+        column = int(language == 'en')
+        for index, (category, labels) in enumerate(zip(self.categories, CATEGORIES)):
+            self.blocks.entryconfigure(index, label=labels[column])
+            for item, entry in enumerate(labels[2]):
+                category.entryconfigure(item, label=entry[column])
+
+    def append(self, sentence):
+        if self.field.cget('state') == 'disabled':
+            return
+        current = self.field.get('1.0', 'end-1c')
+        separator = '\n' if current and not current.endswith('\n') else ''
+        self.field.edit_separator()
+        self.field.insert('end-1c', separator + sentence)
+        self.field.edit_separator()
+        self.field.tag_remove('sel', '1.0', 'end')
+        self.field.mark_set('insert', 'end-1c')
+        self.field.see('insert')
+        self.field.focus_set()
+

@@ -95,6 +95,7 @@ jobs:
         with:
           name: windows-reference-control
           path: |
+            dist/smoke/guide-*.png
             dist/smoke/prompt-spacing-*.png
             dist/smoke/reference-controls.png
             dist/smoke/upscaler-field.png

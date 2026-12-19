@@ -255,6 +255,12 @@ with TemporaryDirectory() as temp, patch.object(app, 'SETTINGS', Path(temp) / 's
             win.update()
             assert dialog.draft.get('1.0','end-1c') == before
             assert dialog.winfo_viewable()
+            for field in (dialog.draft, dialog.brief):
+                for option in ('background', 'foreground', 'insertbackground', 'selectbackground',
+                               'selectforeground', 'highlightcolor', 'highlightbackground'):
+                    assert field.cget(option) == ui.prompt.cget(option), option
+                assert field.bind('<Button-3>') and field.bind('<Shift-F10>')
+                assert field.edit_menu.menu.entrycget(0, 'label') == ('Ausschneiden' if language == 'de' else 'Cut')
             send_caption = 'Senden' if language == 'de' else 'Send'
             assert dialog.send.cget('text') == send_caption
             for width,height in ((475,355),(750,520)):

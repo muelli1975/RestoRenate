@@ -690,13 +690,20 @@ def test_gui(root):
             window.update()
             assert panels.canvas.winfo_viewable()
             assert panels.columns == columns
+            if sys.platform == 'win32' and len(sys.argv) > 1:
+                from PIL import ImageGrab
+                x, y = help_dialog.winfo_rootx(), help_dialog.winfo_rooty()
+                box = (x, y, x + help_dialog.winfo_width(), y + help_dialog.winfo_height())
+                ImageGrab.grab(box).save(Path(sys.argv[1]).resolve().parent / f'guide-{lang}-{columns}.png')
             if scrolling is None:
                 # The native macOS font can wrap rows at the nominal desktop size.
                 scrolling = panels.body.winfo_reqheight() > panels.canvas.winfo_height()
             assert bool(panels.scrollbar.winfo_ismapped()) == scrolling, (
                 [p.winfo_reqheight() for p in panels.panels], panels.canvas.winfo_height(),
                 help_dialog.geometry(), app.translate("Bedienhilfe"))
-            assert panels.panels[1].grid_info()['column'] == columns - 1
+            assert [p.grid_info()['column'] for p in panels.panels] == list(range(columns))
+            assert all(action.winfo_rootx() - key.winfo_rootx() - key.winfo_width() >= panels.px(9)
+                       for key, action in panels.rows)
             assert all(int(key.grid_info()['pady']) >= 1 for key, _ in panels.rows)
             for label, _ in panels.labels:
                 assert label.winfo_ismapped()
@@ -727,8 +734,10 @@ def test_gui(root):
         for lang in ('de', 'en'):
             gui.change_language(lang)
             assert gui.controls_help is help_dialog and help_dialog.title() == app.translate('Bedienhilfe')
-            help_dialog.geometry('976x680')
-            check_guide(2, None if window.tk.call('tk', 'windowingsystem') == 'aqua' else False)
+            help_dialog.geometry(f'{panels.px(1340)}x680')
+            check_guide(3, None)
+            help_dialog.geometry(f'{panels.px(976)}x680')
+            check_guide(2, None)
             help_dialog.geometry('520x390')
             check_guide(1, True)
             panels.canvas.yview_moveto(0)
@@ -743,8 +752,8 @@ def test_gui(root):
             window.update()
             assert panels.canvas.yview()[1] == 1.0
             assert panels.canvas.yview()[0] > 0
-        help_dialog.geometry('976x680')
-        check_guide(2, None if window.tk.call('tk', 'windowingsystem') == 'aqua' else False)
+        help_dialog.geometry(f'{panels.px(976)}x680')
+        check_guide(2, None)
         help_dialog.destroy()
 
         gui.caption.set('Long file name ' * 40 + 'result.png · 80 × 48 px')

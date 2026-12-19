@@ -12,7 +12,8 @@ from language import translate as tr
 from methods import FIBO2_TURBO, NO_PROMPT, TWO_IMAGE_METHODS
 from portable_paths import ROOT
 from portable_setup import Setup
-from theme import BORDER, GOLD_LIGHT, HOVER_BG, PANEL_BG, SECONDARY_BG, TEXT
+from prompt_menu import TextEditMenu
+from theme import BORDER, DISABLED, GOLD_LIGHT, HOVER_BG, PANEL_BG, SECONDARY_BG, TEXT
 
 
 class PromptAssistant(tk.Toplevel):
@@ -57,6 +58,7 @@ class PromptAssistant(tk.Toplevel):
         self.draft = self.editor(1, tr('Bearbeitungsprompt'), 6)
         self.draft.insert('1.0', self.original)
         self.brief = self.editor(3, tr('Gewünschte Änderung'), 3)
+        self.bind('<Button-1>', self.editor_focus, add='+')
         self.brief.bind('<Return>', self.enter)
         self.brief.bind('<Shift-Return>', lambda e: self.brief.event_generate('<<Newline>>') or 'break')
         self.brief.bind('<<Newline>>', lambda e: self.brief.insert('insert', '\n'))
@@ -85,12 +87,25 @@ class PromptAssistant(tk.Toplevel):
         area = tk.Frame(self, bg=PANEL_BG)
         area.grid(row=row+1, column=0, sticky='nsew', padx=12)
         field = tk.Text(area, height=height, width=30, wrap='word', bg=SECONDARY_BG, fg=TEXT,
-                        insertbackground=TEXT, highlightbackground=BORDER, relief='flat', undo=True)
+                        insertbackground=TEXT, selectbackground=HOVER_BG, selectforeground=TEXT,
+                        highlightthickness=1, highlightbackground=BORDER, highlightcolor=GOLD_LIGHT,
+                        relief='flat', undo=True, padx=7, pady=6, font=('Segoe UI', 10))
+        field.edit_menu = TextEditMenu(field, dict(tearoff=False, background=SECONDARY_BG, foreground=TEXT,
+                                                  activebackground=HOVER_BG, activeforeground=TEXT,
+                                                  disabledforeground=DISABLED), self.app.language)
         scroll = ttk.Scrollbar(area, command=field.yview)
         scroll.pack(side='right', fill='y')
         field.configure(yscrollcommand=scroll.set)
         field.pack(side='left', fill='both', expand=True)
         return field
+
+    def editor_focus(self, event):
+        editors = (self.brief, self.draft)
+        if event.widget in editors:
+            if event.widget.cget('state') != 'disabled':
+                event.widget.focus_set()
+        elif self.focus_get() in editors:
+            self.focus_set()
 
     def model_names(self):
         names = {'qwen': tr('Qwen3.5-4B · Standard'), 'gemma': MODELS['gemma']}
