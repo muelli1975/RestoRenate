@@ -589,12 +589,36 @@ def test_gui(root):
         assert panels.canvas.winfo_viewable()
         assert all(label.winfo_viewable() for label, _ in panels.labels)
 
+        # Check natural opening geometry before the resize tests change it.
+        view = panels.canvas
+        lowest = max(label.winfo_rooty() + label.winfo_height() for label, _ in panels.labels)
+        assert view.winfo_rooty() + view.winfo_height() - lowest <= panels.px(18)
+        assert all(int(key.grid_info()['pady']) >= 2 for key, _ in panels.rows)
+        if view.winfo_height() >= panels.body.winfo_reqheight() and panels.columns == 2:
+            assert help_dialog.winfo_width() <= panels.px(1040) + 1
+
+        # Windows runners may have a narrower desktop than the three-column test.
+        help_dialog.maxsize(max(help_dialog.maxsize()[0], panels.px(1400)), help_dialog.maxsize()[1])
+
         def check_guide(columns, scrolling):
             window.update()
             assert panels.canvas.winfo_viewable()
-            assert panels.columns == columns
-            assert bool(panels.scrollbar.winfo_ismapped()) == scrolling
-            assert panels.panels[1].grid_info()['column'] == columns - 1
+            assert panels.columns == columns, (columns, panels.columns, help_dialog.geometry(), panels.scale)
+            if sys.platform == 'win32' and len(sys.argv) > 1 and help_dialog.winfo_width() <= window.winfo_screenwidth():
+                from PIL import ImageGrab
+                x, y = help_dialog.winfo_rootx(), help_dialog.winfo_rooty()
+                box = (x, y, x + help_dialog.winfo_width(), y + help_dialog.winfo_height())
+                ImageGrab.grab(box).save(Path(sys.argv[1]).resolve().parent / f'guide-{lang}-{columns}.png')
+            if scrolling is None:
+                # The native macOS font can wrap rows at the nominal desktop size.
+                scrolling = panels.body.winfo_reqheight() > panels.canvas.winfo_height()
+            assert bool(panels.scrollbar.winfo_ismapped()) == scrolling, (
+                [p.winfo_reqheight() for p in panels.panels], panels.canvas.winfo_height(),
+                help_dialog.geometry(), app.translate("Bedienhilfe"))
+            assert [p.grid_info()['column'] for p in panels.panels] == list(range(columns))
+            assert all(action.winfo_rootx() - key.winfo_rootx() - key.winfo_width() >= panels.px(9)
+                       for key, action in panels.rows)
+            assert all(int(key.grid_info()['pady']) >= 1 for key, _ in panels.rows)
             for label, _ in panels.labels:
                 assert label.winfo_ismapped()
                 x = label.winfo_rootx() - panels.canvas.winfo_rootx()
@@ -624,9 +648,11 @@ def test_gui(root):
         for lang in ('de', 'en'):
             gui.change_language(lang)
             assert gui.controls_help is help_dialog and help_dialog.title() == app.translate('Bedienhilfe')
-            help_dialog.geometry('976x680')
-            check_guide(2, False)
-            help_dialog.geometry('520x390')
+            help_dialog.geometry(f'{panels.px(1340)}x680+0+0')
+            check_guide(3, None)
+            help_dialog.geometry(f'{panels.px(976)}x680+0+0')
+            check_guide(2, None)
+            help_dialog.geometry('520x390+0+0')
             check_guide(1, True)
             panels.canvas.yview_moveto(0)
             shortcut = panels.rows[0][0]
@@ -640,8 +666,8 @@ def test_gui(root):
             window.update()
             assert panels.canvas.yview()[1] == 1.0
             assert panels.canvas.yview()[0] > 0
-        help_dialog.geometry('976x680')
-        check_guide(2, False)
+        help_dialog.geometry(f'{panels.px(976)}x680+0+0')
+        check_guide(2, None)
         help_dialog.destroy()
 
         gui.caption.set('Long file name ' * 40 + 'result.png · 80 × 48 px')
