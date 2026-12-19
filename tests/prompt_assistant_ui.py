@@ -286,3 +286,39 @@ with TemporaryDirectory() as temp, patch.object(app, 'SETTINGS', Path(temp) / 's
             assert not ui.assistant.winfo_exists()
     finally:
         ui.close()
+
+# Measure the visible gaps in a fresh Tk window at each Windows display scale.
+if sys.platform == 'win32':
+    from PIL import ImageGrab
+
+    for percent in (100, 150):
+        with TemporaryDirectory() as temp, patch.object(app, 'SETTINGS', Path(temp) / 'settings.json'):
+            win = app.create_window()
+            win.tk.call('tk', 'scaling', (96 / 72) * percent / 100)
+            ui = app.Application(win)
+            try:
+                ui.change_language('de')
+                ui.method.set(app.translate(app.METHODS[DEFAULT_METHOD]))
+                ui.choose_method()
+                win.geometry(f'{win.minsize()[0]}x{win.minsize()[1]}+0+0')
+                win.deiconify()
+                win.update()
+                caption = ui.preset_caption
+                ui.preset.set('Porträt')
+                win.update()
+                one_line_height = caption.winfo_height()
+                ui.preset.set('Porträt restaurieren und kolorieren mit natürlicher Hautfarbe und feinen Details')
+                win.update()
+                assert caption.winfo_height() > one_line_height
+                header_bottom = max(widget.winfo_rooty() + widget.winfo_height()
+                                    for widget in (ui.prompt_button, ui.assistant_button))
+                above = caption.winfo_rooty() - header_bottom
+                below = ui.prompt.winfo_rooty() - (caption.winfo_rooty() + caption.winfo_height())
+                assert (above, below) == (5, 4), (percent, above, below)
+                x, y = ui.prompt_header.winfo_rootx(), ui.prompt_header.winfo_rooty()
+                bottom = ui.prompt.winfo_rooty() + min(35, ui.prompt.winfo_height())
+                ImageGrab.grab((x, y, x + caption.winfo_width(), bottom)).save(
+                    root.parent / f'prompt-spacing-{percent}.png')
+                print(f'Prompt name at {percent}%: {above}px above, {below}px below', flush=True)
+            finally:
+                ui.close()
