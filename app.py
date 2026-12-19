@@ -535,17 +535,10 @@ class Application:
         self.output_entry.pack(side='left', fill='x', expand=True, padx=(0, 4))
         button(output_row, 'Auswählen …', self.choose_output).pack(side='right')
         self.update_output_controls()
-        format_row = tk.Frame(left, bg=PANEL)
-        format_row.grid(row=5, column=0, sticky='ew', pady=(4, 0))
-        format_row.columnconfigure(0, weight=1)
-        self.format_widget = ttk.Combobox(format_row, state='readonly', width=1, height=len(FORMATS))
+        self.format_widget = ttk.Combobox(left, state='readonly', height=len(FORMATS))
         self.refresh_format_menu()
         self.format_widget.bind('<<ComboboxSelected>>', self.select_output_format)
-        self.format_widget.grid(row=0, column=0, sticky='ew')
-        self.copy_button = self.labelled(ttk.Button, format_row, 'Kopie exportieren …', command=self.export_copy,
-                                         state='disabled', width=-1, style='Input.TButton')
-        self.copy_button.grid(row=0, column=1, padx=(4, 0))
-        attach_tooltip(self.copy_button, lambda: translate('Das ausgewählte gespeicherte Bild in voller Auflösung exportieren.'))
+        self.format_widget.grid(row=5, column=0, sticky='ew', pady=(4, 0))
         scaling = tk.Frame(left, bg=PANEL)
         scaling.grid(row=6, column=0, sticky='ew', pady=(5, 0))
         scaling.columnconfigure(0, weight=1, minsize=model_width)
@@ -695,6 +688,10 @@ class Application:
                                          command=self.export_comparison, state='disabled', width=-1)
         self.compare_save.grid(row=0, column=3, sticky='e')
         attach_tooltip(self.compare_save, lambda: translate('Mit der aktuellen Teilung speichern'))
+        self.copy_button = self.labelled(ttk.Button, top, 'Kopie exportieren …', command=self.export_copy,
+                                         state='disabled', width=-1, style='Input.TButton')
+        self.copy_button.grid(row=0, column=4, sticky='e', padx=(4, 0))
+        attach_tooltip(self.copy_button, lambda: translate('Das ausgewählte gespeicherte Bild in voller Auflösung exportieren.'))
         self.result_caption = FittedCaption(top, self.caption, fg=MUTED, bg=PANEL, anchor='center')
         self.result_caption.grid(row=0, column=1, sticky='ew', padx=8)
         top.bind('<Configure>', self.fit_compare_headings)
@@ -767,15 +764,18 @@ class Application:
 
     def fit_compare_headings(self, _event=None):
         measure = self.result_caption.font.measure
-        # Keep room for the filename and dimensions in compact windows.
         caption = translate('Vergleich speichern')
-        if self.compare_header.winfo_width() < measure('0' * 85):
-            caption = '⇩'
+        width = max(measure(translate(heading)) for heading in ('Vorher', 'Nachher', 'LUT-Vorschau')) + 4
+        # Both action labels fit on their own row at the supported minimum width.
         if self.compare_save.cget('text') != caption:
             self.compare_save.configure(text=caption)
-        width = max(measure(translate(heading)) for heading in ('Vorher', 'Nachher', 'LUT-Vorschau')) + 4
-        self.compare_header.columnconfigure(0, minsize=width + self.compare_save.winfo_reqwidth() + 4)
+        actions_width = width + self.compare_save.winfo_reqwidth() + self.copy_button.winfo_reqwidth() + 8
+        compact = self.compare_header.winfo_width() < 2 * actions_width + measure('Ergebnis.png · 1920 × 1080 px') + 16
+        self.compare_header.columnconfigure(0, minsize=width if compact else actions_width)
         self.compare_header.columnconfigure(2, minsize=width + 4)
+        if int(self.result_caption.grid_info()['row']) != int(compact):
+            self.result_caption.grid_configure(row=int(compact), column=0 if compact else 1,
+                                               columnspan=5 if compact else 1)
 
     def build_result_navigation(self, right):
         navigation = self.result_navigation = tk.Frame(right, bg=PANEL)

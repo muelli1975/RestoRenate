@@ -101,6 +101,7 @@ jobs:
             dist/smoke/guide-*.png
             dist/smoke/prompt-spacing-*.png
             dist/smoke/reference-controls.png
+            dist/smoke/export-header.png
             dist/smoke/upscaler-field.png
             dist/smoke/*menu-*.png
           if-no-files-found: ignore

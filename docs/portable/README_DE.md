@@ -179,11 +179,11 @@ verstrichene Zeit pro Ergebnis.
 
 Beim ersten Start öffnet RestoRenate Harry Houdini aus dem Ordner `test`. Für Houdini ist der Prompt „Restaurieren und kolorieren 1“ vorausgewählt. Beim CPU-Start mit Microsoft-Restaurierung ist die Kolorierung mit DDColor-ModelScope aktiviert. Der Ordner enthält 30 historische Aufnahmen. Sortiere nach Dateinamen für die chronologische Reihenfolge. Bei gleichem Jahr folgt der Name. `CREDITS.md` enthält die Datierungen, Quellen und Rechteangaben in derselben Reihenfolge.
 Die Bildauswahl startet dort und merkt sich danach deinen zuletzt gewählten Eingabeordner.
-„Vergleich speichern“ ganz rechts über der Bildansicht speichert das ganze Bild mit der aktuellen
+„Vergleich speichern“ über der Bildansicht speichert das ganze Bild mit der aktuellen
 Position der Trennlinie in Ergebnisauflösung und im gewählten Ausgabeformat. Die Trennlinie und die Beschriftungen „Vorher“ und „Nachher“ werden mitgespeichert. Ein aktiver
 Vorschau-Look wird rechts angewendet. Die Datei erhält den Zusatz `_Comparison`.
 
-„Kopie exportieren …“ neben dem Ausgabeformat speichert das ausgewählte Ergebnis in voller Auflösung. Im Speicherdialog lassen sich Dateiname, Zielordner und Format wählen. Für eine Kopie mit LUT zuerst die LUT-Variante speichern und auswählen. Die Formatwahl für weitere Bearbeitungen bleibt erhalten. Für die Kopie gelten dieselben Metadatenregeln wie für die reguläre Ausgabe.
+„Kopie exportieren …“ rechts über der Bildansicht speichert das ausgewählte Ergebnis in voller Auflösung. Im Speicherdialog lassen sich Dateiname, Zielordner und Format wählen. Für eine Kopie mit LUT zuerst die LUT-Variante speichern und auswählen. Die Formatwahl für weitere Bearbeitungen bleibt erhalten. Für die Kopie gelten dieselben Metadatenregeln wie für die reguläre Ausgabe.
 
 PNG ist voreingestellt. JPEG 90, JPEG 95 und AVIF (Qualität 60, AOM-Speed 6)
 verwenden 4:4:4. WebP Standard verwendet Qualität 75 und Methode 4, WebP

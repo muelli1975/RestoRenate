@@ -163,11 +163,11 @@ for each result.
 
 On first launch RestoRenate opens Harry Houdini from the `test` folder. Houdini opens with the “Restore and colorize 1” prompt selected. When starting in CPU mode with Microsoft restoration, DDColor-ModelScope colorization is enabled. The folder contains 30 historical photographs. Sort by filename to browse by year, then by name. `CREDITS.md` lists dates, sources and rights information in the same order.
 The image picker starts there and remembers your next input folder.
-Use “Save comparison” at the far right above the image to export the full frame at result resolution
+Use “Save comparison” above the image to export the full frame at result resolution
 using the current divider position and output format. The export includes the divider and the Before and After labels. An active preview LUT is applied
 on the right. The filename includes `_Comparison`.
 
-“Export copy …” next to the output format saves the selected result at full resolution. Choose a file name, destination and format in the save dialog. To export a look, first save and select the LUT variant. The processing format stays selected for subsequent jobs. Copies use the same metadata rules as regular output.
+“Export copy …” at the top right of the preview saves the selected result at full resolution. Choose a file name, destination and format in the save dialog. To export a look, first save and select the LUT variant. The processing format stays selected for subsequent jobs. Copies use the same metadata rules as regular output.
 
 PNG is the default. JPEG 90, JPEG 95 and AVIF (quality 60, AOM speed 6)
 use 4:4:4 chroma. WebP Standard uses quality 75 and method 4. WebP lossless

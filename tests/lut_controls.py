@@ -477,7 +477,10 @@ def test_gui(root):
             assert pane.winfo_height() >= pane.winfo_reqheight()
             assert set(gui.header.grid_slaves()) == {gui.brand, gui.header_controls}
             assert gui.after_heading.winfo_rootx() + gui.after_heading.winfo_width() <= gui.compare_save.winfo_rootx()
-            assert gui.compare_save.winfo_rootx() + gui.compare_save.winfo_width() == (
+            assert gui.compare_save.winfo_rootx() + gui.compare_save.winfo_width() <= gui.copy_button.winfo_rootx()
+            assert gui.compare_save.cget('text') == app.translate('Vergleich speichern')
+            assert gui.copy_button.winfo_viewable() and gui.copy_button.instate(['disabled'])
+            assert gui.copy_button.winfo_rootx() + gui.copy_button.winfo_width() == (
                 gui.compare_header.winfo_rootx() + gui.compare_header.winfo_width())
             lut_row = gui.look_controls.frame
             assert gui.compare.winfo_rooty() + gui.compare.winfo_height() <= lut_row.winfo_rooty()
@@ -836,6 +839,13 @@ def test_gui(root):
         controls.select(first_look)
         controls.set_strength(80)
         assert controls.kept_look == Look(other_look, 35)
+        assert gui.copy_button.winfo_viewable() and gui.copy_button.instate(['!disabled'])
+        if sys.platform == 'win32' and len(sys.argv) > 1:
+            from PIL import ImageGrab
+            top = gui.compare_header
+            x, y = top.winfo_rootx(), top.winfo_rooty()
+            ImageGrab.grab((x, y, x + top.winfo_width(), y + top.winfo_height())).save(
+                Path(sys.argv[1]).resolve().parent / 'export-header.png')
         gui.reuse_result_button.invoke()
         assert gui.index == -1 and controls.keep.get() and not controls.enabled.get()
         gui.pick_sources(new_source)
