@@ -294,6 +294,7 @@ GUIDE_COLUMNS = (
             ('Trennlinie mit der linken Maustaste ziehen', 'Vorher und Nachher vergleichen'),
             ('Doppelklick auf den Griff', 'Trennlinie zentrieren'),
             ('← / →', 'Nach einem Klick ins Vorschaubild die Trennlinie verschieben'),
+            ('Kopie exportieren …', 'Gespeichertes Ergebnis in voller Auflösung in einem anderen Format sichern'),
             ('Vergleich speichern', 'Mit der aktuellen Teilung speichern'),
             ('Nur skalieren', 'Kleinere Ziele mit Lanczos, größere mit dem gewählten Upscaler skalieren. Bei Ordnern gilt das für jedes Bild einzeln.'),
             ('Mausrad', 'Ansichtszoom'),

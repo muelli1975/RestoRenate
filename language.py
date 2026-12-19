@@ -35,6 +35,14 @@ def translate(message, *values):
 
 
 ENGLISH = {
+    'Kopie exportieren …': 'Export copy …',
+    'Das ausgewählte gespeicherte Bild in voller Auflösung exportieren.': 'Export the selected saved image at full resolution.',
+    'Für die Kopie einen anderen Dateinamen wählen.': 'Choose a different file name for the copy.',
+    'Die Dateiendung passt nicht zum gewählten Format.': 'The file extension does not match the selected format.',
+    'Vorhandene Datei ersetzen?': 'Replace the existing file?',
+    'Kopie gespeichert · {0}': 'Copy saved · {0}',
+    'Bild wird exportiert …': 'Exporting image …',
+    'Gespeichertes Ergebnis in voller Auflösung in einem anderen Format sichern': 'Save the selected full-resolution result in another format',
     'Prompt-Assistent': 'Prompt assistant',
     'Qwen3.5-4B · Standard': 'Qwen3.5-4B · Default',
     'Prompt-Assistenz …': 'Prompt assistant …',

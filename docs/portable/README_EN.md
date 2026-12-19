@@ -167,6 +167,8 @@ Use “Save comparison” at the far right above the image to export the full fr
 using the current divider position and output format. The export includes the divider and the Before and After labels. An active preview LUT is applied
 on the right. The filename includes `_Comparison`.
 
+“Export copy …” next to the output format saves the selected result at full resolution. Choose a file name, destination and format in the save dialog. To export a look, first save and select the LUT variant. The processing format stays selected for subsequent jobs. Copies use the same metadata rules as regular output.
+
 PNG is the default. JPEG 90, JPEG 95 and AVIF (quality 60, AOM speed 6)
 use 4:4:4 chroma. WebP Standard uses quality 75 and method 4. WebP lossless
 uses method 6. TIFF uses 8-bit RGB and LZW compression. JPEG, TIFF, AVIF and

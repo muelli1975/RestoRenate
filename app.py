@@ -27,7 +27,7 @@ from comparison import Comparison, compose_comparison
 from crop import CropRegion
 from crop_dialog import edit_crops
 from export_metadata import APP_NAME, APP_VERSION, MAX_SEED, parse_seed, seed_from_metadata
-from imaging import EXTENSIONS, FORMATS, PreviewImageCache, collect, exiftool_executable, normalize_output_format, open_photo, photo_size, save_result
+from imaging import EXTENSIONS, FORMATS, PreviewImageCache, collect, exiftool_executable, export_result_copy, normalize_output_format, open_photo, photo_size, save_result
 from local_backend import Backend, BackendStartError
 from look_controls import LookControls, open_controls
 from looks import Look, catalog
@@ -535,10 +535,17 @@ class Application:
         self.output_entry.pack(side='left', fill='x', expand=True, padx=(0, 4))
         button(output_row, 'Auswählen …', self.choose_output).pack(side='right')
         self.update_output_controls()
-        self.format_widget = ttk.Combobox(left, state='readonly', height=len(FORMATS))
+        format_row = tk.Frame(left, bg=PANEL)
+        format_row.grid(row=5, column=0, sticky='ew', pady=(4, 0))
+        format_row.columnconfigure(0, weight=1)
+        self.format_widget = ttk.Combobox(format_row, state='readonly', width=1, height=len(FORMATS))
         self.refresh_format_menu()
         self.format_widget.bind('<<ComboboxSelected>>', self.select_output_format)
-        self.format_widget.grid(row=5, column=0, sticky='ew', pady=(4, 0))
+        self.format_widget.grid(row=0, column=0, sticky='ew')
+        self.copy_button = self.labelled(ttk.Button, format_row, 'Kopie exportieren …', command=self.export_copy,
+                                         state='disabled', width=-1, style='Input.TButton')
+        self.copy_button.grid(row=0, column=1, padx=(4, 0))
+        attach_tooltip(self.copy_button, lambda: translate('Das ausgewählte gespeicherte Bild in voller Auflösung exportieren.'))
         scaling = tk.Frame(left, bg=PANEL)
         scaling.grid(row=6, column=0, sticky='ew', pady=(5, 0))
         scaling.columnconfigure(0, weight=1, minsize=model_width)
@@ -1998,7 +2005,7 @@ class Application:
                     variants=str(self.variant_count),
                     scratches=self.scratches.get(), faces=self.faces.get(),
                     lut={'strength': self.look_controls.look().strength}, **self.microsoft_colorization_settings())
-        for key in ('assistant_model', 'assistant_gguf', 'assistant_device'):
+        for key in ('assistant_model', 'assistant_gguf', 'assistant_device', 'export_profile', 'export_folder'):
             if self.config.get(key):
                 data[key] = self.config[key]
         stage = SETTINGS.with_suffix('.tmp')
@@ -2070,6 +2077,55 @@ class Application:
                self.scratches.get(), size_choice, self.crops.copy(), self.rotations.copy(), second_image, second_rotation,
                self.second_crop if second_image is not None else None, self.look_controls.armed())
         self.launch(job, upscaler=upscaler, setup=setup)
+
+    def export_copy(self):
+        if self.action or self.index < 0:
+            return
+        source, result, _, _ = self.results[self.index]
+        profiles = {translate(key): key for key in FORMATS}
+        last = normalize_output_format(self.config.get('export_profile')) or 'WebP Standard'
+        selected = tk.StringVar(self.window, value=translate(last))
+        title = translate('Kopie exportieren …')
+        filename = filedialog.asksaveasfilename(
+            parent=self.window, title=title, initialdir=self.config.get('export_folder') or str(result.parent),
+            initialfile=result.stem, filetypes=[(label, '*' + FORMATS[key][1]) for label, key in profiles.items()],
+            typevariable=selected, defaultextension=FORMATS[last][1],
+        )
+        if not filename:
+            return
+        profile = profiles.get(selected.get(), last)
+        suffix = FORMATS[profile][1]
+        destination = Path(filename)
+        if not destination.suffix:
+            destination = destination.with_suffix(suffix)
+            if destination.exists() and not messagebox.askyesno(
+                title, translate('Vorhandene Datei ersetzen?'), parent=self.window,
+                language=self.language, action=('Ersetzen', 'Replace'),
+            ):
+                return
+        extension = destination.suffix.lower()
+        if {'.jpeg': '.jpg', '.tiff': '.tif'}.get(extension, extension) != suffix:
+            messagebox.showerror(title, translate('Die Dateiendung passt nicht zum gewählten Format.'), parent=self.window)
+            return
+        settings = self.result_records.get(result, {}).get('settings')
+        self.start_worker('export', self.work_export_copy, source, result, destination, profile, settings)
+
+    def work_export_copy(self, source, result, destination, profile, settings):
+        try:
+            tool = None if profile == 'PNG' else exiftool_executable(ROOT)
+            _, warning = export_result_copy(source, result, destination, profile, tool, settings, self.cancelled.is_set)
+            self.events.put(('copy_saved', (profile, str(destination.parent))))
+            messages = [('Kopie gespeichert · {0}', destination.name)]
+            if warning:
+                messages.append((' · {0} mit Metadatenhinweisen', 1))
+            self.events.put(('done', messages))
+        except InterruptedError:
+            self.events.put(('done', [('Bearbeitung abgebrochen.',)]))
+        except Exception as exc:
+            TechnicalLog(ROOT / 'logs/application.log').write(traceback.format_exc() + '\n')
+            self.events.put(('error', str(exc)))
+        finally:
+            self.events.put(('idle', (False, None)))
 
     def export_comparison(self):
         if self.action or self.compare.before_image is None:
@@ -2197,7 +2253,8 @@ class Application:
         self.progress_bar.set(None)
         self.elapsed.set('')
         self.device.set('')
-        status = {'lut': 'LUT wird angewendet …', 'comparison': 'Vergleich wird gespeichert …'}
+        status = {'lut': 'LUT wird angewendet …', 'comparison': 'Vergleich wird gespeichert …',
+                  'export': 'Bild wird exportiert …'}
         self.status.set_message(status.get(action, 'Modelldateien werden geprüft …'))
         self.busy(True)
         Thread(target=target, args=args, daemon=True).start()
@@ -2432,6 +2489,8 @@ class Application:
                     if self.action == 'run' and not self.stop_after.is_set():
                         enabled = self.more_results and not self.cancelled.is_set()
                         self.stop_button.configure(state='normal' if enabled else 'disabled')
+                elif kind == 'copy_saved':
+                    self.config['export_profile'], self.config['export_folder'] = value
                 elif kind == 'result':
                     self.progress_bar.set(100)
                     self.update_elapsed()
@@ -2577,6 +2636,7 @@ class Application:
                                    else 'disabled')
         can_reuse = self.action is None and showing_result
         self.reuse_result_button.configure(state='normal' if can_reuse else 'disabled')
+        self.copy_button.configure(state='normal' if can_reuse else 'disabled')
         self.clear_history_button.configure(state='normal' if not self.action and JOBS_LOG.is_file() else 'disabled')
         self.crop_button.configure(
             state='normal' if self.sources and not self.action else 'disabled',

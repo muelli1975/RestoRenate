@@ -282,7 +282,7 @@ def commit_result(temp, folder, source_stem, labels):
 
 
 def save_result(image, source, folder, output_format, dpi, exiftool,
-                *, settings=None, graph=None, definitions=None, labels=(), comfy_info=None):
+                *, settings=None, graph=None, definitions=None, labels=(), comfy_info=None, destination=None, cancelled=None):
     output_format = normalize_output_format(output_format)
     encoding, suffix = FORMATS[output_format]
     if encoding == 'PNG':
@@ -312,7 +312,32 @@ def save_result(image, source, folder, output_format, dpi, exiftool,
         temp = Path(scratch) / ('Ausgabe' + suffix)
         image.save(temp, encoding, **options)
         warnings = '' if encoding == 'PNG' else copy_metadata(exiftool, source, temp, image.size, settings)
-        return commit_result(temp, folder, source.stem, labels), warnings
+        if destination is None:
+            return commit_result(temp, folder, source.stem, labels), warnings
+        if cancelled and cancelled():
+            raise InterruptedError(translate('Bearbeitung abgebrochen.'))
+        temp.replace(destination)
+        return destination, warnings
+
+
+def export_result_copy(source, result, destination, profile, exiftool, settings=None, cancelled=None):
+    """Export the saved result pixels with the input photograph's metadata."""
+    for protected in (source, result):
+        if (destination.resolve() == protected.resolve() or
+                (destination.exists() and protected.exists() and destination.samefile(protected))):
+            raise ValueError(translate('Für die Kopie einen anderen Dateinamen wählen.'))
+    with Image.open(result) as image:
+        comfy_info = {key: image.info[key] for key in ('prompt', 'workflow') if key in image.info}
+        dpi = image.info.get('dpi')
+        if not dpi and profile != 'PNG':
+            with Image.open(source) as original:
+                dpi = original.info.get('dpi')
+        # Saved RestoRenate variants already contain upright sRGB pixels.
+        with image.convert('RGB') as pixels:
+            pixels.info.clear()
+            return save_result(pixels, source, destination.parent, profile, dpi, exiftool,
+                               settings=settings, comfy_info=comfy_info, destination=destination,
+                               cancelled=cancelled)
 
 
 def collect(source):

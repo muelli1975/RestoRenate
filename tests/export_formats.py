@@ -12,7 +12,7 @@ internal = root / '_internal'
 sys.path[:0] = [str(internal), str(root)]
 
 from comparison import compose_comparison
-from imaging import FORMATS, exiftool_executable, normalize_output_format, open_photo, save_result
+from imaging import FORMATS, exiftool_executable, export_result_copy, normalize_output_format, open_photo, save_result
 
 
 def quantization(image, quality):
@@ -183,5 +183,38 @@ with TemporaryDirectory() as temporary:
         with Image.open(output) as restored:
             assert all(restored.info[key] == value for key, value in comfy.items())
             assert not restored.getexif()
+
+    # Use dissimilar source and result sizes, pixels and metadata to catch a swapped input.
+    with Image.new('RGB', (71, 23), (220, 37, 18)) as variant:
+        result, _ = save_result(variant, source, directory, 'PNG', None, None, comfy_info=comfy)
+    original_bytes, result_bytes = source.read_bytes(), result.read_bytes()
+    for profile, (encoding, suffix) in FORMATS.items():
+        dest = directory / ('chosen-' + profile + suffix)
+        export_result_copy(source, result, dest, profile, exiftool, {'seed': 42})
+        with Image.open(dest) as copy:
+            assert copy.size == (71, 23) and copy.format == encoding, profile
+            assert copy.getpixel((20, 10))[0] > 200, profile
+            if encoding == 'PNG':
+                assert all(copy.info.get(k) == v for k, v in comfy.items())
+                assert not copy.getexif()
+            else:
+                tags = subprocess.check_output([str(exiftool), '-s3', '-Make', '-ExifImageWidth',
+                                                '-ExifImageHeight', str(dest)], text=True).splitlines()
+                assert tags == ['RestoRenate Test Camera', '71', '23'], (profile, tags)
+    for protected in (source, result):
+        try:
+            export_result_copy(source, result, protected, 'PNG', None)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError('Input or result would have been overwritten')
+    assert source.read_bytes() == original_bytes and result.read_bytes() == result_bytes
+    dest = directory / 'existing.png'
+    dest.write_bytes(b'keep')
+    try:
+        export_result_copy(source, result, dest, 'PNG', None, cancelled=lambda: True)
+    except InterruptedError:
+        pass
+    assert dest.read_bytes() == b'keep'
 
 print('Photo export presets, EXIF, sRGB profiles and ComfyUI PNG metadata passed.')

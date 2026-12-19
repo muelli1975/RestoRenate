@@ -183,6 +183,8 @@ Die Bildauswahl startet dort und merkt sich danach deinen zuletzt gewählten Ein
 Position der Trennlinie in Ergebnisauflösung und im gewählten Ausgabeformat. Die Trennlinie und die Beschriftungen „Vorher“ und „Nachher“ werden mitgespeichert. Ein aktiver
 Vorschau-Look wird rechts angewendet. Die Datei erhält den Zusatz `_Comparison`.
 
+„Kopie exportieren …“ neben dem Ausgabeformat speichert das ausgewählte Ergebnis in voller Auflösung. Im Speicherdialog lassen sich Dateiname, Zielordner und Format wählen. Für eine Kopie mit LUT zuerst die LUT-Variante speichern und auswählen. Die Formatwahl für weitere Bearbeitungen bleibt erhalten. Für die Kopie gelten dieselben Metadatenregeln wie für die reguläre Ausgabe.
+
 PNG ist voreingestellt. JPEG 90, JPEG 95 und AVIF (Qualität 60, AOM-Speed 6)
 verwenden 4:4:4. WebP Standard verwendet Qualität 75 und Methode 4, WebP
 verlustfrei Methode 6. TIFF verwendet 8-Bit-RGB und LZW-Kompression. JPEG,
