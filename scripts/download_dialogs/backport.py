@@ -15,14 +15,23 @@ def include_view(source):
 
 def fit_preload(s):
     if 'options = tk.Frame(self, bg=APP_BG,' in s:
-        s = s.replace('        self.transient(parent)', '        self.withdraw()\n        self.transient(parent)', 1)
         a = s.index('        options = tk.Frame(self, bg=APP_BG,')
         b = s.index('\n', s.index('        options.pack(', a))
         s = s[:a] + ("        viewport = download_view.SelectionViewport(self, APP_BG)\n"
                      "        options = viewport.content") + s[b:]
         end = s.index('\n    def ', s.index('        actions = tk.Frame(footer'))
-        s = s[:end].rstrip() + '\n        viewport.fit(footer)\n        self.update_idletasks()\n        self.geometry(f"{self.winfo_reqwidth()}x{self.winfo_reqheight()}")\n        self.deiconify()\n' + s[end:]
-    return s
+        s = s[:end].rstrip() + '\n        viewport.fit(footer)\n' + s[end:]
+    if '        viewport.fit(footer)\n' in s and '        viewport.fit(footer)\n        self.update_idletasks()' not in s:
+        s = s.replace('        self.transient(parent)', '        self.withdraw()\n        self.transient(parent)', 1)
+        s = s.replace('        viewport.fit(footer)\n', '''        viewport.fit(footer)
+        self.update_idletasks()
+        self.geometry(f"{self.winfo_reqwidth()}x{self.winfo_reqheight()}")
+        self.deiconify()
+''', 1)
+    # A mapped native dialog can already be visible when its constructor returns.
+    # Waiting for a second visibility event would postpone the modal grab.
+    return s.replace('\n    dialog.wait_visibility()\n',
+                     '\n    if not dialog.winfo_viewable():\n        dialog.wait_visibility()\n')
 
 
 def update(code, view):
