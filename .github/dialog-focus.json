@@ -2,19 +2,13 @@
   "program": "RestoRenate",
   "version": "1.6",
   "modules": {
-    "dialog_buttons": "dialog_buttons.py",
-    "app": "app.py",
-    "app_dialogs": "app_dialogs.py",
-    "crop_dialog": "crop_dialog.py",
-    "download_view": "download_view.py",
-    "look_controls": "look_controls.py",
-    "preload_models": "preload_models.py"
+    "dialog_buttons": "dialog_buttons.py"
   },
   "assets": {
-    "RestoRenate_1.6_Linux_x64.tar.gz": "sha256:a629bc4b4228197ea6c6af57f87091be384562faa5b166cbd5db2935d37a1769",
-    "RestoRenate_1.6_macOS_AppleSilicon.zip": "sha256:565ee3d2af206c17820852d3bbe53d9ad1a29184424250d3ae5b1cc6aaa408f9",
-    "RestoRenate_1.6_Windows_x64.zip": "sha256:526983e56323ad0a96eb8bd96861e6794fdba8c986b4e98e1c9a74e5039035cf",
-    "SHA256SUMS.txt": "sha256:517c8d609df776bba305a96d4aea4a7d55c1fdbd889e0473dfb603c4a132f298"
+    "RestoRenate_1.6_Linux_x64.tar.gz": "sha256:4a3f966bada8df2d2cd96905ee2cb55d288c42b6e19068b772f9ef3b352df74e",
+    "RestoRenate_1.6_macOS_AppleSilicon.zip": "sha256:e0601b8a1c5f4138421e5e806d8e322080cf3a02f1ab996460176198bb966c4d",
+    "RestoRenate_1.6_Windows_x64.zip": "sha256:dab765550eebf6620b3c3a259c3061ba52b44a282fc83b8a5476a87223a92b6d",
+    "SHA256SUMS.txt": "sha256:814df2da75ad53820c74da07b06601960bf24f20f6a8e254bf632ae108edc0eb"
   },
   "archives": [
     "RestoRenate_1.6_Linux_x64.tar.gz",
@@ -23,23 +17,8 @@
   ],
   "windows": "RestoRenate_1.6_Windows_x64.zip",
   "baseline": {
-    "app": [
-      "63ef2360dbd7ed53edfb90e033b82687b05529eea48b48c6bbec24c999a163b2"
-    ],
-    "app_dialogs": [
-      "2506152588c96f5a3a3319982e4967be517994878b5b848f5b4e9a771a1eed16"
-    ],
-    "crop_dialog": [
-      "7e3726daabf000d87c2b77063e0a22e02bb2d5cb40824f3c22f36410657fb978"
-    ],
-    "download_view": [
-      "1873e6a3a815f5dcebc210a62b43f781a007c1de4145a521e42fa95ac45681cd"
-    ],
-    "look_controls": [
-      "1fb36b83f4a9daa24fce363ead05dc718cd8aa58027c67e557d443368a29adeb"
-    ],
-    "preload_models": [
-      "59d95208c58fa897ac8faa1e6c40ba4b7967574a356f4f4b643fd90e21ba6a30"
+    "dialog_buttons": [
+      "5fd78f04b6c430aed265199eb1c39801a8f22f151ec5a838dfb55d47af7061ca"
     ]
   }
 }
