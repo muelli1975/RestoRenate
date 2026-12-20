@@ -83,30 +83,44 @@ if __name__ == '__main__':
     import methods
     import theme
     from portable_setup import CPU, ROOT
-    from pathlib import Path
+    import time
     package = ROOT
-    # Some older releases read manifests directly from the selected root.
-    for lang in ('de', 'en'):
-        language.configure_language(lang)
-        window = tk.Tk()
-        try:
-            theme.apply_theme(window)
-            window.geometry('640x420+10+10')
+
+    def wait_for_layout(window, controls):
+        deadline = time.monotonic() + 8
+        while True:
             window.update()
+            if all(control.winfo_viewable() for control in controls):
+                return
+            if time.monotonic() >= deadline:
+                raise AssertionError([(str(control), control.winfo_geometry(),
+                                       control.winfo_toplevel().state(),
+                                       control.winfo_toplevel().winfo_geometry(),
+                                       window.winfo_screenheight()) for control in controls])
+            time.sleep(.025)
+
+    window = tk.Tk()
+    try:
+        theme.apply_theme(window)
+        window.geometry('640x420+10+10')
+        wait_for_layout(window, [window])
+        for lang in ('de', 'en'):
+            language.configure_language(lang)
             args = dict(parent=window, root=package, compute=CPU, supports_nunchaku=False)
             if 'current_method' in inspect.signature(preload_models.PreloadDialog).parameters:
                 args.update(current_method=methods.DEFAULT_METHOD, current_upscaler=methods.LANCZOS, faces=False)
             dialog = preload_models.PreloadDialog(**args)
+            controls = (dialog.download_list.total, dialog.submit)
+            wait_for_layout(window, controls)
             dialog.select_all(True)
-            window.update()
-            for item in (dialog.download_list.total, dialog.submit):
-                assert item.winfo_ismapped()
+            wait_for_layout(window, controls)
+            for item in controls:
                 assert item.winfo_rootx() >= dialog.winfo_rootx()
                 assert item.winfo_rooty() >= dialog.winfo_rooty()
                 assert item.winfo_rootx()+item.winfo_width() <= dialog.winfo_rootx()+dialog.winfo_width()
                 assert item.winfo_rooty()+item.winfo_height() <= dialog.winfo_rooty()+dialog.winfo_height()
             assert dialog.winfo_reqheight() <= window.winfo_screenheight()
             dialog.destroy()
-        finally:
-            window.destroy()
+    finally:
+        window.destroy()
     sys.exit(0 if check_dialogs(download_view) else 1)

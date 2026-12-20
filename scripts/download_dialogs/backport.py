@@ -15,12 +15,13 @@ def include_view(source):
 
 def fit_preload(s):
     if 'options = tk.Frame(self, bg=APP_BG,' in s:
+        s = s.replace('        self.transient(parent)', '        self.withdraw()\n        self.transient(parent)', 1)
         a = s.index('        options = tk.Frame(self, bg=APP_BG,')
         b = s.index('\n', s.index('        options.pack(', a))
         s = s[:a] + ("        viewport = download_view.SelectionViewport(self, APP_BG)\n"
                      "        options = viewport.content") + s[b:]
         end = s.index('\n    def ', s.index('        actions = tk.Frame(footer'))
-        s = s[:end].rstrip() + '\n        viewport.fit(footer)\n' + s[end:]
+        s = s[:end].rstrip() + '\n        viewport.fit(footer)\n        self.update_idletasks()\n        self.geometry(f"{self.winfo_reqwidth()}x{self.winfo_reqheight()}")\n        self.deiconify()\n' + s[end:]
     return s
 
 
