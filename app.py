@@ -2717,6 +2717,10 @@ class Application:
 
 def create_window():
     window = tk.Tk()
+    if sys.platform.startswith("linux"):
+        window.withdraw()
+        window.update_idletasks()
+        window.attributes("-alpha", 0.0)
     if sys.platform == 'win32':
         # Setting the icon can create the native frame immediately.
         window.withdraw()
@@ -2772,6 +2776,18 @@ def run_window():
         window.attributes('-alpha', 1.0)
         if suppress_transition:
             window.after(150, set_window_transitions_disabled, window, False)
+    if sys.platform.startswith("linux"):
+        window.update_idletasks()
+        window.deiconify()
+        window.update()
+        if window.tk.call("info", "commands", str(window)):
+            if not window.winfo_viewable():
+                window.wait_visibility()
+            painted = tk.BooleanVar(master=window)
+            window.after_idle(lambda: window.after(32, painted.set, True))
+            window.wait_variable(painted)
+            window.update_idletasks()
+            window.attributes("-alpha", 1.0)
     window.mainloop()
     return app.restart_requested
 
