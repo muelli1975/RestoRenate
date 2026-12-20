@@ -29,6 +29,8 @@ exes=[e for e in [entry,bundle/'Contents/MacOS'/app] if e.is_file()]
 expected={k:signature(compile((root/rel).read_bytes(),rel,'exec')) for k,rel in p['modules'].items()}
 frozen=[]
 for e in exes:
+    with e.open("rb") as stream:
+        if stream.read(2)==b"#!":continue
     try:scripts=loaded(e)
     except NotAnArchiveError:continue
     for k,c in scripts.items():check_old(k,c)
