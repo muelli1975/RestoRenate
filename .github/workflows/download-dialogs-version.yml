@@ -1,0 +1,54 @@
+name: Verify three native packages before replacing the existing assets
+on:
+  workflow_call:
+    inputs:
+      version: {type: string, required: true}
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: windows-2022, platform: Windows}
+          - {runner: ubuntu-24.04, platform: Linux}
+          - {runner: macos-15, platform: macOS}
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - if: runner.os == 'Windows'
+        run: python -m pip install PyInstaller==6.22.2
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update -qq && sudo apt-get install -y xvfb xauth
+      - run: python scripts/download_dialogs/build.py ${{ inputs.version }} ${{ matrix.platform }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dialogs-${{ inputs.version }}-${{ matrix.platform }}
+          path: candidates/*
+          if-no-files-found: error
+          retention-days: 3
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dialogs-${{ inputs.version }}-*
+          path: packages
+          merge-multiple: true
+      - run: python .github/scripts/refresh_assets.py ${{ inputs.version }} packages
+        env:
+          GH_TOKEN: ${{ github.token }}

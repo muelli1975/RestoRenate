@@ -155,7 +155,7 @@ def check_running_job(ui):
 
     try:
         with patch('prompt_assistant.generate', side_effect=inference), patch.object(ui.backend, 'close') as close, \
-                patch('prompt_assistant.dialogs.askyesno', return_value=True):
+                patch('prompt_assistant.download_view.confirm', return_value=True):
             with ui.gpu_turn(Event(), lambda _: None):
                 dialog.device.set('NVIDIA (CUDA)')
                 dialog.brief.insert('1.0', 'Keep the original colors.')
@@ -333,7 +333,7 @@ with TemporaryDirectory() as temp, patch.object(app, 'SETTINGS', Path(temp) / 's
                 assert cuda == (len(prompts) == 0)
                 prompts.append(context)
                 return 'Keep the cyclist. '+context['request']
-            with patch('prompt_assistant.generate', side_effect=fake), patch('prompt_assistant.dialogs.askyesno', return_value=True):
+            with patch('prompt_assistant.generate', side_effect=fake), patch('prompt_assistant.download_view.confirm', return_value=True):
                 for device, request in [('NVIDIA (CUDA)', 'Use soft daylight.'), ('CPU', 'Use softer shadows.')]:
                     dialog.device.set(device)
                     dialog.device.event_generate('<<ComboboxSelected>>')

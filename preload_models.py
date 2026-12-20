@@ -1,4 +1,5 @@
 """Select portable model downloads before starting a restoration."""
+import download_view
 import tkinter as tk
 import webbrowser
 from tkinter import ttk
@@ -135,6 +136,9 @@ class PreloadDialog(tk.Toplevel):
 
         footer = tk.Frame(self, bg=APP_BG, padx=14, pady=10)
         footer.pack(fill='x')
+        language = 'en' if translate('Abbrechen') == 'Cancel' else 'de'
+        self.download_list = download_view.DownloadList(footer, language)
+        self.download_list.pack(fill='x', pady=(0, 3))
         self.total = tk.StringVar(self)
         tk.Label(footer, textvariable=self.total, bg=APP_BG, fg=MUTED).pack(anchor='w', pady=(0, 8))
         self.runtime_status = tk.StringVar(self)
@@ -281,7 +285,14 @@ class PreloadDialog(tk.Toplevel):
             transfer = translate('Noch etwa {0} Modelldownload', format_download_size(remaining_bytes)) if remaining_bytes else translate('Keine Modelle herunterzuladen')
         device = (requests[0].device if requests and all(isinstance(r, AssistantPreload) for r in requests)
                   else compute_label(self.compute))
-        self.total.set(translate('Berechnung: {0}', device) + ' · ' + transfer)
+        rows = download_view.component_rows(remaining)
+        if runtime is not None and runtime[0] is None and not runtime[1]:
+            rows.append(('ComfyUI · Python', None))
+        self.download_list.update_rows(rows)
+        status = translate('Berechnung: {0}', device)
+        if not rows:
+            status += ' · ' + translate('Keine Downloads erforderlich' if requests else 'Keine Auswahl')
+        self.total.set(status)
         self.submit.configure(state='normal' if requests else 'disabled')
 
     def apply(self):

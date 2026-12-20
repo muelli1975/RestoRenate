@@ -445,10 +445,12 @@ def check_layout(source, language):
                         assert gui.side_entry.winfo_height() == original_height
             setup = Setup(root, method=UPSCALING, upscaler=SEEDVR7, compute=compute)
             missing = {spec['path']: spec['size'] for spec in setup.models}
-            with patch.object(app.messagebox, 'askyesno', return_value=False) as confirm:
+            with patch.object(app.download_view, 'confirm', return_value=False) as confirm:
                 assert not gui.approve_setup(setup, SEEDVR7, missing, False)
-                expected = ('Jetzt vorbereiten?' if language == 'de' else 'Set up now?') + '\n\n' + SEEDVR7
-                assert confirm.call_args.args[1] == expected, confirm.call_args
+                rows = confirm.call_args.args[1]
+                for spec in setup.models:
+                    assert (Path(spec['path']).name, spec['size']) in rows
+                assert confirm.call_args.args[2] == language
             actual = gui.preview_size
             assert QHD in app.size_choices(FIBO2_TURBO)
             gui.preview_size = (1920,1080)

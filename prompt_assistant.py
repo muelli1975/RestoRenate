@@ -1,4 +1,5 @@
 """Dark Tk editor for a single local image-editing prompt."""
+import download_view
 from contextlib import nullcontext
 from pathlib import Path
 from queue import Empty, Queue
@@ -204,9 +205,8 @@ class PromptAssistant(tk.Toplevel):
         cuda = self.device.get() == 'NVIDIA (CUDA)'
         model, runtime = assets(self.key, cuda)
         files = ([model] if model else []) + runtime
-        remaining = sum(setup.remaining_downloads(files).values())
-        if remaining and not dialogs.askyesno(self.title(), tr('Für die Prompt-Assistenz {0:.0f} MB herunterladen?', remaining/1e6),
-                                             parent=self, language=app.language, action=('Herunterladen', 'Download')):
+        rows = download_view.component_rows(setup.remaining_downloads(files))
+        if rows and not download_view.confirm(self, rows, app.language, self.device.get()):
             return
         self.busy = True
         self.status.set(tr('Sprachmodell wird vorbereitet …'))
