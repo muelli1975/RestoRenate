@@ -13,9 +13,26 @@ def include_view(source):
     return ''.join(lines)
 
 
+def fit_preload(s):
+    if 'options = tk.Frame(self, bg=APP_BG,' in s:
+        a = s.index('        options = tk.Frame(self, bg=APP_BG,')
+        b = s.index('\n', s.index('        options.pack(', a))
+        s = s[:a] + ("        viewport = download_view.SelectionViewport(self, APP_BG)\n"
+                     "        options = viewport.content") + s[b:]
+        end = s.index('\n    def ', s.index('        actions = tk.Frame(footer'))
+        s = s[:end].rstrip() + '\n        viewport.fit(footer)\n' + s[end:]
+    return s
+
+
 def update(code, view):
     shutil.copyfile(view, code / 'download_view.py')
     p = code / 'app.py'
+    if 'return download_view.confirm(self.window, rows,' in p.read_text(encoding='utf-8-sig'):
+        selection = code / 'preload_models.py'
+        source = selection.read_text(encoding='utf-8-sig')
+        assert 'self.download_list.update_rows(rows)' in source
+        selection.write_text(fit_preload(source), encoding='utf-8')
+        return
     s = include_view(p.read_text(encoding='utf-8-sig'))
     a = s.index('    def approve_setup(')
     b = s.index('\n    def ', a + 5)
@@ -37,6 +54,7 @@ def update(code, view):
     p.write_text(s, encoding='utf-8')
     p = code / 'preload_models.py'
     s = include_view(p.read_text(encoding='utf-8-sig'))
+    s = fit_preload(s)
     a = s.index('        self.total', s.index('footer ='))
     s = s[:a] + '''        language = 'en' if translate('Abbrechen') == 'Cancel' else 'de'
         self.download_list = download_view.DownloadList(footer, language)

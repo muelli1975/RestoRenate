@@ -7,6 +7,7 @@ permissions:
   contents: write
 jobs:
   version:
+    if: contains(github.event.head_commit.message, '[download-release]')
     strategy:
       fail-fast: false
       matrix:
