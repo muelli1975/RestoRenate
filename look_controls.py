@@ -1,4 +1,5 @@
 """Transient LUT preview and output controls for the comparison pane."""
+from dialog_buttons import DialogButton
 from portable_paths import ROOT
 from model_hints import pointer_work_area
 import tkinter as tk
@@ -475,7 +476,7 @@ def controls_dialog(parent):
     dialog.heading_font = heading_font
     heading = tk.Label(dialog, fg=GOLD_LIGHT, bg=PANEL_BG, font=heading_font)
     heading.pack(anchor='w', padx=16, pady=(10, 6))
-    close_button = ttk.Button(dialog, command=dialog.destroy)
+    close_button = DialogButton(dialog, command=dialog.destroy)
     close_button.pack(side='bottom', pady=(6, 10))
     panels = GuidePanels(dialog)
     panels.pack(fill='both', expand=True, padx=panels.px(16))
