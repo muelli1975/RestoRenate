@@ -1,6 +1,8 @@
 """Modal editor for non-destructive crop selections."""
+from dialog_buttons import DialogButton
 import tkinter as tk
-from tkinter import messagebox, ttk
+from tkinter import ttk
+import app_dialogs as messagebox
 
 from PIL import Image, ImageEnhance, ImageTk
 
@@ -72,11 +74,11 @@ class CropDialog(tk.Toplevel):
         footer.pack(fill='x')
         self.dimensions = tk.StringVar(self)
         tk.Label(footer, textvariable=self.dimensions, bg=APP_BG, fg=MUTED).pack(side='left')
-        self.apply_button = ttk.Button(footer, text=translate('Übernehmen'), style='Primary.TButton',
+        self.apply_button = DialogButton(footer, text=translate('Übernehmen'), style='Primary.TButton',
                                        command=self.apply_crop)
         self.apply_button.pack(side='right')
-        ttk.Button(footer, text=translate('Abbrechen'), command=self.destroy).pack(side='right', padx=6)
-        self.reset_button = ttk.Button(footer, text=translate('Zurücksetzen'), command=self.reset_crop)
+        DialogButton(footer, text=translate('Abbrechen'), command=self.destroy).pack(side='right', padx=6)
+        self.reset_button = DialogButton(footer, text=translate('Zurücksetzen'), command=self.reset_crop)
         self.reset_button.pack(side='right')
 
         self.bind('<Escape>', lambda event: self.destroy())

@@ -1,4 +1,5 @@
 """Transient LUT preview and output controls for the comparison pane."""
+from dialog_buttons import DialogButton
 import tkinter as tk
 from tkinter import font, ttk
 
@@ -337,7 +338,7 @@ def open_controls(app):
         rows.append((key_label, description_label))
     hint = tk.Label(body, fg=TEXT, bg=SECONDARY_BG, justify='left', wraplength=380)
     hint.grid(row=len(shortcuts), column=0, columnspan=2, sticky='w', pady=(8, 0))
-    close_button = ttk.Button(dialog, command=dialog.destroy)
+    close_button = DialogButton(dialog, command=dialog.destroy)
     close_button.pack(pady=(0, 12))
 
     def localize(_event=None):
