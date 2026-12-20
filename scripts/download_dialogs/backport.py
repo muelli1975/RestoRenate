@@ -28,6 +28,12 @@ def fit_preload(s):
         self.geometry(f"{self.winfo_reqwidth()}x{self.winfo_reqheight()}")
         self.deiconify()
 ''', 1)
+    # Align the model viewport with the fixed footer in versions using a native canvas.
+    s = s.replace("viewport.pack(fill='both', expand=True)", "viewport.pack(fill='both', expand=True, padx=14)")
+    s = s.replace("options = tk.Frame(canvas, bg=APP_BG, padx=14, pady=12)",
+                  "options = tk.Frame(canvas, bg=APP_BG, pady=12)")
+    if 'download_view.refresh_download_caption(self)' not in s:
+        s = s.replace('        self.transient(parent)', '        download_view.refresh_download_caption(self)\n        self.transient(parent)', 1)
     # A mapped native dialog can already be visible when its constructor returns.
     # Waiting for a second visibility event would postpone the modal grab.
     return s.replace('\n    dialog.wait_visibility()\n',

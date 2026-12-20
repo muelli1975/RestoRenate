@@ -60,6 +60,7 @@ class PreloadDialog(tk.Toplevel):
     def __init__(self, parent, root, compute, supports_nunchaku, assistant_device=None):
         super().__init__(parent)
         self.withdraw()
+        download_view.refresh_download_caption(self)
         self.transient(parent)
         self.title(translate('Modelle vorab laden …'))
         self.configure(bg=APP_BG)
@@ -75,10 +76,10 @@ class PreloadDialog(tk.Toplevel):
         self.installed_bundled = set()
 
         viewport = tk.Frame(self, bg=APP_BG)
-        viewport.pack(fill='both', expand=True)
+        viewport.pack(fill='both', expand=True, padx=14)
         self.list_canvas = canvas = tk.Canvas(viewport, bg=APP_BG, highlightthickness=0, bd=0)
         canvas.pack(side='left', fill='both', expand=True)
-        options = tk.Frame(canvas, bg=APP_BG, padx=14, pady=12)
+        options = tk.Frame(canvas, bg=APP_BG, pady=12)
         canvas.create_window(0, 0, window=options, anchor='nw')
         left = tk.Frame(options, bg=PANEL_BG, padx=12, pady=8)
         right = self.upscaler_panel = tk.Frame(options, bg=PANEL_BG, padx=12, pady=8)
