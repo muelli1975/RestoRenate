@@ -1,0 +1,43 @@
+{
+  "program": "RestoRenate",
+  "version": "1.0",
+  "modules": {
+    "dialog_buttons": "dialog_buttons.py",
+    "app_dialogs": "app_dialogs.py",
+    "crop_dialog": "crop_dialog.py",
+    "download_view": "download_view.py",
+    "portable_setup": "portable_setup.py",
+    "preload_models": "preload_models.py"
+  },
+  "assets": {
+    "ddcolor_paper.onnx": "sha256:d637c9c5b68cf8d9801cbe4a1c504a492dd766736ad8bd2472a92ddaa026967d",
+    "ddcolor_paper_LICENSE.txt": "sha256:ce560ea7d8f8c7d941f1059ed53ea40c92b5a732b4892e993414b1dd78bfcaae",
+    "RestoRenate_1.0_Linux_x64_Preview.tar.gz": "sha256:8d19b7b5e6f1c9053fad5bab1df8c1aa1cdd69ef40bf11a64b4148882a4b5171",
+    "RestoRenate_1.0_macOS_AppleSilicon_Preview.zip": "sha256:2d705a544452e4f7216a68d2be00a11748742fb3fd9056da079498739b777729",
+    "RestoRenate_1.0_Windows_x64.zip": "sha256:194c8e29d8b5db64b33fafe3a35916aa0b3962a1cc412371f40c04d31996efb8",
+    "SHA256SUMS.txt": "sha256:c0feeefa983819b468876c43d17fbcae1023e0b1614cd620f1510e4224c0520e"
+  },
+  "archives": [
+    "RestoRenate_1.0_Linux_x64_Preview.tar.gz",
+    "RestoRenate_1.0_macOS_AppleSilicon_Preview.zip",
+    "RestoRenate_1.0_Windows_x64.zip"
+  ],
+  "windows": "RestoRenate_1.0_Windows_x64.zip",
+  "baseline": {
+    "app_dialogs": [
+      "2506152588c96f5a3a3319982e4967be517994878b5b848f5b4e9a771a1eed16"
+    ],
+    "crop_dialog": [
+      "c630603ef0f736f0037d9c9b1469c0aa2b09030b0039cec2fbed6f236654d0d8"
+    ],
+    "download_view": [
+      "1873e6a3a815f5dcebc210a62b43f781a007c1de4145a521e42fa95ac45681cd"
+    ],
+    "portable_setup": [
+      "c077ed066170bbc1404b8d9876cee1186bb56db572b0a25f79d64dd958e9f40d"
+    ],
+    "preload_models": [
+      "b258c9df85f6adfd993084e4fa81d3d24b7dd52090bd4ed2daf7f8dffa7c4c5a"
+    ]
+  }
+}

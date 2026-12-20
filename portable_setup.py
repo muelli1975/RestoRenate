@@ -1,6 +1,7 @@
 """Application-local, resumable first-run setup. No system installation."""
 from __future__ import annotations
 
+from transfer_order import prepare_transfers
 import hashlib
 import http.client
 import importlib
@@ -11,6 +12,7 @@ import re
 import shutil
 import stat
 import subprocess
+import sys
 import threading
 import time
 import urllib.parse
@@ -24,15 +26,27 @@ from methods import (COLORIZATION_METHODS, DEFAULT_METHOD, GGUF_METHODS, MICROSO
                      QWEN2509_NUNCHAKU, model_specs, resolve_upscaler, uses_comfy)
 from nunchaku_setup import (NUNCHAKU_GPU_REQUIRED, install_nunchaku, nunchaku_ready)
 from microsoft_setup import install_microsoft, microsoft_ready
+from portable_paths import CODE, ROOT
 from technical_logs import TechnicalLog, drain_process_log
 
-ROOT = Path(__file__).resolve().parent
 NVIDIA = 'nvidia'
 AMD = 'amd'
 CPU = 'cpu'
-COMPUTE_DEVICES = {NVIDIA: 'NVIDIA', AMD: 'AMD (ROCm)', CPU: 'CPU'}
+MPS = 'mps'
+LINUX = sys.platform.startswith('linux')
+MACOS = sys.platform == 'darwin'
+UNIX_RUNTIME = LINUX or MACOS
+COMPUTE_DEVICES = ({MPS: 'Apple Metal (MPS)', CPU: 'CPU'} if MACOS else
+                   {NVIDIA: 'NVIDIA', AMD: 'AMD (ROCm)', CPU: 'CPU'})
+DEFAULT_COMPUTE = MPS if MACOS else CPU if LINUX else NVIDIA
+LINUX_TORCH_INDEX = {NVIDIA: 'cu130', AMD: 'rocm7.2', CPU: 'cpu'}
+COMFY_COMMIT = '2c75dc1b379a59e0880619d029607af5169a62ef'
+TORCH_PACKAGES = ('torch==2.14.0', 'torchvision==0.29.0')
+COMFY_CONSTRAINTS = 'constraints-comfy-unix.txt'
+MICROSOFT_PACKAGES = ('opencv-python-headless==5.0.0.93', 'scikit-image==0.26.0')
 GPU_HINTS = {
     NVIDIA: 'NVIDIA/CUDA ist nicht verfügbar. Prüfe den NVIDIA-Treiber.',
+    MPS: 'Apple Metal (MPS) ist nicht verfügbar. Prüfe die macOS-Version und die Hardware.',
     AMD: ('AMD/ROCm konnte die Grafikkarte nicht verwenden. Prüfe, ob deine Radeon '
           'und der installierte Treiber vom ROCm-Paket unterstützt werden.'),
 }
@@ -61,7 +75,9 @@ class ComputeUnavailable(RuntimeError):
 
 
 def compute_label(compute):
-    return translate('AMD (ROCm) · experimentell') if compute == AMD else COMPUTE_DEVICES[compute]
+    if compute == AMD:
+        return translate('AMD (ROCm) · experimentell')
+    return COMPUTE_DEVICES[compute]
 
 
 def contained(root, relative):
@@ -98,43 +114,58 @@ def remove_readonly(function, path, error):
     function(path)
 
 
+RECEIPTS_LOCK = threading.RLock()
+DOWNLOAD_LOCKS = {}
+DOWNLOAD_LOCKS_GUARD = threading.Lock()
+
+
 class Setup:
     def __init__(self, root=ROOT, notify=print, transfer=None, cancelled=lambda: False,
-                 method=DEFAULT_METHOD, faces=False, upscaler=None, compute=NVIDIA):
+                 method=DEFAULT_METHOD, faces=False, upscaler=None, compute=DEFAULT_COMPUTE, download_limits=None, confirm_download=None):
         self.root = Path(root).resolve()
-        self.manifest_bytes = (self.root / 'download_manifest.json').read_bytes()
+        code = CODE if self.root == ROOT else self.root
+        self.manifest_bytes = (code / 'download_manifest.json').read_bytes()
         self.manifest = json.loads(self.manifest_bytes)
         self.signature = hashlib.sha256(self.manifest_bytes).hexdigest()
         self.compute = compute
         self.runtime = self.manifest['runtime']
         self.backend_root = self.root / 'backend'
-        if compute == AMD:
-            self.runtime = json.loads((self.root / 'amd_runtime.json').read_bytes())
+        if UNIX_RUNTIME:
+            self.unix_platform = 'macos' if MACOS else 'linux'
+            self.backend_root /= f'{self.unix_platform}-{compute}'
+            self.runtime = None
+            self.comfy_constraints = code / COMFY_CONSTRAINTS
+            self.signature += f'/{self.unix_platform}/' + COMFY_COMMIT + '/' + hashlib.sha256(self.comfy_constraints.read_bytes()).hexdigest()
+        elif compute == AMD:
+            self.runtime = json.loads((code / 'amd_runtime.json').read_bytes())
             self.backend_root /= 'amd'
             self.signature += '/' + self.runtime['sha256']
         self.method = method
         self.faces = method == MICROSOFT and faces
         self.comfy = uses_comfy(method, resolve_upscaler(method, upscaler))
-        optional = json.loads((self.root / 'method_downloads.json').read_text(encoding='utf-8'))
-        if compute == AMD and method == MICROSOFT:
+        optional = json.loads((code / 'method_downloads.json').read_text(encoding='utf-8'))
+        if UNIX_RUNTIME and method == MICROSOFT:
+            optional[MICROSOFT] = [spec for spec in optional[MICROSOFT] if not spec['path'].endswith('.whl')]
+        elif compute == AMD and method == MICROSOFT:
             optional[MICROSOFT] = [
                 spec for spec in optional[MICROSOFT] if not spec['path'].endswith('cp313-cp313-win_amd64.whl')
             ] + optional['microsoft-amd-wheels']
         self.models = model_specs(self.manifest, optional, method, self.faces, upscaler)
         self.nunchaku_runtime = optional['nunchaku-runtime'] if method == QWEN2509_NUNCHAKU else []
         self.colorizer_path = contained(self.root, optional[method][0]['path']) if method in COLORIZATION_METHODS else None
-        self.color_runtime = optional['color-runtime'] if self.colorizer_path else []
-        self.color_runtime_path = self.root / 'runtime/color-python'
+        self.color_runtime = optional['color-runtime'] if self.colorizer_path and not UNIX_RUNTIME else []
+        self.color_runtime_path = None if UNIX_RUNTIME else self.root / 'runtime/color-python'
         if self.color_runtime:
             self.models.extend(self.color_runtime)
+        self.download_limits = dict(download_limits or {})
+        self.confirm_download = confirm_download
         self.notify, self.transfer, self.cancelled = notify, transfer, cancelled
         self.state_path = self.root / 'runtime/download_receipts.json'
-        try:
-            self.state = json.loads(self.state_path.read_text())
-        except (OSError, ValueError):
-            self.state = {'files': {}}
-        self.state.setdefault('files', {})
-        self.backend_state = self.state.setdefault('amd_backend', {}) if compute == AMD else self.state
+        self.state = self.read_receipts()
+        if UNIX_RUNTIME:
+            self.backend_state = self.state.setdefault(f'{self.unix_platform}_{compute}_backend', {})
+        else:
+            self.backend_state = self.state.setdefault('amd_backend', {}) if compute == AMD else self.state
         self.log = self.root / 'logs/setup.log'
         self.log.parent.mkdir(parents=True, exist_ok=True)
 
@@ -142,11 +173,25 @@ class Setup:
         if self.cancelled():
             raise SetupCancelled(translate('Einrichtung abgebrochen. Teil-Downloads bleiben erhalten.'))
 
-    def persist(self):
+    def read_receipts(self):
+        with RECEIPTS_LOCK:
+            try:
+                receipts = json.loads(self.state_path.read_text(encoding='utf-8'))
+            except (OSError, ValueError):
+                receipts = {}
+        receipts.setdefault('files', {})
+        return receipts
+
+    def write_receipts(self, receipts):
         self.state_path.parent.mkdir(parents=True, exist_ok=True)
         temporary = self.state_path.with_suffix('.partial.json')
-        temporary.write_text(json.dumps(self.state, indent=2), encoding='utf-8')
+        temporary.write_text(json.dumps(receipts, indent=2), encoding='utf-8')
         temporary.replace(self.state_path)
+
+    def persist(self):
+        with RECEIPTS_LOCK:
+            self.state['files'] = self.read_receipts()['files']
+            self.write_receipts(self.state)
 
     def valid(self, spec):
         path = contained(self.root, spec['path'])
@@ -160,9 +205,14 @@ class Setup:
 
     def mark(self, spec):
         path = contained(self.root, spec['path'])
-        stat = path.stat()
-        self.state['files'][spec['path']] = {'size':stat.st_size, 'mtime_ns':stat.st_mtime_ns, 'sha256':spec['sha256']}
-        self.persist()
+        info = path.stat()
+        with RECEIPTS_LOCK:
+            receipts = self.read_receipts()
+            receipts['files'][spec['path']] = {
+                'size': info.st_size, 'mtime_ns': info.st_mtime_ns, 'sha256': spec['sha256'],
+            }
+            self.write_receipts(receipts)
+            self.state['files'] = receipts['files']
 
     def progress(self, spec, current, phase):
         if self.transfer:
@@ -201,7 +251,14 @@ class Setup:
             else:
                 self.notify(translate('Manuell geladenes ComfyUI-Archiv hat eine abweichende SHA-256-Prüfsumme.'))
 
+    def check_download(self, spec, size):
+        if self.confirm_download and size > self.download_limits.get(spec['path'], 0):
+            if not self.confirm_download(Path(spec['path']).name, size):
+                raise SetupCancelled(translate('Einrichtung abgebrochen.'))
+            self.download_limits[spec['path']] = size
+
     def stream(self, spec, part, sha, offset, attempt):
+        self.check_download(spec, spec['size'] - offset)
         size = spec['size']
         url = spec['url']
         asset_api = GITHUB_RELEASE_ASSETS.get(spec['sha256'])
@@ -234,6 +291,7 @@ class Setup:
                     raise OSError(translate('Server bestätigt den fortgesetzten Download nicht.'))
                 end = last + 1
             elif status == 200:
+                self.check_download(spec, size)
                 end = size
                 offset, sha = 0, hashlib.sha256()
             else:
@@ -262,6 +320,18 @@ class Setup:
     def download(self, spec):
         self.check()
         target = contained(self.root, spec['path'])
+        with DOWNLOAD_LOCKS_GUARD:
+            lock = DOWNLOAD_LOCKS.setdefault(target, threading.Lock())
+        while not lock.acquire(timeout=.1):
+            self.check()
+        try:
+            self.check()
+            self.state['files'] = self.read_receipts()['files']
+            return self.download_file(spec, target)
+        finally:
+            lock.release()
+
+    def download_file(self, spec, target):
         if self.valid(spec):
             return target
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -325,6 +395,9 @@ class Setup:
 
     def paths(self, backend=None):
         backend = self.backend_root if backend is None else backend
+        if UNIX_RUNTIME:
+            python, comfy = backend / 'venv/bin/python', backend / 'ComfyUI'
+            return (python, comfy) if python.is_file() and (comfy / 'main.py').is_file() else None
         for base in (backend / 'ComfyUI_windows_portable', backend):
             python = base / 'python_embeded/python.exe'
             comfy = base / 'ComfyUI'
@@ -360,11 +433,13 @@ class Setup:
             reader.join(timeout=5)
 
     def runtime_ready(self):
+        if UNIX_RUNTIME:
+            return self.paths() is not None and self.backend_state.get('dependencies_signature') == self.signature
         return self.paths() and self.backend_state.get('runtime_sha256') == self.runtime['sha256']
 
     def remaining_downloads(self):
         specs = self.models + self.nunchaku_runtime
-        if self.comfy and not self.runtime_ready():
+        if self.comfy and self.runtime is not None and not self.runtime_ready():
             specs.append(self.runtime)
         remaining = {}
         for spec in specs:
@@ -381,6 +456,19 @@ class Setup:
             remaining[spec['path']] = spec['size'] - existing
         return remaining
 
+    def setup_status(self):
+        if self.ready():
+            return 'Verfahren bereit'
+        remaining = self.remaining_downloads()
+        model_paths = [spec['path'] for spec in self.models if not spec['path'].endswith('.whl')]
+        if any(remaining.get(path, 0) for path in model_paths):
+            return 'Modelldownload erforderlich'
+        if any(remaining.values()):
+            return 'Laufzeit-Download erforderlich'
+        if UNIX_RUNTIME and self.comfy and not self.runtime_ready():
+            return 'Laufzeit-Installation erforderlich'
+        return 'Prüfung erforderlich'
+
     def remaining_download_bytes(self):
         return sum(self.remaining_downloads().values())
 
@@ -392,33 +480,93 @@ class Setup:
                 (comfy / 'custom_nodes' / GGUF_NODE / '__init__.py').is_file())
 
     def ready(self):
-        if self.nunchaku_runtime and self.compute != NVIDIA:
+        if self.nunchaku_runtime and (UNIX_RUNTIME or self.compute != NVIDIA):
             return False
         if not self.color_ready() or not all(self.valid(spec) for spec in self.models):
             return False
         if not self.comfy:
             return True
         paths = self.paths()
-        return (self.backend_state.get('setup_signature') == self.signature and paths is not None and
-                self.backend_state.get('runtime_sha256') == self.runtime['sha256'] and
+        return (self.backend_state.get('setup_signature') == self.signature and paths is not None and self.runtime_ready() and
                 (self.method not in GGUF_METHODS or self.gguf_ready(paths[1])) and
                 (not self.nunchaku_runtime or nunchaku_ready(self, paths[1])) and
-                (self.method != MICROSOFT or microsoft_ready(self, paths[1])))
+                (self.method != MICROSOFT or (self.microsoft_dependencies_ready() and microsoft_ready(self, paths[1]))))
 
     def install_packages(self, python, *packages):
+        if UNIX_RUNTIME:
+            self.install_unix_packages(python, *packages)
+            return
         self.command([python, '-I', '-X', 'utf8', '-m', 'pip', '--isolated', 'install', '--no-cache-dir',
                       '--no-index', '--find-links', self.root / 'vendor/wheels',
                       '--no-warn-script-location', '--only-binary=:all:', *packages])
+
+    def install_unix_packages(self, python, *packages, index='https://pypi.org/simple'):
+        self.command([python, '-I', '-X', 'utf8', '-m', 'pip', '--isolated', '--disable-pip-version-check',
+                      'install', '--no-cache-dir', '--only-binary=:all:', '--index-url', index,
+                      '--constraint', self.comfy_constraints, *packages])
+
+    def prepare_unix_runtime(self):
+        self.notify(translate('ComfyUI wird eingerichtet …'))
+        self.backend_root.mkdir(parents=True, exist_ok=True)
+        comfy = self.backend_root / 'ComfyUI'
+        if not (comfy / 'main.py').is_file():
+            with tempfile.TemporaryDirectory(dir=self.backend_root) as directory:
+                checkout = Path(directory) / 'ComfyUI'
+                shutil.copytree(contained(self.root, 'vendor/ComfyUI'), checkout)
+                self.check()
+                checkout.rename(comfy)
+        environment = self.backend_root / 'venv'
+        self.command([sys.executable, '-I', '-m', 'venv', environment])
+        # Standard venvs record an absolute interpreter link and base path.
+        # Use a relative link so the bundled interpreter can move with the app.
+        executable = Path(sys.executable)
+        link = environment / 'bin' / executable.name
+        link.unlink()
+        link.symlink_to(os.path.relpath(executable, link.parent))
+        config = environment / 'pyvenv.cfg'
+        entries = config.read_text(encoding='utf-8').splitlines(keepends=True)
+        relocatable = [line for line in entries if not line.startswith(('home = ', 'executable = ', 'command = '))]
+        config.write_text(''.join(relocatable), encoding='utf-8')
+        python = environment / 'bin/python'
+        if LINUX:
+            index = LINUX_TORCH_INDEX[self.compute]
+            self.install_unix_packages(python, *TORCH_PACKAGES, index=f'https://download.pytorch.org/whl/{index}')
+        self.install_unix_packages(python, '-r', comfy / 'requirements.txt', *self.manifest['extra_packages'])
+        self.command([python, '-I', '-X', 'utf8', '-c', 'import torch, google.protobuf, sentencepiece, spandrel'])
+        self.backend_state['dependencies_signature'] = self.signature
+        self.persist()
+
+    def microsoft_dependencies_ready(self):
+        if not UNIX_RUNTIME:
+            return True
+        receipts = self.backend_state.get('microsoft_packages', {})
+        return receipts.get('main') == self.signature and (not self.faces or receipts.get('faces') == self.signature)
+
+    def ensure_microsoft_dependencies(self, python):
+        if not UNIX_RUNTIME or self.microsoft_dependencies_ready():
+            return
+        receipts = self.backend_state.setdefault('microsoft_packages', {})
+        if receipts.get('main') != self.signature:
+            self.install_unix_packages(python, *MICROSOFT_PACKAGES)
+            receipts['main'] = self.signature
+        if self.faces and receipts.get('faces') != self.signature:
+            self.install_unix_packages(python, 'dlib-bin==20.0.1.post1')
+            receipts['faces'] = self.signature
+        self.persist()
 
     def verify_compute(self, python):
         if self.compute == CPU:
             return
         label = compute_label(self.compute)
         self.notify(translate('GPU-Berechnung wird geprüft · {0} …', label))
-        torch_backend = 'torch.version.hip' if self.compute == AMD else 'torch.version.cuda'
-        probe = (f'import torch; assert {torch_backend} and torch.cuda.is_available(); '
-                 'assert (torch.ones(1, device="cuda") + 1).item() == 2; '
-                 'print(torch.cuda.get_device_name(0))')
+        if self.compute == MPS:
+            probe = ('import torch; assert torch.backends.mps.is_available(); '
+                     'assert (torch.ones(1, device="mps") + 1).item() == 2; print("Apple Metal (MPS)")')
+        else:
+            torch_backend = 'torch.version.hip' if self.compute == AMD else 'torch.version.cuda'
+            probe = (f'import torch; assert {torch_backend} and torch.cuda.is_available(); '
+                     'assert (torch.ones(1, device="cuda") + 1).item() == 2; '
+                     'print(torch.cuda.get_device_name(0))')
         try:
             self.command([python, '-I', '-X', 'utf8', '-c', probe])
         except SetupCancelled:
@@ -443,7 +591,7 @@ class Setup:
 
     def ensure(self):
         self.check()
-        if self.nunchaku_runtime and self.compute != NVIDIA:
+        if self.nunchaku_runtime and (UNIX_RUNTIME or self.compute != NVIDIA):
             raise ComputeUnavailable(translate(NUNCHAKU_GPU_REQUIRED))
         if not self.comfy:
             if self.ready():
@@ -451,15 +599,26 @@ class Setup:
             required = self.remaining_download_bytes()
             if shutil.disk_usage(self.root).free < required + 128 * 1024**2:
                 raise RuntimeError(translate('Für die Einrichtung ist zu wenig freier Speicher vorhanden.'))
+            prepare_transfers(self, self.models, self.remaining_downloads())
             for spec in self.models:
                 self.download(spec)
             self.ensure_color_runtime()
             return None
-        if len(str(self.root)) > 80:
+        if not UNIX_RUNTIME and len(str(self.root)) > 80:
             raise RuntimeError(translate('Bitte das gesamte Programm in einen kürzeren Pfad entpacken, z. B. D:\\RestoRenate. Windows kann sonst lange Dateinamen der Laufzeit nicht öffnen.'))
         if self.ready():
             self.notify(translate('Verfahren ist bereit.'))
             return self.paths()
+        runtime_missing = not self.runtime_ready()
+        required = self.remaining_download_bytes() + 2 * 1024**3
+        if runtime_missing:
+            required += (3 if UNIX_RUNTIME and self.compute in (CPU, MPS) else 8) * 1024**3
+        if shutil.disk_usage(self.root).free < required:
+            raise RuntimeError(translate(
+                                   'Für die Einrichtung werden derzeit mindestens {0:.1f} GB freier Speicher im Programm-Laufwerk benötigt.',
+                                   required / 1000000000.0,
+                               ))
+        prepare_transfers(self, self.models + self.nunchaku_runtime + ([self.runtime] if runtime_missing and self.runtime else []), self.remaining_downloads())
         # Copying to another filesystem can change timestamp precision.
         # Revalidate complete local models before assuming another download.
         for spec in self.models:
@@ -470,18 +629,11 @@ class Setup:
         if self.ready():
             self.notify(translate('Modelldateien geprüft. Verfahren ist bereit.'))
             return self.paths()
-        runtime_missing = not self.runtime_ready()
-        if runtime_missing:
+        if runtime_missing and not UNIX_RUNTIME:
             self.adopt_runtime_archive(self.runtime)
-        required = self.remaining_download_bytes() + 2 * 1024**3
-        if runtime_missing:
-            required += 8 * 1024**3
-        if shutil.disk_usage(self.root).free < required:
-            raise RuntimeError(translate(
-                                   'Für die Einrichtung werden derzeit mindestens {0:.1f} GB freier Speicher im Programm-Laufwerk benötigt.',
-                                   required / 1000000000.0,
-                               ))
-        if runtime_missing:
+        if runtime_missing and UNIX_RUNTIME:
+            self.prepare_unix_runtime()
+        elif runtime_missing:
             archive = self.download(self.runtime)
             extractor = contained(self.root, 'tools/7zr.exe')
             if hashlib.sha256(extractor.read_bytes()).hexdigest() != self.manifest['extractor_sha256']:
@@ -539,8 +691,10 @@ class Setup:
             self.notify(translate('Modelldatei {0}/{1} wird geprüft …', number, len(self.models)))
             self.download(spec)
         self.ensure_color_runtime()
-        if self.method == MICROSOFT and not microsoft_ready(self, comfy):
-            install_microsoft(self, python, comfy)
+        if self.method == MICROSOFT:
+            self.ensure_microsoft_dependencies(python)
+            if not microsoft_ready(self, comfy):
+                install_microsoft(self, python, comfy)
         self.backend_state['setup_signature'] = self.signature
         self.persist()
         importlib.invalidate_caches()
