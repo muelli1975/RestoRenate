@@ -1,4 +1,7 @@
 """Select portable model downloads before starting a restoration."""
+from dialog_buttons import DialogButton
+import download_view
+from progress_text import ProgressText
 import tkinter as tk
 import webbrowser
 from tkinter import ttk
@@ -59,6 +62,7 @@ class PreloadDialog(tk.Toplevel):
     def __init__(self, parent, root, compute, supports_nunchaku, assistant_device=None):
         super().__init__(parent)
         self.withdraw()
+        download_view.refresh_download_caption(self)
         self.transient(parent)
         self.title(translate('Modelle vorab laden …'))
         self.configure(bg=APP_BG)
@@ -74,10 +78,10 @@ class PreloadDialog(tk.Toplevel):
         self.installed_bundled = set()
 
         viewport = tk.Frame(self, bg=APP_BG)
-        viewport.pack(fill='both', expand=True)
+        viewport.pack(fill='both', expand=True, padx=14, pady=(12, 0))
         self.list_canvas = canvas = tk.Canvas(viewport, bg=APP_BG, highlightthickness=0, bd=0)
         canvas.pack(side='left', fill='both', expand=True)
-        options = tk.Frame(canvas, bg=APP_BG, padx=14, pady=12)
+        options = tk.Frame(canvas, bg=APP_BG)
         canvas.create_window(0, 0, window=options, anchor='nw')
         left = tk.Frame(options, bg=PANEL_BG, padx=12, pady=8)
         right = self.upscaler_panel = tk.Frame(options, bg=PANEL_BG, padx=12, pady=8)
@@ -135,21 +139,28 @@ class PreloadDialog(tk.Toplevel):
 
         footer = tk.Frame(self, bg=APP_BG, padx=14, pady=10)
         footer.pack(fill='x')
+        language = 'en' if translate('Abbrechen') == 'Cancel' else 'de'
+        self.download_list = download_view.PreloadDownloadList(footer, language)
+        self.download_list.pack(fill='x', pady=(0, 3))
         self.total = tk.StringVar(self)
         tk.Label(footer, textvariable=self.total, bg=APP_BG, fg=MUTED).pack(anchor='w', pady=(0, 8))
         self.runtime_status = tk.StringVar(self)
         tk.Label(footer, textvariable=self.runtime_status, bg=APP_BG, fg=MUTED).pack(anchor='w', pady=(0, 8))
         actions = tk.Frame(footer, bg=APP_BG)
         actions.pack(fill='x')
-        ttk.Button(actions, text=translate('Alle auswählen'),
+        DialogButton(actions, text=translate('Alle auswählen'),
                    command=lambda: self.select_all(True)).pack(side='left')
-        ttk.Button(actions, text=translate('Auswahl leeren'),
+        DialogButton(actions, text=translate('Auswahl leeren'),
                    command=lambda: self.select_all(False)).pack(side='left', padx=6)
-        self.submit = ttk.Button(actions, text=translate('Vorab laden'), style='Primary.TButton', command=self.apply)
+        cancel = DialogButton(actions, text=translate('Abbrechen'), command=self.destroy)
+        self.submit = DialogButton(actions, text=translate('Vorab laden'), style='Primary.TButton', command=self.apply)
         self.submit.pack(side='right')
-        ttk.Button(actions, text=translate('Abbrechen'), command=self.destroy).pack(side='right', padx=6)
+        cancel.pack(side='right', padx=6)
         self.bind('<Escape>', lambda event: self.destroy())
-        self.bind('<Return>', lambda event: self.apply())
+        for button in actions.winfo_children():
+            if isinstance(button, ttk.Button):
+                for key in ('<Return>', '<KP_Enter>'):
+                    button.bind(key, download_view.activate_button)
         self.protocol('WM_DELETE_WINDOW', self.destroy)
         self.update_total()
         self.update_idletasks()
@@ -157,16 +168,16 @@ class PreloadDialog(tk.Toplevel):
         cy = parent.winfo_rooty() + parent.winfo_height() // 2
         _, top, _, bottom = pointer_work_area(self, cx, cy)
         width, height = options.winfo_reqwidth(), options.winfo_reqheight()
-        limit = max(1, bottom - top - footer.winfo_reqheight() - 64)
+        limit = max(1, bottom - top - footer.winfo_reqheight() - 64 - 12)
         canvas.configure(width=width, height=min(height, limit), scrollregion=(0, 0, width, height))
-        if height > limit:
-            bar = ttk.Scrollbar(viewport, orient='vertical', command=canvas.yview)
-            bar.pack(side='right', fill='y')
-            canvas.configure(yscrollcommand=bar.set, yscrollincrement=1)
-            self.bind('<MouseWheel>', lambda e: canvas.yview_scroll(-50 if e.delta > 0 else 50, 'units'))
-            if self.tk.call('tk', 'windowingsystem') == 'x11':
-                self.bind('<Button-4>', lambda _: canvas.yview_scroll(-50, 'units'))
-                self.bind('<Button-5>', lambda _: canvas.yview_scroll(50, 'units'))
+        bar = ttk.Scrollbar(viewport, orient='vertical', command=canvas.yview)
+        bar.pack(side='right', fill='y')
+        canvas.configure(yscrollcommand=bar.set, yscrollincrement=1)
+        self.bind('<MouseWheel>', lambda e: canvas.yview_scroll(-50 if e.delta > 0 else 50, 'units'))
+        if self.tk.call('tk', 'windowingsystem') == 'x11':
+            self.bind('<Button-4>', lambda _: canvas.yview_scroll(-50, 'units'))
+            self.bind('<Button-5>', lambda _: canvas.yview_scroll(50, 'units'))
+        self.download_list.share_space(canvas, bar, limit)
         self.deiconify()
 
     def option(self, parent, label, license_label, *, request, base=None, indent=0, command=None, spacing=OPTION_SPACING):
@@ -281,7 +292,14 @@ class PreloadDialog(tk.Toplevel):
             transfer = translate('Noch etwa {0} Modelldownload', format_download_size(remaining_bytes)) if remaining_bytes else translate('Keine Modelle herunterzuladen')
         device = (requests[0].device if requests and all(isinstance(r, AssistantPreload) for r in requests)
                   else compute_label(self.compute))
-        self.total.set(translate('Berechnung: {0}', device) + ' · ' + transfer)
+        rows = download_view.component_rows(remaining)
+        if runtime is not None and runtime[0] is None and not runtime[1]:
+            rows.append(('ComfyUI · Python', None))
+        self.download_list.update_rows(rows)
+        status = translate('Berechnung: {0}', device)
+        if not rows:
+            status += ' · ' + translate('Keine Downloads erforderlich' if requests else 'Keine Auswahl')
+        self.total.set(status)
         self.submit.configure(state='normal' if requests else 'disabled')
 
     def apply(self):
@@ -306,19 +324,19 @@ class PreloadProgress(tk.Toplevel):
         panel = tk.Frame(self, bg=PANEL_BG, padx=12, pady=10, width=448)
         panel.pack(fill='both', expand=True)
         panel.columnconfigure(0, weight=1, minsize=424)
-        self.status = tk.Label(panel, bg=PANEL_BG, fg=TEXT, anchor='w', justify='left', wraplength=424)
+        self.status = ProgressText(panel, bg=PANEL_BG, fg=TEXT)
         self.status.grid(row=0, column=0, sticky='ew')
         self.progress = ProgressTrack(panel, PANEL_BG, GOLD, BORDER)
         self.progress.grid(row=1, column=0, sticky='ew', pady=6)
-        self.details = tk.Label(panel, bg=PANEL_BG, fg=MUTED, anchor='nw', justify='left', wraplength=424)
+        self.details = ProgressText(panel, bg=PANEL_BG, fg=MUTED)
         self.details.grid(row=2, column=0, sticky='ew')
         actions = tk.Frame(self, bg=APP_BG)
         actions.pack(fill='x', pady=(8, 0))
-        self.dismiss_button = ttk.Button(actions, command=self.dismiss)
-        self.dismiss_button.pack(side='right')
-        self.cancel_button = ttk.Button(actions, command=cancel)
+        self.dismiss_button = DialogButton(actions, command=self.dismiss)
+        self.dismiss_button.pack(side='left')
+        self.cancel_button = DialogButton(actions, command=cancel)
         self.cancel_button.pack(side='right', padx=(4, 6))
-        self.approve_button = ttk.Button(actions, style='Primary.TButton', command=self.approve)
+        self.approve_button = DialogButton(actions, style='Primary.TButton', command=self.approve)
         self.localize()
         self.update_status(translate('Modelldateien werden geprüft …'))
 
@@ -329,14 +347,14 @@ class PreloadProgress(tk.Toplevel):
         self.approve_button.configure(text=translate('Herunterladen'))
 
     def update_status(self, text, detail='', percent=None):
-        self.status.configure(text=text)
-        self.details.configure(text=detail)
+        self.status.set_text(text)
+        self.details.set_text(detail)
         self.progress.set(percent)
 
     def ask(self, name, amount, answer):
         self.answer = answer
         self.update_status(translate('Zusätzlicher Download'), f'{name} · {format_download_size(amount)}', 0)
-        self.approve_button.pack(side='left')
+        self.approve_button.pack(side='right', before=self.cancel_button)
         self.show()
 
     def approve(self):
@@ -358,6 +376,8 @@ class PreloadProgress(tk.Toplevel):
             return
         self.cancel_button.pack_forget()
         self.approve_button.pack_forget()
+        self.dismiss_button.pack_forget()
+        self.dismiss_button.pack(side='right')
         self.dismiss_button.configure(text=translate('Schließen'))
         self.update_status(text, detail, 100 if success else 0)
 

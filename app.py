@@ -1,6 +1,8 @@
 """Portable desktop front end for RestoRenate."""
 from __future__ import annotations
+from dialog_buttons import DialogButton
 
+import download_view
 import ctypes
 from contextlib import ExitStack, contextmanager
 from datetime import datetime, timezone
@@ -266,8 +268,8 @@ class ResetSettingsDialog(simpledialog.Dialog):
     def buttonbox(self):
         actions = tk.Frame(self, background=PANEL)
         actions.pack(anchor='e', padx=17, pady=(4, 14))
-        cancel = ttk.Button(actions, name='cancel', text=translate('Abbrechen'), command=self.cancel)
-        reset = ttk.Button(actions, name='reset', text=translate('Alles zurücksetzen'), command=self.ok)
+        cancel = DialogButton(actions, name='cancel', text=translate('Abbrechen'), command=self.cancel)
+        reset = DialogButton(actions, name='reset', text=translate('Alles zurücksetzen'), command=self.ok)
         cancel.pack(side='left', padx=(0, 8))
         reset.pack(side='left')
         self.initial_focus = cancel
@@ -1028,27 +1030,10 @@ class Application:
         return setup
 
     def approve_setup(self, setup, upscaler, downloads, setup_runtime):
-        # Show the component once, even when it consists of several files.
-        labels = dict.fromkeys(setup.upscaler_paths, upscaler)
-        if setup.colorizer_paths:
-            labels.update(dict.fromkeys(setup.colorizer_paths, COLORIZATION_NAMES[setup.colorizer_method]))
-        if setup.runtime:
-            labels[setup.runtime['path']] = 'ComfyUI'
-        color_runtime = translate('Python für die Kolorierung')
-        labels.update((item['path'], color_runtime) for item in setup.color_runtime)
-        labels.update((item['path'], 'Nunchaku') for item in setup.nunchaku_runtime)
-        components = []
-        if setup_runtime:
-            if setup.comfy_needs_setup():
-                components.append('ComfyUI')
-            if not setup.color_ready():
-                components.append(color_runtime)
-        method = translate(METHODS[setup.method])
-        components.extend(labels.get(path, method) for path, amount in downloads.items() if amount)
-        title = 'Fehlende Downloads' if any(downloads.values()) else 'Laufzeit einrichten'
-        return messagebox.askyesno(translate(title),
-                                   translate('Jetzt vorbereiten?\n\n') + '\n'.join(dict.fromkeys(components)),
-                                   parent=self.window, language=self.language, action=('Vorbereiten', 'Prepare'))
+        rows = download_view.component_rows(downloads)
+        if setup.comfy and setup.runtime is None and not setup.runtime_ready():
+            rows.append(('ComfyUI · Python', None))
+        return download_view.confirm(self.window, rows, self.language, translate(METHODS[setup.method]))
 
     def confirm_additional_download(self, name, amount, *, preloading=False):
         cancelled = self.preload_cancelled if preloading else self.cancelled
@@ -2469,12 +2454,8 @@ class Application:
                     self.status.set(f'{phase} · {current / 1e9:.2f} / {total / 1e9:.2f} GB · {name}')
                 elif kind == 'approve_download':
                     name, amount, answer = value
-                    accepted = not self.cancelled.is_set() and not self.closing and messagebox.askyesno(
-                        translate('Zusätzlicher Download'),
-                        translate('{0}\n\nDownload erforderlich ({1}). Jetzt herunterladen?',
-                                  name, format_download_size(amount)),
-                        parent=self.window, language=self.language, action=('Herunterladen', 'Download'),
-                    )
+                    accepted = not self.cancelled.is_set() and not self.closing and download_view.confirm(
+                        self.window, [(name, amount)], self.language)
                     answer.put(accepted)
                 elif kind == 'begin':
                     self.action = 'run'
