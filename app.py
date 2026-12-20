@@ -1697,7 +1697,8 @@ class Application:
         menu.add_cascade(label=translate('Satzbausteine'), menu=self.prompt_menu.blocks)
         menu.add_separator()
         for label in self.preset_ids:
-            menu.add_radiobutton(label=label, variable=self.preset, value=label, command=self.choose_preset)
+            menu.add_radiobutton(label=label, variable=self.preset, value=label,
+                                 selectcolor=GOLD_LIGHT, command=self.choose_preset)
         menu.add_separator()
         menu.add_command(label=translate('Prompt speichern …'), command=self.save_preset)
 

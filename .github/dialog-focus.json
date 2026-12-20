@@ -2,7 +2,8 @@
   "program": "RestoRenate",
   "version": "1.7",
   "modules": {
-    "dialog_buttons": "dialog_buttons.py"
+    "dialog_buttons": "dialog_buttons.py",
+    "app": "app.py"
   },
   "assets": {
     "RestoRenate_1.7_Linux_x64.tar.gz": "sha256:7a706770eb3198242c1624faa98b16ba4ca39e3a049b448b40fc687ec974290c",
@@ -19,6 +20,9 @@
   "baseline": {
     "dialog_buttons": [
       "5fd78f04b6c430aed265199eb1c39801a8f22f151ec5a838dfb55d47af7061ca"
+    ],
+    "app": [
+      "b14a72e7a28ee16833cf24aad89be1baa1c2d67ac9a76ba163f5bede29806c6c"
     ]
   }
 }

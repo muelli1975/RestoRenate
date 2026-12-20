@@ -243,18 +243,50 @@ def run(repo,tag,parts):
                 if w and winclass(w)=='TkTopLevel':
                     snap(w,stem,slot,records);close(w)
                 else:notes.append((slot,'Dialog nicht erreicht'))
+            def check_prompt_mark():
+                # The menu is an owner-drawn Windows popup. Sample its actual pixels.
+                user.FindWindowW.argtypes=[W.LPCWSTR,W.LPCWSTR]
+                user.FindWindowW.restype=W.HWND
+                user.GetMenuItemRect.argtypes=[W.HWND,W.HMENU,W.UINT,ctypes.POINTER(W.RECT)]
+                def open_prompt():
+                    assert click(['Prompt']),scan()
+                    popup=waitlook(lambda:user.FindWindowW('#32768',None),4)
+                    assert popup,('prompt popup missing',scan())
+                    handle=user.SendMessageW(popup,0x01E1,0,0)  # MN_GETHMENU
+                    assert handle
+                    time.sleep(.25)
+                    return popup,handle
+                def check_row(popup,handle,index):
+                    r=W.RECT()
+                    assert user.GetMenuItemRect(None,handle,index,ctypes.byref(r))
+                    row=ImageGrab.grab((r.left,r.top,r.left+24,r.bottom)).convert('RGB')
+                    return np.all(np.asarray(row)==[198,169,94],axis=2).sum(),r
+                for selected,other in ((2,3),(3,2)):
+                    popup,handle=open_prompt()
+                    pixels,r=check_row(popup,handle,selected)
+                    elsewhere,target=check_row(popup,handle,other)
+                    image=ImageGrab.grab(geometry(popup)).convert('RGB')
+                    image.save(OUT/(stem+'_Prompt_'+str(selected)+'.png'))
+                    assert pixels>=4 and elsewhere==0,('prompt selection ink',selected,pixels,elsewhere)
+                    if selected==2:
+                        xyclick(target.left+62,(target.top+target.bottom)//2)
+                    else:
+                        key(27)
+                    time.sleep(.25)
+                print('VERIFIED',stem,'gold prompt mark before and after selection',flush=True)
             def preload():
                 nonlocal cache
                 cache=None
                 assert click(['Modelle vorab laden','Preload models','Download models in advance','Pre-download models','Download models']), scan()
                 dialog=waitlook(child,5);assert dialog
-                labels=scans(dialog)
-                select=position(labels,['Alle auswählen','Alle auswahlen','Select all'])
-                assert select,(title(dialog),labels)
+                select=waitlook(lambda:position(scans(dialog),['Alle auswählen','Alle auswahlen','Select all']),30)
+                assert select,(title(dialog),scans(dialog))
                 xyclick(*select);time.sleep(.8)
                 snap(dialog,stem,'Vorabladen',records);close(dialog)
             if repo=='RestoRenate' or repo=='Dreamhild':
-                if repo=='RestoRenate':assert file_input(['Bild','Image'],photo)
+                if repo=='RestoRenate':
+                    check_prompt_mark()
+                    assert file_input(['Bild','Image'],photo)
                 cache=None;area('Download',['Start'])
                 assert any(r['slot']=='Download' and r['title'] in ('Download erforderlich','Download required') for r in records),records
                 preload()
