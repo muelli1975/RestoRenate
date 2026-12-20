@@ -76,10 +76,10 @@ class PreloadDialog(tk.Toplevel):
         self.installed_bundled = set()
 
         viewport = tk.Frame(self, bg=APP_BG)
-        viewport.pack(fill='both', expand=True, padx=14)
+        viewport.pack(fill='both', expand=True, padx=14, pady=(12, 0))
         self.list_canvas = canvas = tk.Canvas(viewport, bg=APP_BG, highlightthickness=0, bd=0)
         canvas.pack(side='left', fill='both', expand=True)
-        options = tk.Frame(canvas, bg=APP_BG, pady=12)
+        options = tk.Frame(canvas, bg=APP_BG)
         canvas.create_window(0, 0, window=options, anchor='nw')
         left = tk.Frame(options, bg=PANEL_BG, padx=12, pady=8)
         right = self.upscaler_panel = tk.Frame(options, bg=PANEL_BG, padx=12, pady=8)
@@ -162,7 +162,7 @@ class PreloadDialog(tk.Toplevel):
         cy = parent.winfo_rooty() + parent.winfo_height() // 2
         _, top, _, bottom = pointer_work_area(self, cx, cy)
         width, height = options.winfo_reqwidth(), options.winfo_reqheight()
-        limit = max(1, bottom - top - footer.winfo_reqheight() - 64)
+        limit = max(1, bottom - top - footer.winfo_reqheight() - 64 - 12)
         canvas.configure(width=width, height=min(height, limit), scrollregion=(0, 0, width, height))
         bar = ttk.Scrollbar(viewport, orient='vertical', command=canvas.yview)
         bar.pack(side='right', fill='y')

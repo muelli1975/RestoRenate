@@ -27,7 +27,12 @@ def fit_file_rows(source):
             end += len(line)
         source = (source[:start] + ''.join(lines)
                   + '        self.download_list.share_space(canvas, bar, limit)\n' + source[end:])
-    return source
+    # The outer top gap must align the scrollbar with the two model panels.
+    source = source.replace("viewport.pack(fill='both', expand=True, padx=14)",
+                            "viewport.pack(fill='both', expand=True, padx=14, pady=(12, 0))")
+    source = source.replace("tk.Frame(canvas, bg=APP_BG, pady=12)", "tk.Frame(canvas, bg=APP_BG)")
+    return source.replace("bottom - top - footer.winfo_reqheight() - 64)",
+                          "bottom - top - footer.winfo_reqheight() - 64 - 12)")
 
 
 def fit_preload(s):
