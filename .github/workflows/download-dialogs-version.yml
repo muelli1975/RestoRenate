@@ -39,10 +39,9 @@ jobs:
     needs: build
     runs-on: ubuntu-24.04
     permissions:
-      actions: read
       contents: read
     outputs:
-      artifact_name: desktop-input-publish-${{ github.run_attempt }}
+      artifact_name: desktop-input-publish-${{ github.run_attempt }}-${{ inputs.version }}
       matrix: ${{ steps.archives.outputs.matrix }}
       sha256: ${{ steps.archives.outputs.sha256 }}
       bundle: ${{ steps.handoff.outputs.artifact-id }}
@@ -67,7 +66,7 @@ jobs:
       id: handoff
       uses: actions/upload-artifact@v4
       with:
-        name: desktop-input-publish-${{ github.run_attempt }}
+        name: desktop-input-publish-${{ github.run_attempt }}-${{ inputs.version }}
         path: .release-ui/handoff.tar
         include-hidden-files: true
         if-no-files-found: error
@@ -78,7 +77,6 @@ jobs:
     if: needs.publish-archives.outputs.bundle != ''
     permissions:
       contents: read
-      actions: read
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.publish-archives.outputs.matrix) }}
@@ -98,7 +96,7 @@ jobs:
     - if: always()
       uses: actions/upload-artifact@v4
       with:
-        name: desktop-evidence-publish-${{ matrix.target }}-${{ github.run_attempt }}
+        name: desktop-evidence-publish-${{ matrix.target }}-${{ github.run_attempt }}-${{ inputs.version }}
         path: desktop-evidence
         if-no-files-found: error
         retention-days: 7
