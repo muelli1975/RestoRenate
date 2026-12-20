@@ -13,6 +13,23 @@ def include_view(source):
     return ''.join(lines)
 
 
+def fit_file_rows(source):
+    source = source.replace('download_view.DownloadList(footer,', 'download_view.PreloadDownloadList(footer,')
+    marker = '        if height > limit:\n            bar = ttk.Scrollbar(viewport,'
+    if marker in source:
+        start = source.index(marker)
+        end = start + len('        if height > limit:\n')
+        lines = []
+        for line in source[end:].splitlines(keepends=True):
+            if line.strip() and not line.startswith('            '):
+                break
+            lines.append(line[4:] if line.strip() else line)
+            end += len(line)
+        source = (source[:start] + ''.join(lines)
+                  + '        self.download_list.share_space(canvas, bar, limit)\n' + source[end:])
+    return source
+
+
 def fit_preload(s):
     if 'options = tk.Frame(self, bg=APP_BG,' in s:
         a = s.index('        options = tk.Frame(self, bg=APP_BG,')
@@ -47,7 +64,7 @@ def update(code, view):
         selection = code / 'preload_models.py'
         source = selection.read_text(encoding='utf-8-sig')
         assert 'self.download_list.update_rows(rows)' in source
-        selection.write_text(fit_preload(source), encoding='utf-8')
+        selection.write_text(fit_file_rows(fit_preload(source)), encoding='utf-8')
         return
     s = include_view(p.read_text(encoding='utf-8-sig'))
     a = s.index('    def approve_setup(')
@@ -89,7 +106,7 @@ def update(code, view):
         self.total.set(status)
 '''.replace('DEVICE', device) + s[b:]
     ast.parse(s)
-    p.write_text(s, encoding='utf-8')
+    p.write_text(fit_file_rows(s), encoding='utf-8')
     p = code / 'prompt_assistant.py'
     if p.exists():
         s = include_view(p.read_text(encoding='utf-8-sig'))

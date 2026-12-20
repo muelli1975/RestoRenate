@@ -138,7 +138,7 @@ class PreloadDialog(tk.Toplevel):
         footer = tk.Frame(self, bg=APP_BG, padx=14, pady=10)
         footer.pack(fill='x')
         language = 'en' if translate('Abbrechen') == 'Cancel' else 'de'
-        self.download_list = download_view.DownloadList(footer, language)
+        self.download_list = download_view.PreloadDownloadList(footer, language)
         self.download_list.pack(fill='x', pady=(0, 3))
         self.total = tk.StringVar(self)
         tk.Label(footer, textvariable=self.total, bg=APP_BG, fg=MUTED).pack(anchor='w', pady=(0, 8))
@@ -164,14 +164,14 @@ class PreloadDialog(tk.Toplevel):
         width, height = options.winfo_reqwidth(), options.winfo_reqheight()
         limit = max(1, bottom - top - footer.winfo_reqheight() - 64)
         canvas.configure(width=width, height=min(height, limit), scrollregion=(0, 0, width, height))
-        if height > limit:
-            bar = ttk.Scrollbar(viewport, orient='vertical', command=canvas.yview)
-            bar.pack(side='right', fill='y')
-            canvas.configure(yscrollcommand=bar.set, yscrollincrement=1)
-            self.bind('<MouseWheel>', lambda e: canvas.yview_scroll(-50 if e.delta > 0 else 50, 'units'))
-            if self.tk.call('tk', 'windowingsystem') == 'x11':
-                self.bind('<Button-4>', lambda _: canvas.yview_scroll(-50, 'units'))
-                self.bind('<Button-5>', lambda _: canvas.yview_scroll(50, 'units'))
+        bar = ttk.Scrollbar(viewport, orient='vertical', command=canvas.yview)
+        bar.pack(side='right', fill='y')
+        canvas.configure(yscrollcommand=bar.set, yscrollincrement=1)
+        self.bind('<MouseWheel>', lambda e: canvas.yview_scroll(-50 if e.delta > 0 else 50, 'units'))
+        if self.tk.call('tk', 'windowingsystem') == 'x11':
+            self.bind('<Button-4>', lambda _: canvas.yview_scroll(-50, 'units'))
+            self.bind('<Button-5>', lambda _: canvas.yview_scroll(50, 'units'))
+        self.download_list.share_space(canvas, bar, limit)
         self.deiconify()
 
     def option(self, parent, label, license_label, *, request, base=None, indent=0, command=None, spacing=OPTION_SPACING):

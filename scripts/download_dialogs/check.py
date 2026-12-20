@@ -37,6 +37,48 @@ def assert_dark_caption(window):
         user.ReleaseDC(None, wintypes.HDC(dc))
 
 
+def check_preload_rows(dialog):
+    """Check wrapped names, fixed controls, and both scrollbar transitions."""
+    import time
+    def settle():
+        for _ in range(4):
+            dialog.update()
+            time.sleep(.025)
+    panel = dialog.download_list
+    canvas = panel.canvas
+    settle()
+    def geometry():
+        return (dialog.winfo_width(), dialog.winfo_height(),
+                dialog.submit.winfo_rootx(), dialog.submit.winfo_rooty(),
+                panel.total.winfo_rooty())
+    original = geometry()
+    original_rows = panel.rows.copy()
+    # Measure with the live font so this name wraps on every test platform.
+    prefix = 'restoration_model_weights_'
+    name = prefix * (canvas.winfo_width() // panel.face.measure(prefix) + 2) + '.safetensors'
+    short = [('component%d.bin' % i, 1000000) for i in range(4)]
+    for count in (0, 3, 4, 5, 4, 3, 0):
+        rows = short[:max(0, count-1)] + ([(name, None)] if count else [])
+        panel.update_rows(rows)
+        settle()
+        assert bool(panel.bar.winfo_ismapped()) == (count > 4), (count, canvas.yview(), panel.catalog_budget)
+        assert geometry() == original, (original,geometry())
+        if rows:
+            text_items = canvas.find_withtag('name')
+            assert canvas.bbox(text_items[-1])[3] - canvas.bbox(text_items[-1])[1] > panel.face.metrics('linespace')
+            if count > 4:
+                canvas.yview_moveto(1)
+                settle()
+            bottom = max(canvas.bbox(t)[3] for t in (text_items[-1], canvas.find_withtag('amount')[-1]))
+            assert bottom <= canvas.canvasy(canvas.winfo_height()), (bottom, canvas.canvasy(canvas.winfo_height()))
+        if panel.catalog_bar.winfo_ismapped():
+            assert panel.catalog.yview() != (0.0, 1.0)
+        else:
+            assert panel.catalog.yview() == (0.0, 1.0)
+    panel.update_rows(original_rows)
+    settle()
+
+
 def check_dialogs(view):
     class DownloadTest(unittest.TestCase):
         @unittest.skipUnless(__import__('sys').platform == 'win32', 'native Windows caption')
@@ -187,6 +229,7 @@ if __name__ == '__main__':
             if sys.platform == 'win32':
                 # Older Windows needs the per-dialog repaint even on a light desktop.
                 assert_dark_caption(dialog)
+            check_preload_rows(dialog)
             dialog.select_all(True)
             wait_for_layout(window, controls)
             for item in controls:
