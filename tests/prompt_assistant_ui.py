@@ -212,8 +212,9 @@ with TemporaryDirectory() as temp, patch.object(app, 'SETTINGS', Path(temp) / 's
             ui.choose_method()
             menu = ui.prompt_menu.root
             ui.refresh_prompt_menu()
-            for label in ui.preset_ids:
-                assert menu.entrycget(label, 'selectcolor') == app.GOLD_LIGHT
+            for index in range(menu.index('end') + 1):
+                if menu.type(index) == 'radiobutton':
+                    assert str(menu.entrycget(index, 'selectcolor')) == app.GOLD_LIGHT
             built_in = 'Restaurieren und kolorieren 1'
             menu.invoke(app.translate(built_in))
             win.update()
