@@ -73,6 +73,8 @@ class AssistantPreload:
         remaining = sum(setup.remaining_downloads(files).values())
         if remaining and shutil.disk_usage(setup.root).free < remaining + 128 * 1024**2:
             raise RuntimeError(tr('Für die Einrichtung ist zu wenig freier Speicher vorhanden.'))
+        from transfer_order import prepare_transfers
+        prepare_transfers(setup, files, setup.remaining_downloads(files))
         for spec in files:
             setup.download(spec)
 
@@ -170,6 +172,9 @@ def local_server(executable, model, cuda, cancel, root):
 
 def generate(setup, model_key, custom_path, cuda, context, cancel, *, gpu=None):
     model_spec, runtime = assets(model_key, cuda)
+    from transfer_order import prepare_transfers
+    specs = [*([model_spec] if model_spec else []), *runtime]
+    prepare_transfers(setup, specs, setup.remaining_downloads(specs))
     model = local_gguf(setup.download(model_spec) if model_spec else custom_path)
     executable = install_server(setup, runtime)
     setup.check()

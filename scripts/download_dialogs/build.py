@@ -9,6 +9,7 @@ import tempfile
 from zipfile import ZipFile
 
 from backport import update
+from maintenance import update as update_dialogs
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -44,6 +45,7 @@ def main(version, platform):
         package = stage/'RestoRenate'
         code = package/'_internal' if (package/'_internal/app.py').is_file() else package
         update(code, REPO/'download_view.py')
+        update_dialogs(code, version)
         if platform == 'Windows':
             build_windows_gui(package)
             zip_portable(stage, out)
@@ -57,6 +59,7 @@ def main(version, platform):
         cmd = [python, '-I', '-B', HERE/'check.py', code]
         subprocess.run((['xvfb-run','-a'] if platform == 'Linux' else [])+cmd,check=True,timeout=140)
         if platform == 'Windows':
+            subprocess.run([python, '-I', '-B', HERE/'check_maintenance.py', code, version], check=True, timeout=120)
             subprocess.run(['pwsh','-File',REPO/'tests/windows_exe.ps1',package,version],check=True)
         if platform == 'macOS' and subprocess.run(['codesign','-d',package/'RestoRenate.app'],capture_output=True).returncode == 0:
             subprocess.run(['codesign','--verify','--strict',package/'RestoRenate.app'],check=True)

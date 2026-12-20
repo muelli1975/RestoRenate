@@ -43,7 +43,14 @@ def launch():
         except (OSError, ValueError):
             settings = {}
         configure_language(settings.get('language') if isinstance(settings, dict) else None)
-        messagebox.showerror('RestoRenate', translate('Start fehlgeschlagen. Siehe logs/launcher_error.log.'))
+        import tkinter as tk
+        owner = tk._default_root
+        if owner is None:
+            owner = tk.Tk()
+            owner.withdraw()
+        if sys.platform == 'win32':
+            owner.iconbitmap(default=str(ROOT/'assets/restorenate.ico'))
+        messagebox.showerror('RestoRenate', translate('Start fehlgeschlagen. Siehe logs/launcher_error.log.'), parent=owner)
         return 1
     return 0
 

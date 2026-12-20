@@ -1,6 +1,7 @@
 """Application-local, resumable first-run setup. No system installation."""
 from __future__ import annotations
 
+from transfer_order import prepare_transfers
 import hashlib
 import http.client
 import importlib
@@ -705,6 +706,7 @@ class Setup:
             required = self.remaining_download_bytes()
             if shutil.disk_usage(self.root).free < required + 128 * 1024**2:
                 raise RuntimeError(translate('Für die Einrichtung ist zu wenig freier Speicher vorhanden.'))
+            prepare_transfers(self, self.models, self.remaining_downloads())
             for spec in self.models:
                 self.download(spec)
             self.ensure_color_runtime()
@@ -713,15 +715,6 @@ class Setup:
             raise RuntimeError(translate('Bitte das gesamte Programm in einen kürzeren Pfad entpacken, z. B. D:\\RestoRenate. Windows kann sonst lange Dateinamen der Laufzeit nicht öffnen.'))
         if self.ready():
             self.notify(translate('Verfahren ist bereit.'))
-            return self.paths()
-        # Copying to another filesystem can change timestamp precision.
-        # Revalidate complete local models before assuming another download.
-        for spec in self.models:
-            target = contained(self.root, spec['path'])
-            if not self.valid(spec) and target.is_file() and target.stat().st_size == spec['size']:
-                self.download(spec, local_only=True)
-        if self.ready():
-            self.notify(translate('Modelldateien geprüft. Verfahren ist bereit.'))
             return self.paths()
         runtime_missing = not self.runtime_ready()
         required = self.remaining_download_bytes() + 2 * 1024**3
@@ -732,6 +725,16 @@ class Setup:
                                    'Für die Einrichtung werden derzeit mindestens {0:.1f} GB freier Speicher im Programm-Laufwerk benötigt.',
                                    required / 1000000000.0,
                                ))
+        prepare_transfers(self, self.download_specs(), self.remaining_downloads())
+        # Copying to another filesystem can change timestamp precision.
+        # Revalidate complete local models before assuming another download.
+        for spec in self.models:
+            target = contained(self.root, spec['path'])
+            if not self.valid(spec) and target.is_file() and target.stat().st_size == spec['size']:
+                self.download(spec, local_only=True)
+        if self.ready():
+            self.notify(translate('Modelldateien geprüft. Verfahren ist bereit.'))
+            return self.paths()
         if runtime_missing and UNIX_RUNTIME:
             self.prepare_unix_runtime()
         elif runtime_missing:
