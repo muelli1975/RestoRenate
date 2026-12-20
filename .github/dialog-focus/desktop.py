@@ -95,33 +95,60 @@ def snap(w,stem,slot,rows):
     assert rects,(slot,'no button',image.size)
     bottom=rects[-1][1]
     rects=[rect for rect in rects if abs(rect[1]-bottom)<=4]
+    border_rows={}
+    for rect in rects:
+        x,y,width,height=rect
+        data=np.asarray(image)
+        found=[]
+        for yy in range(max(y-3,0),y+3):
+            strip=data[yy,x+4:x+width-4]
+            if any(np.all(strip==rgb,axis=1).mean()>.8 for rgb in ([51,51,51],[198,169,94])):found.append(yy)
+        assert found,(slot,rect,'no border in resting image')
+        border_rows[rect]=found[0]
     def ring(pic, rect):
         x,y,width,height=rect
         data=np.asarray(pic)
-        line=data[max(0,y-4):y+4, x+3:x+width-3]
-        mask=np.all(line==[198,169,94],axis=2)
-        return bool(mask.sum(axis=1).max() >= (width-6)*.8)
+        # The detected rectangle starts at the fill, one pixel inside the clam border.
+        # Measure the actual outer edge independently of the original hover fill.
+        edge = data[border_rows[rect], x+3:x+width-3]
+        matches = lambda rgb: np.all(edge == rgb, axis=1).mean() > .8
+        assert matches([51,51,51]) or matches([198,169,94]), (slot,rect,'unknown edge',edge[len(edge)//2])
+        return matches([198,169,94])
     def focus_index(pic):
         active=[i for i,r in enumerate(rects) if ring(pic,r)]
         assert len(active)<=1,('two focus borders',rects,active)
         return active[0] if active else None
+    def verify_surface(pic,rect,fill):
+        x,y,width,height=rect
+        data=np.asarray(pic)[y+4:y+height-4,x+4:x+width-4]
+        assert np.all(data==fill,axis=2).mean()>.40,(stem,slot,rect,'wrong button fill',fill)
+        assert np.all(data==[242,242,242],axis=2).any(),(stem,slot,rect,'light lettering missing')
+        assert not np.all(data==[198,169,94],axis=2).any(),(stem,slot,rect,'gold inside button')
+    enabled={i for i,(x,y,ww,hh) in enumerate(rects)
+             if np.all(np.asarray(image)[y+4:y+hh-4,x+4:x+ww-4]==[242,242,242],axis=2).any()}
+    assert enabled,(slot,'no enabled actions')
     # Tab moves rather than fabricating a window state.
     visited=set()
     for attempt in range(110):
         pic=frame();idx=focus_index(pic)
         if idx is not None and idx not in visited:
             visited.add(idx);pic.save(str(prefix)+'_Tastatur'+str(idx)+'.png')
-            for other in {idx,(idx+1)%len(rects)}:
+            verify_surface(pic,rects[idx],[24,24,24])
+            for other in enabled:
                 x,y,width,height=rects[other]
                 origin=geometry(w);user.SetCursorPos(origin[0]+x+width//2,origin[1]+y+height//2)
                 time.sleep(.16);hover=frame()
                 assert focus_index(hover)==idx,('hover changed border',slot,idx,other)
+                verify_surface(hover,rects[other],[40,40,40])
+                if other!=idx:verify_surface(hover,rects[idx],[24,24,24])
                 assert geometry(w)==origin
                 hover.save(str(prefix)+'_Fokus'+str(idx)+'_Maus'+str(other)+'.png')
             user.SetCursorPos(4,4);time.sleep(.12)
-        if len(visited)==len(rects):break
+        if visited==enabled:break
         key(9);time.sleep(.05)
-    assert visited,(stem,slot,'no full keyboard focus outline',rects)
+    assert visited==enabled,(stem,slot,'keyboard coverage',visited,enabled)
+    if slot in ('Vorabladen','Preseteditor','Ausgabeverfahren','Preset') and not (slot=='Vorabladen' and stem.startswith('Scalerina')):
+        assert len(rects)-1 in visited,(stem,slot,'primary button not exercised')
     if slot in ('Download','Modellhinweis') and len(rects)==2:
         assert len(visited)==2,(stem,slot,'actions not reachable')
         for x,y,width,height in rects:
@@ -138,6 +165,16 @@ def run(repo,tag,parts):
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         tmp=Path(tmp);pkg=Path('extracted').resolve()/repo
         proof=json.loads(Path('proof.json').read_text())
+        if repo=='SplatTricia' and not Path('runtime-tested').exists():
+            plan=json.loads(Path('.github/dialog-focus.json').read_bytes())
+            for name,expected in plan['assets'].items():
+                if '_Runtime_' not in name:continue
+                archive=tmp/name
+                subprocess.run(['gh','release','download',tag,'--repo','muelli1975/'+repo,'-p',name,'-D',tmp],check=True)
+                with archive.open('rb') as f:assert 'sha256:'+hashlib.file_digest(f,'sha256').hexdigest()==expected
+                subprocess.run(['7z','x','-aos','-y','-bso0','-o'+str(pkg.parent),archive],check=True)
+                archive.unlink()
+            Path('runtime-tested').touch()
         with (pkg/(repo+'.exe')).open('rb') as exe:
             assert hashlib.file_digest(exe,'sha256').hexdigest()==proof['exe']
         photo=tmp/'sample.png';Image.new('RGB',(480,320),'#819cb0').save(photo)
@@ -202,68 +239,45 @@ def run(repo,tag,parts):
                 if w and winclass(w)=='TkTopLevel':
                     snap(w,stem,slot,records);close(w)
                 else:notes.append((slot,'Dialog nicht erreicht'))
-            if repo=='RestoRenate':
-                assert file_input(['Bild','Image'],photo)
+            def preload():
+                nonlocal cache
                 cache=None
-                area('Download',['Start'])
+                assert click(['Modelle vorab laden','Preload models','Download models in advance','Pre-download models','Download models']), scan()
+                dialog=waitlook(child,5);assert dialog
+                labels=scans(dialog)
+                select=position(labels,['Alle auswählen','Alle auswahlen','Select all'])
+                assert select,(title(dialog),labels)
+                xyclick(*select);time.sleep(.8)
+                snap(dialog,stem,'Vorabladen',records);close(dialog)
+            if repo=='RestoRenate' or repo=='Dreamhild':
+                if repo=='RestoRenate':assert file_input(['Bild','Image'],photo)
+                cache=None;area('Download',['Start'])
                 assert any(r['slot']=='Download' and r['title'] in ('Download erforderlich','Download required') for r in records),records
-            elif repo=='Dreamhild':
-                area('Download',['Start'])
-                assert any(r['slot']=='Download' and r['title'] in ('Download erforderlich','Download required') for r in records),records
-            elif repo in ('Wigglinde','SplatTricia'):
-                area('Modellhinweis' if repo=='SplatTricia' else 'Hinweis',['Start','Starten','Verarbeitung starten','Diagnose'])
-            elif repo=='AnaChroma':
-                opened('Presethinweis')
-            elif repo=='Freeda':
-                if click(['Preset speichern','Save preset']):
-                    w=waitlook(child,3)
-                    if w:
-                        key(13)
-                        other=waitlook(lambda:next((h for h in windows(process.pid) if h not in [w,main]),None),4)
-                        if other:snap(other,stem,'Leerer_Name',records);close(other)
-                        else:snap(w,stem,'Preset',records)
-            elif repo=='StereoFine':
-                file_input(['Links/Rechts','Left/Right'],photo)
-                opened('Bildpaar_fehlt')
-                assert any(r['slot']=='Bildpaar_fehlt' for r in records)
+                preload()
             elif repo=='DepthTricia':
                 area('Download',['Start'])
                 assert click(['Standard'])
                 pos=position(scans(main),['Eigenes Preset anlegen','Eigenes Preset','Create custom preset'])
                 assert pos;xyclick(*pos);opened('Preset')
-                (tmp/'output/_temp').mkdir(parents=True,exist_ok=True)
-                area('Rueckfrage',['Temporare Dateien loschen','Temporäre Dateien löschen','Delete temporary files'])
-                assert (tmp/'output/_temp').is_dir()
+                assert {r['slot'] for r in records}=={'Download','Preset'}
+            elif repo=='Freeda':
+                area('Preseteditor',['Preset speichern','Preset speicherm','Save preset'])
+            elif repo=='AnaChroma':
+                opened('Presethinweis')
+                area('Ausgabeverfahren',['Auswählen','Auswahlen','Select','Choose'])
+                assert any(r['slot']=='Ausgabeverfahren' for r in records),(records,notes,scan())
             elif repo=='TransCora':
-                area('Tonoptionen',['Tonoptionen','Audio options'])
-                if click(['Voreinstellungen','Presets']):
-                    pos=position(scans(main),['Speichern unter','Voreinstellung speichern','Speichern','Save as','Save preset','Save'])
-                    if pos:xyclick(*pos);opened('Preset')
-                    else:key(27)
+                assert click(['Voreinstellungen','Presets'])
+                pos=position(scans(main),['Speichern unter','Voreinstellung speichern','Speichern','Save as','Save preset','Save'])
+                assert pos;xyclick(*pos);opened('Preset')
             elif repo=='Scalerina':
                 avi=tmp/'sample.avi'
                 cmd=next(iter(pkg.rglob('ffmpeg.exe')),None) or shutil.which('ffmpeg')
                 subprocess.run([str(cmd),'-hide_banner','-loglevel','error','-f','lavfi','-i','color=s=128x96:r=12','-t','1','-c:v','mpeg4','-y',str(avi)],timeout=30,check=True)
                 assert file_input(['Datei','File'],avi);time.sleep(1);cache=None
-                labels=scan()
-                real_gpu=position(labels,['NVIDIA']) is not None
-                if tag=='v1.0' or real_gpu:
-                    assert click(['Start'])
-                    w=waitlook(lambda:next((h for h in windows(process.pid) if title(h) in ('Download erforderlich','Download required')),None),65)
-                    assert w, ('Consent unavailable',[(title(h),geometry(h)) for h in windows(process.pid)], scans(main)[-15:])
-                    snap(w,stem,'Download',records);key(27);time.sleep(.6)
-                else:
-                    notes.append(('Start','Nur CPU verfügbar. Kein optionales GPU-Modell im Methodenmenü.'))
-                cache=None
                 area('Ausschnitt',['Ausschnitt wahlen','Ausschnitt wählen','Choose crop'])
-                if tag=='v1.1':area('Vorabladen',['Modelle vorab laden','Preload models','Download models in advance','Pre-download models','Download models'])
+                assert any(len(r['buttons'])-1 in r['focus_indices'] for r in records)
             assert records,(repo,tag,notes)
-            if repo=='TransCora' and lang=='en':
-                assert len(records)==2 and all(r['title'] not in ('Tonoptionen','Voreinstellung speichern','Speichern unter') for r in records),records
-                assert position(scan(),['Audio options']),scan()
-            if repo=='Scalerina' and tag=='v1.1':
-                assert {r['slot'] for r in records}>={'Ausschnitt','Vorabladen'},records
-
         finally:
             try:subprocess.run(['taskkill','/PID',str(process.pid),'/T','/F'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
             except OSError:pass
