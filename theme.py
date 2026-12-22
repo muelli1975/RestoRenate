@@ -137,3 +137,50 @@ def apply_theme(window):
     window.option_add('*TCombobox*Listbox.foreground', TEXT)
     window.option_add('*TCombobox*Listbox.selectBackground', HOVER_BG)
     window.option_add('*TCombobox*Listbox.selectForeground', TEXT)
+
+    # Colour only the outer edge. Keep the existing padding, hover and disabled states.
+    for role in ('TButton', 'Primary.TButton', 'TMenubutton', 'TEntry',
+                 'TSpinbox', 'TCombobox'):
+        edge = style.map(role, 'bordercolor')
+        style.map(role, bordercolor=[('focus', '!disabled', '!active', GOLD_LIGHT), *edge])
+        if role == 'TEntry':
+            for option in ('lightcolor', 'darkcolor'):
+                bevel = style.map(role, option)
+                style.map(role, **{option: [('focus', '!disabled', style.lookup(role, option)), *bevel]})
+        if role.endswith(('TButton', 'TMenubutton')):
+            # Hide the dotted inner mark without changing the size of the widget.
+            style.map(role, focuscolor=[('focus', '!disabled', '!active',
+                                          style.lookup(role, 'background', ('focus',)))])
+
+    def prepare_editor(event):
+        field = event.widget
+        if field.tk.getboolean(field.cget('undo')) and not field.bind('<Tab>'):
+            field.bind('<Tab>', 'tk::TabToWindow [tk_focusNext %W]\nbreak')
+            field.bind('<Shift-Tab>', 'tk::TabToWindow [tk_focusPrev %W]\nbreak')
+            field.bind('<ISO_Left_Tab>', 'tk::TabToWindow [tk_focusPrev %W]\nbreak')
+
+    window.bind_class('Text', '<Map>', prepare_editor, add='+')
+    _bind_entry_focus(window)
+
+
+def _bind_entry_focus(root):
+    # CTk draws its own border around the native Entry. Restore the exact
+    # per-field style on exit, including the original corner geometry.
+    def enter(event):
+        field = event.widget.master
+        if not isinstance(field, (ctk.CTkEntry, ctk.CTkComboBox)):
+            return
+        if field.cget('state') == 'disabled' or hasattr(field, '_focus_edge'):
+            return
+        field._focus_edge = (field.cget('border_color'), field.cget('border_width'))
+        field.configure(border_color='#c6a95e', border_width=1)
+
+    def leave(event):
+        field = event.widget.master
+        if hasattr(field, '_focus_edge'):
+            color, width = field._focus_edge
+            del field._focus_edge
+            field.configure(border_color=color, border_width=width)
+
+    root.bind_class('Entry', '<FocusIn>', enter, add='+')
+    root.bind_class('Entry', '<FocusOut>', leave, add='+')
