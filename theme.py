@@ -127,3 +127,26 @@ def apply_theme(window):
     window.option_add('*TCombobox*Listbox.foreground', TEXT)
     window.option_add('*TCombobox*Listbox.selectBackground', HOVER_BG)
     window.option_add('*TCombobox*Listbox.selectForeground', TEXT)
+
+    # Colour only the outer edge. Keep the existing padding, hover and disabled states.
+    for role in ('TButton', 'Primary.TButton', 'TMenubutton', 'TEntry',
+                 'TSpinbox', 'TCombobox'):
+        edge = style.map(role, 'bordercolor')
+        style.map(role, bordercolor=[('focus', '!disabled', '!active', GOLD_LIGHT), *edge])
+        if role == 'TEntry':
+            for option in ('lightcolor', 'darkcolor'):
+                bevel = style.map(role, option)
+                style.map(role, **{option: [('focus', '!disabled', style.lookup(role, option)), *bevel]})
+        if role.endswith(('TButton', 'TMenubutton')):
+            # Hide the dotted inner mark without changing the size of the widget.
+            style.map(role, focuscolor=[('focus', '!disabled', '!active',
+                                          style.lookup(role, 'background', ('focus',)))])
+
+    def prepare_editor(event):
+        field = event.widget
+        if field.tk.getboolean(field.cget('undo')) and not field.bind('<Tab>'):
+            field.bind('<Tab>', 'tk::TabToWindow [tk_focusNext %W]\nbreak')
+            field.bind('<Shift-Tab>', 'tk::TabToWindow [tk_focusPrev %W]\nbreak')
+            field.bind('<ISO_Left_Tab>', 'tk::TabToWindow [tk_focusPrev %W]\nbreak')
+
+    window.bind_class('Text', '<Map>', prepare_editor, add='+')
