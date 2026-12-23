@@ -93,6 +93,10 @@ def apply_theme(window):
     for input_style in ('Input.TButton', 'Input.Primary.TButton', 'Input.TMenubutton'):
         style.configure(input_style, padding=(5, 2))
     style.configure('Prompt.Input.TMenubutton', width=0, padding=(2, 2))
+    # Match Dreamhild's Prompt button without changing the other menu buttons.
+    style.map('Prompt.Input.TMenubutton',
+              bordercolor=[('focus', '!disabled', '!active', GOLD_LIGHT), ('active', GOLD)],
+              arrowcolor=[('disabled', GOLD_LIGHT)])
     style.configure('Method.Input.TMenubutton', background=PANEL_BG, anchor='w', padding=(5, 1, 5, 2))
     style.configure('TEntry', fieldbackground=SECONDARY_BG, foreground=TEXT, insertcolor=TEXT)
     style.map('TEntry', fieldbackground=[('disabled', SECONDARY_BG), ('readonly', SECONDARY_BG)],
