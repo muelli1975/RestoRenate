@@ -2,7 +2,7 @@ name: Build and test macOS Apple Silicon
 
 on:
   push:
-    branches: [main, test/1.7-prompt-assistant]
+    branches: [main]
   pull_request:
   workflow_dispatch:
 

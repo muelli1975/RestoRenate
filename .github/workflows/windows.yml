@@ -1,8 +1,6 @@
 name: Build and test Windows x64
 
 on:
-  push:
-    branches: [test/1.7-prompt-assistant]
   pull_request:
   workflow_dispatch:
 
@@ -134,7 +132,7 @@ jobs:
 
   firefox:
     name: Check the Windows artifact in Firefox
-    if: github.ref == 'refs/heads/test/1.7-prompt-assistant'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/repair/prompt-button-1.7'
     needs: verify
     runs-on: windows-2022
     timeout-minutes: 20
