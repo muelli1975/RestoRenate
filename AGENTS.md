@@ -6,6 +6,13 @@ Build the portable Windows GUI with PyInstaller in onedir, windowed mode, follow
 
 Use StereoFine as the reference for equivalent controls and their German and English names. For signed adjustments, match its centered exposure slider, numeric field and double-click reset. In RestoRenate use Shift + mouse wheel over the track or handle for every image editing slider. Check the dialog, the controls guide and both portable guides together when changing a control.
 
+## Branch policy
+
+- Keep `main` at the current published version. Use one shared `development/<version>` branch for the next version and, only when needed, at most one `maintenance/<version>` branch per older version still being maintained.
+- Before starting work, identify the existing branch for the intended version and verify its source state. Reuse it even if it has an older name. If the correct branch is unclear, ask Christoph before creating another one.
+- Commit individual fixes, documentation and help changes on the appropriate version branch. Run tests, package checks and releases from that same branch or its exact commit. Do not create separate branches for these tasks.
+- Leave historical and completed test branches untouched. Present cleanup candidates and obtain Christoph's explicit approval before deleting any branch.
+
 ## Release notes
 
 Keep layout, focus, scrollbar appearance and verification details out of public release notes.
