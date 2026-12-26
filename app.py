@@ -1,5 +1,6 @@
 """Portable desktop front end for RestoRenate."""
 from __future__ import annotations
+from dialog_buttons import DialogButton
 
 import download_view
 import ctypes
@@ -267,8 +268,8 @@ class ResetSettingsDialog(simpledialog.Dialog):
     def buttonbox(self):
         actions = tk.Frame(self, background=PANEL)
         actions.pack(anchor='e', padx=17, pady=(4, 14))
-        cancel = ttk.Button(actions, name='cancel', text=translate('Abbrechen'), command=self.cancel)
-        reset = ttk.Button(actions, name='reset', text=translate('Alles zurücksetzen'), command=self.ok)
+        cancel = DialogButton(actions, name='cancel', text=translate('Abbrechen'), command=self.cancel)
+        reset = DialogButton(actions, name='reset', text=translate('Alles zurücksetzen'), command=self.ok)
         cancel.pack(side='left', padx=(0, 8))
         reset.pack(side='left')
         self.initial_focus = cancel
@@ -1696,7 +1697,8 @@ class Application:
         menu.add_cascade(label=translate('Satzbausteine'), menu=self.prompt_menu.blocks)
         menu.add_separator()
         for label in self.preset_ids:
-            menu.add_radiobutton(label=label, variable=self.preset, value=label, command=self.choose_preset)
+            menu.add_radiobutton(label=label, variable=self.preset, value=label,
+                                 selectcolor=GOLD_LIGHT, command=self.choose_preset)
         menu.add_separator()
         menu.add_command(label=translate('Prompt speichern …'), command=self.save_preset)
 

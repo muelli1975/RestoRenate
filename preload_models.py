@@ -1,4 +1,5 @@
 """Select portable model downloads before starting a restoration."""
+from dialog_buttons import DialogButton
 import download_view
 from progress_text import ProgressText
 import tkinter as tk
@@ -147,12 +148,12 @@ class PreloadDialog(tk.Toplevel):
         tk.Label(footer, textvariable=self.runtime_status, bg=APP_BG, fg=MUTED).pack(anchor='w', pady=(0, 8))
         actions = tk.Frame(footer, bg=APP_BG)
         actions.pack(fill='x')
-        ttk.Button(actions, text=translate('Alle auswählen'),
+        DialogButton(actions, text=translate('Alle auswählen'),
                    command=lambda: self.select_all(True)).pack(side='left')
-        ttk.Button(actions, text=translate('Auswahl leeren'),
+        DialogButton(actions, text=translate('Auswahl leeren'),
                    command=lambda: self.select_all(False)).pack(side='left', padx=6)
-        cancel = ttk.Button(actions, text=translate('Abbrechen'), command=self.destroy)
-        self.submit = ttk.Button(actions, text=translate('Vorab laden'), style='Primary.TButton', command=self.apply)
+        cancel = DialogButton(actions, text=translate('Abbrechen'), command=self.destroy)
+        self.submit = DialogButton(actions, text=translate('Vorab laden'), style='Primary.TButton', command=self.apply)
         self.submit.pack(side='right')
         cancel.pack(side='right', padx=6)
         self.bind('<Escape>', lambda event: self.destroy())
@@ -331,11 +332,11 @@ class PreloadProgress(tk.Toplevel):
         self.details.grid(row=2, column=0, sticky='ew')
         actions = tk.Frame(self, bg=APP_BG)
         actions.pack(fill='x', pady=(8, 0))
-        self.dismiss_button = ttk.Button(actions, command=self.dismiss)
+        self.dismiss_button = DialogButton(actions, command=self.dismiss)
         self.dismiss_button.pack(side='left')
-        self.cancel_button = ttk.Button(actions, command=cancel)
+        self.cancel_button = DialogButton(actions, command=cancel)
         self.cancel_button.pack(side='right', padx=(4, 6))
-        self.approve_button = ttk.Button(actions, style='Primary.TButton', command=self.approve)
+        self.approve_button = DialogButton(actions, style='Primary.TButton', command=self.approve)
         self.localize()
         self.update_status(translate('Modelldateien werden geprüft …'))
 

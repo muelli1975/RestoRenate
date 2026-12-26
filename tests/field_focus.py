@@ -1,4 +1,4 @@
-"""Compare field focus to the platform's Clam theme, as used by TransCora."""
+"""Check the thin focus border, native fallback states and the distinct seed border."""
 from tkinter import ttk
 
 from theme import BORDER, GOLD_LIGHT
@@ -16,10 +16,19 @@ def field_focus_maps(window):
 
 def check_field_focus(gui, native_maps):
     window = gui.window
-    assert field_focus_maps(window) == native_maps
+    maps = field_focus_maps(window)
     style = ttk.Style(window)
-    for field in ('TEntry', 'Path.TEntry', 'TSpinbox', 'TCombobox', 'Prompt.Input.TMenubutton'):
-        assert all(style.lookup(field, option, ('focus',)) != GOLD_LIGHT for option in BORDER_OPTIONS), field
+    for field in FIELD_STYLES:
+        for option in BORDER_OPTIONS:
+            # Preserve the platform rules behind the application focus overrides.
+            rules = maps[field][option]
+            extra = 1 if field == 'TEntry' or option == 'bordercolor' else 0
+            assert rules[extra:] == native_maps[field][option], (field, option, rules)
+    for field in (*FIELD_STYLES, 'Path.TEntry', 'Prompt.Input.TMenubutton'):
+        assert style.lookup(field, 'bordercolor', ('focus',)) == GOLD_LIGHT, field
+        assert style.lookup(field, 'bordercolor', ('focus', 'disabled')) != GOLD_LIGHT, field
+        for option in ('lightcolor', 'darkcolor'):
+            assert style.lookup(field, option, ('focus',)) != GOLD_LIGHT, (field, option)
 
     seed_style = gui.seed_entry.cget('style')
     for option in BORDER_OPTIONS:

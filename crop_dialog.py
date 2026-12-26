@@ -1,4 +1,5 @@
 """Modal editor for non-destructive crop selections."""
+from dialog_buttons import DialogButton
 import tkinter as tk
 from tkinter import ttk
 import app_dialogs as messagebox
@@ -78,7 +79,7 @@ class CropDialog(tk.Toplevel):
         # A quarter turn takes an existing vertical correction onto the horizontal axis.
         self.side_slider = slider(2, 'Horizontale Perspektive', self.horizontal, 20, 1)
         self.side_slider.set_visible(False)
-        self.fit_button = ttk.Button(alignment_bar, text=translate('Ränder einpassen'), command=self.fit_edges)
+        self.fit_button = DialogButton(alignment_bar, text=translate('Ränder einpassen'), command=self.fit_edges)
         self.fit_button.grid(row=1, column=3)
 
         self.canvas = tk.Canvas(self, bg=APP_BG, highlightthickness=0, takefocus=True)
@@ -97,11 +98,11 @@ class CropDialog(tk.Toplevel):
         footer.pack(fill='x')
         self.dimensions = tk.StringVar(self)
         tk.Label(footer, textvariable=self.dimensions, bg=APP_BG, fg=MUTED).pack(side='left')
-        self.apply_button = ttk.Button(footer, text=translate('Übernehmen'), style='Primary.TButton',
+        self.apply_button = DialogButton(footer, text=translate('Übernehmen'), style='Primary.TButton',
                                        command=self.apply_crop)
         self.apply_button.pack(side='right')
-        ttk.Button(footer, text=translate('Abbrechen'), command=self.destroy).pack(side='right', padx=6)
-        self.reset_button = ttk.Button(footer, text=translate('Zurücksetzen'), command=self.reset_crop)
+        DialogButton(footer, text=translate('Abbrechen'), command=self.destroy).pack(side='right', padx=6)
+        self.reset_button = DialogButton(footer, text=translate('Zurücksetzen'), command=self.reset_crop)
         self.reset_button.pack(side='right')
 
         self.bind('<F1>', self.open_help)

@@ -132,7 +132,7 @@ jobs:
 
   firefox:
     name: Check the Windows artifact in Firefox
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/repair/prompt-button-1.7'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     needs: verify
     runs-on: windows-2022
     timeout-minutes: 20

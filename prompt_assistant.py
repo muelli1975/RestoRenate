@@ -1,4 +1,5 @@
 """Dark Tk editor for a single local image-editing prompt."""
+from dialog_buttons import DialogButton
 import download_view
 from contextlib import nullcontext
 from pathlib import Path
@@ -96,11 +97,11 @@ class PromptAssistant(tk.Toplevel):
             row=4, column=0, sticky='ew', padx=12)
         actions = tk.Frame(self, bg=PANEL_BG)
         actions.grid(row=5, column=0, sticky='e', padx=12, pady=(4, 12))
-        self.send = ttk.Button(actions, text=tr('Senden'), command=self.submit)
+        self.send = DialogButton(actions, text=tr('Senden'), command=self.submit)
         self.send.pack(side='left', padx=3)
-        self.apply = ttk.Button(actions, text=tr('Prompt übernehmen'), command=self.accept)
+        self.apply = DialogButton(actions, text=tr('Prompt übernehmen'), command=self.accept)
         self.apply.pack(side='left', padx=3)
-        ttk.Button(actions, text=tr('Schließen'), command=self.close).pack(side='left', padx=3)
+        DialogButton(actions, text=tr('Schließen'), command=self.close).pack(side='left', padx=3)
         self.bind('<Escape>', lambda e: self.close())
         # Measure the widest built-in name with the active language, font and display scale.
         self.update_idletasks()

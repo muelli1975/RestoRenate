@@ -18,6 +18,7 @@ from portable_paths import CODE
 from assistant_backend import AssistantPreload
 from preload_models import PreloadDialog
 from methods import DEFAULT_METHOD, UPSCALING
+from theme import BORDER, GOLD, GOLD_LIGHT
 
 
 def finish(ui, dialog):
@@ -210,8 +211,18 @@ with TemporaryDirectory() as temp, patch.object(app, 'SETTINGS', Path(temp) / 's
             check_assistant_preloads(ui, Path(temp) / language, language)
             ui.method.set(app.translate(app.METHODS[DEFAULT_METHOD]))
             ui.choose_method()
+            style = ttk.Style(win)
+            role = ui.prompt_button.cget('style')
+            assert style.lookup(role, 'bordercolor') == BORDER
+            assert style.lookup(role, 'bordercolor', ('active',)) == GOLD
+            assert style.lookup(role, 'bordercolor', ('focus',)) == GOLD_LIGHT
+            assert style.lookup(role, 'bordercolor', ('focus', 'active')) == GOLD
+            assert style.lookup(role, 'arrowcolor', ('disabled',)) == GOLD_LIGHT
             menu = ui.prompt_menu.root
             ui.refresh_prompt_menu()
+            for index in range(menu.index('end') + 1):
+                if menu.type(index) == 'radiobutton':
+                    assert str(menu.entrycget(index, 'selectcolor')) == app.GOLD_LIGHT
             built_in = 'Restaurieren und kolorieren 1'
             menu.invoke(app.translate(built_in))
             win.update()
