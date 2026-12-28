@@ -1,5 +1,6 @@
 """Transient LUT preview and output controls for the comparison pane."""
 from dialog_buttons import DialogButton
+from titlebar import bind_dialog_caption
 from portable_paths import ROOT
 from model_hints import pointer_work_area
 import tkinter as tk
@@ -468,6 +469,7 @@ class GuidePanels(tk.Frame):
 def controls_dialog(parent):
     dialog = tk.Toplevel(parent)
     dialog.withdraw()
+    bind_dialog_caption(dialog)
     dialog.attributes('-alpha', 0)
     dialog.transient(parent)
     if dialog.tk.call('tk', 'windowingsystem') == 'win32':

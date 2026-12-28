@@ -1,6 +1,7 @@
 """Dark Tk editor for a single local image-editing prompt."""
 from dialog_buttons import DialogButton
 import download_view
+from titlebar import bind_dialog_caption
 from contextlib import nullcontext
 from pathlib import Path
 from queue import Empty, Queue
@@ -44,6 +45,7 @@ class PromptAssistant(tk.Toplevel):
     def __init__(self, app, *, has_cuda):
         super().__init__(app.window, bg=PANEL_BG)
         self.withdraw()
+        bind_dialog_caption(self)
         self.app = app
         self.title(tr('Prompt-Assistenz'))
         self.transient(app.window)
