@@ -768,8 +768,12 @@ class Application:
         footer.pack(side='bottom', before=body, fill='x', padx=14, pady=(3, 3) if self.compact_window else (9, 8))
         job_info = tk.Frame(footer, bg=PANEL)
         job_info.pack(fill='x')
-        self.labelled(ttk.Button, job_info, 'F1 · Bedienhilfe', command=lambda: open_controls(self),
-                      style='Input.TButton').pack(side='left', padx=(0, 9))
+        help_slot = tk.Frame(job_info, bg=PANEL)
+        help_slot.pack(side='left', padx=(0, 9))
+        help_slot.columnconfigure(0, minsize=112)
+        help_slot.rowconfigure(0, minsize=28)
+        self.labelled(ttk.Button, help_slot, 'F1 · Bedienhilfe', command=lambda: open_controls(self),
+                      style='Input.TButton').grid(row=0, column=0, sticky='nsew')
         tk.Label(job_info, textvariable=self.elapsed, fg=MUTED, bg=PANEL, anchor='e').pack(side='right')
         tk.Label(job_info, textvariable=self.device, fg=MUTED, bg=PANEL).pack(side='right', padx=(10, 13))
         tk.Label(job_info, textvariable=self.status, fg=INK, bg=PANEL, anchor='w').pack(
