@@ -1,5 +1,6 @@
 """Portable desktop front end for RestoRenate."""
 from __future__ import annotations
+import ui_standard as ui
 from dialog_buttons import DialogButton
 
 import download_view
@@ -290,6 +291,7 @@ class ResetSettingsDialog(simpledialog.Dialog):
 class Application:
     def __init__(self, window):
         self.window = window
+        ui.install(window)
         sample = ROOT / 'test' / '1898_Houdini_Harry.jpg'
         show_sample = not SETTINGS.exists() and sample.is_file()
         self.assistant = None
@@ -669,6 +671,7 @@ class Application:
         buttons = tk.Frame(left, bg=PANEL)
         buttons.grid(row=16, column=0, sticky='ew', pady=(5, 0))
         self.start_button = ttk.Button(buttons, text='Start', command=self.start_clicked, style='Input.Primary.TButton')
+        ui.action(self.start_button, "start")
         self.start_button.pack(side='left', fill='x', expand=True, padx=(0, 6))
         self.stop_button = ttk.Button(buttons, text=self.stop_label(), command=self.stop, state='disabled',
                                       style='Input.TButton')
@@ -2252,6 +2255,7 @@ class Application:
         self.update_microsoft_colorization()
         self.upscale_options.configure(state='disabled' if value or self.size_choice() == NO_RESCALE else 'normal')
         self.format_widget.configure(state='disabled' if value else 'readonly')
+        ui.action(self.start_button, "danger" if value else "start")
         self.start_button.configure(
             text=translate('Abbrechen') if value else 'Start',
             state='disabled' if (self.cancelled.is_set() if value else self.preload_installing) else 'normal',
