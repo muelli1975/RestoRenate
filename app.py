@@ -302,6 +302,10 @@ class Application:
         self.compact_window = min(window.maxsize()[1], window.winfo_screenheight()) < 860
         self.minimum_size_job = None
         self.window.minsize(MIN_WINDOW_WIDTH, 720)
+        self.work_limit = ui.fit_window(window, START_WINDOW_WIDTH, START_WINDOW_HEIGHT,
+                                        (MIN_WINDOW_WIDTH, 720))
+        if self.work_limit and self.work_limit[1] < START_WINDOW_HEIGHT:
+            self.compact_window = True
         self.window.configure(bg=BG)
         self.window.protocol('WM_DELETE_WINDOW', self.close)
         install_tk_titlebars(window)
@@ -481,6 +485,11 @@ class Application:
         size_width = 28 + max(measure_sizes(SIZE_CHOICES),
                               measure_sizes(CUSTOM_SIZES) + size_font.measure('000000') + 15)
         settings_width = max(374, 2 * panel_inset + model_width + size_width)
+        # Only the short-screen fallback needs a scroll gutter. Reserve it
+        # before showing the window, including when a shorter model fits.
+        short = self.work_limit and self.work_limit[1] < 720
+        if short:
+            settings_width += 20
         self.preview_width_offset = settings_width + panel_gap + 2 * (body_padding + preview_padding)
         body = tk.Frame(self.window, bg=BG, padx=body_padding)
         body.pack(fill='both', expand=True)
@@ -489,8 +498,52 @@ class Application:
         settings_slot = tk.Frame(body, bg=PANEL, width=settings_width)
         settings_slot.grid(row=0, column=0, sticky='ns', padx=(0, panel_gap))
         settings_slot.pack_propagate(False)
-        left = self.settings_panel = tk.Frame(settings_slot, bg=PANEL, padx=panel_inset, pady=4 if self.compact_window else 10)
-        left.pack(fill='both', expand=True)
+        parent = settings_slot
+        if short:
+            actions = tk.Frame(settings_slot, bg=PANEL, padx=panel_inset, pady=4)
+            actions.pack(side='bottom', fill='x')
+            actions.columnconfigure(0, weight=1)
+            for edge in ('top', 'bottom'):
+                tk.Frame(settings_slot, height=1, bg=BORDER).pack(side=edge, fill='x', padx=panel_inset)
+            canvas = tk.Canvas(settings_slot, bg=PANEL, highlightthickness=0, bd=0, height=1, width=1)
+            bar = ttk.Scrollbar(settings_slot, command=canvas.yview)
+            canvas.configure(yscrollcommand=bar.set)
+            canvas.pack(side='left', fill='both', expand=True)
+            parent = canvas
+        left = self.settings_panel = tk.Frame(parent, bg=PANEL, padx=panel_inset, pady=4 if self.compact_window else 10)
+        if short:
+            item = canvas.create_window(0, 0, window=left, anchor='nw')
+
+            def fit_form(_event):
+                extent = max(canvas.winfo_height(), left.winfo_reqheight())
+                if extent > canvas.winfo_height():
+                    if not bar.winfo_manager():
+                        bar.pack(side='right', fill='y', before=canvas)
+                elif bar.winfo_manager():
+                    bar.pack_forget()
+                    canvas.yview_moveto(0)
+                canvas.itemconfigure(item, width=canvas.winfo_width(), height=extent)
+                canvas.configure(scrollregion=(0, 0, canvas.winfo_width(), extent))
+
+            def scroll_form(event):
+                if str(event.widget).startswith(str(left)) and event.widget.winfo_class() != 'Text':
+                    canvas.yview_scroll(-1 if event.delta > 0 else 1, 'units')
+
+            def reveal(event):
+                w = event.widget
+                if not str(w).startswith(str(left) + '.'):
+                    return
+                top = w.winfo_rooty() - canvas.winfo_rooty()
+                bottom = top + w.winfo_height() - canvas.winfo_height()
+                if top < 0 or bottom > 0:
+                    canvas.yview_moveto(canvas.yview()[0] + (top if top < 0 else bottom) / max(1, left.winfo_height()))
+
+            left.bind('<Configure>', fit_form, add='+')
+            canvas.bind('<Configure>', fit_form, add='+')
+            self.window.bind('<MouseWheel>', scroll_form, add='+')
+            self.window.bind('<FocusIn>', reveal, add='+')
+        else:
+            left.pack(fill='both', expand=True)
         left.grid_columnconfigure(0, weight=1)
         left.grid_rowconfigure(11, weight=1)
 
@@ -668,8 +721,8 @@ class Application:
         self.png_seed_button = self.labelled(ttk.Button, self.seed_actions, 'Aus PNG übernehmen …',
                                             command=self.import_seed, style='Input.TButton')
         self.png_seed_button.pack(side='left', padx=(6, 0))
-        buttons = tk.Frame(left, bg=PANEL)
-        buttons.grid(row=16, column=0, sticky='ew', pady=(5, 0))
+        buttons = tk.Frame(actions if short else left, bg=PANEL)
+        buttons.grid(row=0 if short else 16, column=0, sticky='ew', pady=(5, 0))
         self.start_button = ttk.Button(buttons, text='Start', command=self.start_clicked, style='Input.Primary.TButton')
         ui.action(self.start_button, "start")
         self.start_button.pack(side='left', fill='x', expand=True, padx=(0, 6))
@@ -712,7 +765,7 @@ class Application:
 
         footer = self.footer = tk.Frame(self.window, bg=PANEL, padx=12,
                                         pady=3 if self.compact_window else 7)
-        footer.pack(fill='x', padx=14, pady=(3, 3) if self.compact_window else (9, 8))
+        footer.pack(side='bottom', before=body, fill='x', padx=14, pady=(3, 3) if self.compact_window else (9, 8))
         job_info = tk.Frame(footer, bg=PANEL)
         job_info.pack(fill='x')
         self.labelled(ttk.Button, job_info, 'F1 · Bedienhilfe', command=lambda: open_controls(self),
@@ -748,6 +801,9 @@ class Application:
                              self.browse_controls, self.preview_tools))
         width = max(MIN_WINDOW_WIDTH, self.preview_width_offset + preview_width)
         height = max(720, content_height + footer_gap)
+        if self.work_limit:
+            width = min(width, self.work_limit[0])
+            height = min(height, self.work_limit[1])
         if (width, height) != self.window.minsize():
             self.window.minsize(width, height)
 
