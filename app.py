@@ -778,7 +778,7 @@ class Application:
         help_slot = tk.Frame(job_info, bg=PANEL)
         help_slot.pack(side='left', padx=(0, 9))
         help_slot.columnconfigure(0, minsize=px(112))
-        help_slot.rowconfigure(0, minsize=28)
+        help_slot.rowconfigure(0, minsize=px(28))
         self.labelled(ttk.Button, help_slot, 'F1 · Bedienhilfe', command=lambda: open_controls(self),
                       style='Input.TButton').grid(row=0, column=0, sticky='nsew')
         tk.Label(job_info, textvariable=self.elapsed, fg=MUTED, bg=PANEL, anchor='e').pack(side='right')
