@@ -1,6 +1,7 @@
 """Stereo-Tools colors and TransCora widget states for the photo app."""
 import tkinter as tk
 from tkinter import ttk
+import ui_standard
 
 import customtkinter as ctk
 
@@ -96,7 +97,7 @@ def apply_theme(window):
     # Match Dreamhild's Prompt button without changing the other menu buttons.
     style.map('Prompt.Input.TMenubutton',
               bordercolor=[('focus', '!disabled', '!active', GOLD_LIGHT), ('active', GOLD)],
-              arrowcolor=[('disabled', GOLD_LIGHT)])
+              arrowcolor=[('disabled', DISABLED)])
     style.configure('Method.Input.TMenubutton', background=PANEL_BG, anchor='w', padding=(5, 1, 5, 2))
     style.configure('TEntry', fieldbackground=SECONDARY_BG, foreground=TEXT, insertcolor=TEXT)
     style.map('TEntry', fieldbackground=[('disabled', SECONDARY_BG), ('readonly', SECONDARY_BG)],
@@ -125,8 +126,7 @@ def apply_theme(window):
             yield ('Menubutton.label' if name.endswith('textarea') else name), options
     style.layout('Target.TCombobox', list(menu_layout(style.layout('TCombobox'))))
     style.configure('Target.TCombobox', anchor='w', font='TkTextFont')
-    style.configure('TScrollbar', background=BORDER, troughcolor=SECONDARY_BG, arrowcolor=MUTED)
-    style.map('TScrollbar', background=[('active', HOVER_BG)])
+    ui_standard.control_colors(style, numbers=True)
     window.option_add('*TCombobox*Listbox.background', SECONDARY_BG)
     window.option_add('*TCombobox*Listbox.foreground', TEXT)
     window.option_add('*TCombobox*Listbox.selectBackground', HOVER_BG)

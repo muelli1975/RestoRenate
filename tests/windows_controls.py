@@ -157,10 +157,10 @@ try:
     popup = str(window.tk.call('ttk::combobox::PopdownWindow', str(gui.size_widget)))
     assert window.tk.call(popup + '.f.sb', 'cget', '-style') == ''
     style = ttk.Style(window)
-    assert style.lookup('Vertical.TScrollbar', 'background') == app.BORDER
+    assert style.lookup('Vertical.TScrollbar', 'background') == '#555555'
     assert style.lookup('Vertical.TScrollbar', 'troughcolor') == app.SECONDARY_BG
     assert style.lookup('Vertical.TScrollbar', 'arrowcolor') == app.MUTED
-    assert style.lookup('Vertical.TScrollbar', 'background', ('active',)) == app.HOVER_BG
+    assert style.lookup('Vertical.TScrollbar', 'background', ('active',)) == '#737373'
     check_field_focus(gui, native_focus)
     check_stop_after_result(gui)
     check_closed_upscaler(gui)

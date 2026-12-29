@@ -526,7 +526,7 @@ class Application:
 
             def scroll_form(event):
                 if str(event.widget).startswith(str(left)) and event.widget.winfo_class() != 'Text':
-                    canvas.yview_scroll(-1 if event.delta > 0 else 1, 'units')
+                    canvas.yview_scroll(-1 if event.num == 4 or event.delta > 0 else 1, 'units')
 
             def reveal(event):
                 w = event.widget
@@ -540,6 +540,9 @@ class Application:
             left.bind('<Configure>', fit_form, add='+')
             canvas.bind('<Configure>', fit_form, add='+')
             self.window.bind('<MouseWheel>', scroll_form, add='+')
+            if self.window.tk.call("tk", "windowingsystem") == "x11":
+                for seq in ("<Button-4>", "<Button-5>"):
+                    self.window.bind(seq, lambda e: scroll_form(e) if isinstance(e.widget, ttk.Spinbox) else None, add="+")
             self.window.bind('<FocusIn>', reveal, add='+')
         else:
             left.pack(fill='both', expand=True)

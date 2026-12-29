@@ -217,7 +217,7 @@ with TemporaryDirectory() as temp, patch.object(app, 'SETTINGS', Path(temp) / 's
             assert style.lookup(role, 'bordercolor', ('active',)) == GOLD
             assert style.lookup(role, 'bordercolor', ('focus',)) == GOLD_LIGHT
             assert style.lookup(role, 'bordercolor', ('focus', 'active')) == GOLD
-            assert style.lookup(role, 'arrowcolor', ('disabled',)) == GOLD_LIGHT
+            assert style.lookup(role, 'arrowcolor', ('disabled',)) == app.DISABLED
             menu = ui.prompt_menu.root
             ui.refresh_prompt_menu()
             for index in range(menu.index('end') + 1):
