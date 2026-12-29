@@ -427,7 +427,7 @@ class Application:
 
     def build(self):
         apply_theme(self.window)
-        header = tk.Frame(self.window, bg=BG, padx=18, pady=5 if self.compact_window else 10)
+        header = tk.Frame(self.window, bg=BG, padx=18, pady=2 if self.compact_window else 4)
         header.pack(fill='x')
         self.header = header
         header.columnconfigure(1, weight=1)
@@ -435,12 +435,13 @@ class Application:
         self.brand.grid(row=0, column=0, sticky='w')
         self.header_controls = tk.Frame(header, bg=BG)
         self.header_controls.grid(row=0, column=2, sticky='e')
-        self.brand_title = tk.Label(self.brand, text=APP_NAME, bg=BG, fg=GOLD_LIGHT, font=('Segoe UI', 18, 'bold'))
-        self.brand_title.pack(side='left')
+        self.brand_title = tk.Label(self.brand, text=APP_NAME, bg=BG, fg=GOLD_LIGHT, font=ui.heading_font(self.window), pady=0)
+        self.brand_title.pack(anchor='w')
         self.brand_subtitle = self.labelled(
-            tk.Label, self.brand, 'Bildrestaurierung und -bearbeitung', bg=BG, fg=MUTED, padx=12,
+            tk.Label, self.brand, 'Bildrestaurierung und -bearbeitung', bg=BG, fg=MUTED,
+            font=ui.heading_font(self.window, subtitle=True), pady=0,
         )
-        self.brand_subtitle.pack(side='left', pady=(6, 0))
+        self.brand_subtitle.pack(anchor='w')
         menu_colors = dict(tearoff=False, background=SECONDARY_BG, foreground=INK,
                            activebackground=HOVER_BG, activeforeground=INK, disabledforeground=DISABLED)
         self.language_button = ttk.Menubutton(self.header_controls, text=LANGUAGE_LABELS[self.language])
@@ -464,8 +465,6 @@ class Application:
                                          command=self.choose_compute)
         self.compute_button.configure(menu=compute_menu)
         self.compute_button.pack(side='right', padx=(0, 4))
-        header.bind('<Configure>', self.fit_header)
-        self.header_controls.bind('<Configure>', self.fit_header)
         self.controls.extend((self.language_button, self.processing_button, self.compute_button))
         self.refresh_processing_menu()
 
@@ -814,17 +813,6 @@ class Application:
     def wrap_prompt_name(self, event):
         if self.preset_caption.winfo_pixels(self.preset_caption['wraplength']) != event.width:
             self.preset_caption.configure(wraplength=event.width)
-
-    def fit_header(self, _event=None):
-        available = self.header.winfo_width() - 2 * self.header.winfo_pixels(self.header['padx'])
-        title = self.brand_title.winfo_reqwidth()
-        subtitle = self.brand_subtitle.winfo_reqwidth()
-        controls = self.header_controls.winfo_reqwidth()
-        stacked_brand = available < title + subtitle + controls
-        side = 'top' if stacked_brand else 'left'
-        if self.brand_subtitle.pack_info()['side'] != side:
-            self.brand_title.pack_configure(side=side, anchor='w')
-            self.brand_subtitle.pack_configure(side=side, anchor='w', pady=(0 if stacked_brand else 6, 0))
 
     def fit_compare_headings(self, _event=None):
         measure = self.result_caption.font.measure
