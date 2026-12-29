@@ -1,5 +1,6 @@
 """Dark Tk editor for a single local image-editing prompt."""
 from dialog_buttons import DialogButton
+from windows_dpi import pixels
 import download_view
 from titlebar import bind_dialog_caption
 from contextlib import nullcontext
@@ -107,9 +108,10 @@ class PromptAssistant(tk.Toplevel):
         self.bind('<Escape>', lambda e: self.close())
         # Measure the widest built-in name with the active language, font and display scale.
         self.update_idletasks()
-        self.minsize(max(475, top.winfo_reqwidth() + 24), 355)
+        px = pixels(self)
+        self.minsize(max(px(475), top.winfo_reqwidth() + 24), px(355))
         self.model_label.set(self.model_names()[self.key])
-        self.geometry('600x450')
+        self.geometry(f'{px(600)}x{px(450)}')
         self.deiconify()
         self.brief.focus_set()
 

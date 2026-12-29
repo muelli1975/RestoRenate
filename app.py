@@ -1,6 +1,7 @@
 """Portable desktop front end for RestoRenate."""
 from __future__ import annotations
 import ui_standard as ui
+import windows_dpi
 from dialog_buttons import DialogButton
 
 import download_view
@@ -291,6 +292,8 @@ class ResetSettingsDialog(simpledialog.Dialog):
 class Application:
     def __init__(self, window):
         self.window = window
+        windows_dpi.sync_dpi(window)
+        self.px = px = windows_dpi.pixels(window)
         ui.install(window)
         sample = ROOT / 'test' / '1898_Houdini_Harry.jpg'
         show_sample = not SETTINGS.exists() and sample.is_file()
@@ -298,13 +301,13 @@ class Application:
         self.config = read_settings()
         self.language = configure_language(self.config.get('language'))
         self.window.title(f'{APP_NAME} – {APP_VERSION}')
-        self.window.geometry(f'{START_WINDOW_WIDTH}x{START_WINDOW_HEIGHT}')
-        self.compact_window = min(window.maxsize()[1], window.winfo_screenheight()) < 860
+        self.window.geometry(f'{px(START_WINDOW_WIDTH)}x{px(START_WINDOW_HEIGHT)}')
+        self.compact_window = min(window.maxsize()[1], window.winfo_screenheight()) < px(860)
         self.minimum_size_job = None
-        self.window.minsize(MIN_WINDOW_WIDTH, 720)
-        self.work_limit = ui.fit_window(window, START_WINDOW_WIDTH, START_WINDOW_HEIGHT,
-                                        (MIN_WINDOW_WIDTH, 720))
-        if self.work_limit and self.work_limit[1] < START_WINDOW_HEIGHT:
+        self.window.minsize(px(MIN_WINDOW_WIDTH), px(720))
+        self.work_limit = ui.fit_window(window, px(START_WINDOW_WIDTH), px(START_WINDOW_HEIGHT),
+                                        (px(MIN_WINDOW_WIDTH), px(720)))
+        if self.work_limit and self.work_limit[1] < px(START_WINDOW_HEIGHT):
             self.compact_window = True
         self.window.configure(bg=BG)
         self.window.protocol('WM_DELETE_WINDOW', self.close)
@@ -427,6 +430,8 @@ class Application:
 
     def build(self):
         apply_theme(self.window)
+        windows_dpi.scale_controls(self.window)
+        px = self.px
         header = tk.Frame(self.window, bg=BG, padx=18, pady=2 if self.compact_window else 4)
         header.pack(fill='x')
         self.header = header
@@ -472,7 +477,7 @@ class Application:
         panel_inset, field_gap = 12, 5
         style_font = ttk.Style(self.window).lookup('Input.TMenubutton', 'font') or 'TkDefaultFont'
         menu_font = font.Font(root=self.window, font=style_font)
-        model_width = max(menu_font.measure(name) for name in UPSCALERS) + 28 + field_gap
+        model_width = max(menu_font.measure(name) for name in UPSCALERS) + px(28) + field_gap
         size_style_font = ttk.Style(self.window).lookup('TCombobox', 'font') or 'TkDefaultFont'
         size_font = font.Font(root=self.window, font=size_style_font)
 
@@ -481,14 +486,14 @@ class Application:
                        for label in (choice, ENGLISH.get(choice, choice)))
 
         # Reserve space for both languages and for the numeric field in custom sizes.
-        size_width = 28 + max(measure_sizes(SIZE_CHOICES),
-                              measure_sizes(CUSTOM_SIZES) + size_font.measure('000000') + 15)
-        settings_width = max(374, 2 * panel_inset + model_width + size_width)
+        size_width = px(28) + max(measure_sizes(SIZE_CHOICES),
+                              measure_sizes(CUSTOM_SIZES) + size_font.measure('000000') + px(15))
+        settings_width = max(px(374), 2 * panel_inset + model_width + size_width)
         # Only the short-screen fallback needs a scroll gutter. Reserve it
         # before showing the window, including when a shorter model fits.
-        short = self.work_limit and self.work_limit[1] < 720
+        short = self.work_limit and self.work_limit[1] < px(720)
         if short:
-            settings_width += 20
+            settings_width += px(20)
         self.preview_width_offset = settings_width + panel_gap + 2 * (body_padding + preview_padding)
         body = tk.Frame(self.window, bg=BG, padx=body_padding)
         body.pack(fill='both', expand=True)
@@ -627,7 +632,7 @@ class Application:
         self.side_entry.bind('<Return>', self.scaling_changed)
         self.controls.append(self.side_entry)
         tk.Label(left, textvariable=self.dimensions, bg=PANEL, fg=MUTED, anchor='w',
-                 justify='left', wraplength=336).grid(row=7, column=0, sticky='ew', pady=(2, 0))
+                 justify='left', wraplength=px(336)).grid(row=7, column=0, sticky='ew', pady=(2, 0))
         label('Verfahren', 8)
         self.preload_button = ttk.Button(left, text=translate('Modelle vorab laden …'),
                                          command=self.preload_clicked, style='Input.TButton')
@@ -654,7 +659,7 @@ class Application:
                                               command=self.open_assistant, style='Input.TButton', width=-1)
         self.assistant_button.grid(row=0, column=1, sticky='e')
         self.preset_caption = tk.Label(self.prompt_header, textvariable=self.preset, bg=PANEL, fg=GOLD_LIGHT,
-                                       anchor='w', justify='left', width=1, wraplength=300, padx=0, pady=0,
+                                       anchor='w', justify='left', width=1, wraplength=px(300), padx=0, pady=0,
                                        borderwidth=0, highlightthickness=0)
         self.preset_caption.grid(row=1, column=0, columnspan=2, sticky='ew', pady=(5, 4))
         self.preset_caption.bind('<Configure>', self.wrap_prompt_name)
@@ -772,7 +777,7 @@ class Application:
         job_info.pack(fill='x')
         help_slot = tk.Frame(job_info, bg=PANEL)
         help_slot.pack(side='left', padx=(0, 9))
-        help_slot.columnconfigure(0, minsize=112)
+        help_slot.columnconfigure(0, minsize=px(112))
         help_slot.rowconfigure(0, minsize=28)
         self.labelled(ttk.Button, help_slot, 'F1 · Bedienhilfe', command=lambda: open_controls(self),
                       style='Input.TButton').grid(row=0, column=0, sticky='nsew')
@@ -805,8 +810,8 @@ class Application:
         preview_width = max(part.winfo_reqwidth() for part in
                             (self.look_controls.settings, self.look_controls.save_button,
                              self.browse_controls, self.preview_tools))
-        width = max(MIN_WINDOW_WIDTH, self.preview_width_offset + preview_width)
-        height = max(720, content_height + footer_gap)
+        width = max(self.px(MIN_WINDOW_WIDTH), self.preview_width_offset + preview_width)
+        height = max(self.px(720), content_height + footer_gap)
         if self.work_limit:
             width = min(width, self.work_limit[0])
             height = min(height, self.work_limit[1])
@@ -2773,6 +2778,7 @@ class Application:
 
 
 def create_window():
+    windows_dpi.enable_dpi()
     window = tk.Tk()
     if sys.platform.startswith("linux"):
         window.withdraw()
