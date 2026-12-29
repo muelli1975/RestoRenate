@@ -1,0 +1,255 @@
+name: RestoRenate 1.8 · Linux and macOS package tests
+'on':
+  push:
+    branches:
+    - development/1.8
+    paths:
+    - .github/workflows/unix-test.yml
+permissions:
+  contents: read
+  actions: read
+env:
+  OPENBLAS_NUM_THREADS: '1'
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        ref: 131970feca5287f77796234cff865857dc885c63
+        persist-credentials: false
+    - name: Install the virtual display used by CI
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y xvfb xauth
+    - name: Build a clean package
+      shell: bash
+      run: |
+        set -euo pipefail
+        root='package/RestoRenate'
+        mkdir dist
+        bash scripts/package_unix.sh "$root"
+        tar -C package -czf dist/RestoRenate_1.8_Linux_x64.tar.gz RestoRenate
+        (cd dist && sha256sum RestoRenate_1.8_Linux_x64.tar.gz > SHA256SUMS.txt)
+    - name: Collect the exact archive and record its checksum
+      shell: bash
+      run: |
+        set -euo pipefail
+        shopt -s nullglob
+        packages=(dist/RestoRenate_1.8_*.tar.gz dist/RestoRenate_1.8_*.zip)
+        test "${#packages[@]}" -eq 1
+        archive="${packages[0]}"
+        test -s "$archive"
+        mkdir unix-test
+        ln "$archive" unix-test/
+        git rev-parse HEAD > unix-test/SOURCE.txt
+        (cd unix-test && shasum -a 256 "$(basename "$archive")" > SHA256SUMS.txt)
+        case "$RUNNER_OS-$RUNNER_ARCH" in
+          Linux-X64) target=linux ;;
+          macOS-ARM64) target=arm ;;
+          macOS-X64) target=intel ;;
+          *) exit 1 ;;
+        esac
+        echo "target=$target" >> "$GITHUB_OUTPUT"
+      id: package
+    - uses: actions/upload-artifact@v4
+      with:
+        name: RestoRenate-1.8-${{ runner.os }}-${{ runner.arch }}-Test
+        path: unix-test/
+        retention-days: 14
+        if-no-files-found: error
+        compression-level: 0
+    - name: Stage only the test archive
+      uses: muelli1975/StereoFine/.github/actions/release-desktop@036a8de4efd77908fcf70d3ac021e97b9c765d59
+      id: stage
+      with:
+        mode: stage
+        app: RestoRenate
+        packages: unix-test
+        roots: unix-test
+    - name: Clear staging links before unpacking
+      shell: bash
+      run: rm -r unix-test
+    - name: Observe first launch and restart on the native desktop
+      uses: muelli1975/StereoFine/.github/actions/release-desktop@036a8de4efd77908fcf70d3ac021e97b9c765d59
+      with:
+        mode: native
+        app: RestoRenate
+        target: ${{ steps.package.outputs.target }}
+        sha256: ${{ steps.stage.outputs.sha256 }}
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: RestoRenate-1.8-${{ runner.os }}-${{ runner.arch }}-Desktop
+        path: desktop-evidence/
+        retention-days: 14
+        if-no-files-found: warn
+    - name: Run the extracted package on Ubuntu
+      shell: bash
+      run: |
+        set -euo pipefail
+        mkdir fresh
+        tar -C fresh -xzf dist/RestoRenate_1.8_Linux_x64.tar.gz
+        mv fresh/RestoRenate "fresh/RestoRenate portable"
+        root="$PWD/fresh/RestoRenate portable"
+        xvfb-run -a bash -e -c '
+          "$1/Start.sh" &
+          app=$!
+          trap "kill $app 2>/dev/null || true" EXIT
+          for _ in $(seq 1 180); do
+            if ! kill -0 "$app" 2>/dev/null; then wait "$app"; exit 1; fi
+            if [[ -f "$1/logs/application.lock" ]]; then break; fi
+            sleep 1
+          done
+          test -f "$1/logs/application.lock"
+          sleep 2
+          kill -0 "$app"
+        ' _ "$root"
+        xvfb-run -a "$root/runtime/python/bin/python3.12" tests/comparison_drag.py "$root"
+        xvfb-run -a "$root/runtime/python/bin/python3.12" tests/lut_controls.py "$root"
+        xvfb-run -a "$root/runtime/python/bin/python3.12" tests/edit_models.py "$root"
+        xvfb-run -a "$root/runtime/python/bin/python3.12" tests/unix_smoke.py "$root"
+        "$root/runtime/python/bin/python3.12" tests/test_import_profiles.py --package "$root"
+        "$root/runtime/python/bin/python3.12" tests/export_formats.py "$root"
+    - name: Test the packaged prompt assistant and a live revision
+      shell: bash
+      run: |
+        set -euo pipefail
+        root="$PWD/fresh/RestoRenate portable"
+        python="$root/runtime/python/bin/python3.12"
+        xvfb-run -a "$python" tests/assistant_native_fields.py "$root"
+        "$python" tests/assistant_inference.py qwen "$root"
+    - name: Verify that an initialized package can be moved
+      shell: bash
+      run: |
+        set -euo pipefail
+        mv "fresh/RestoRenate portable" "fresh/RestoRenate moved"
+        root="$PWD/fresh/RestoRenate moved"
+        "$root/runtime/python/bin/python3.12" -I -c 'import tkinter, onnxruntime'
+        "$root/backend/linux-cpu/venv/bin/python" -I -c 'from pathlib import Path; import sys, torch; assert Path(sys.base_prefix) == Path(sys.argv[1]) / "runtime/python"' "$root"
+    - name: Print runtime diagnostics
+      if: failure()
+      run: tail -n 50 fresh/RestoRenate*/logs/*.log || true
+    if: contains(github.event.head_commit.message, '[unix-test]')
+  macos:
+    runs-on: macos-15
+    timeout-minutes: 75
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        ref: 131970feca5287f77796234cff865857dc885c63
+        persist-credentials: false
+    - name: Set the development version in the temporary macOS bundle template
+      shell: bash
+      run: |-
+        plutil -replace CFBundleShortVersionString -string 1.8 scripts/macos/Info.plist
+        plutil -replace CFBundleVersion -string 1.8 scripts/macos/Info.plist
+      if: runner.os == 'macOS'
+    - name: Build a clean package
+      shell: bash
+      run: |
+        set -euo pipefail
+        root='package/RestoRenate'
+        mkdir dist
+        bash scripts/package_unix.sh "$root"
+        ditto -c -k --keepParent "$root" dist/RestoRenate_1.8_macOS_AppleSilicon.zip
+        (cd dist && shasum -a 256 RestoRenate_1.8_macOS_AppleSilicon.zip > SHA256SUMS.txt)
+    - name: Collect the exact archive and record its checksum
+      shell: bash
+      run: |
+        set -euo pipefail
+        shopt -s nullglob
+        packages=(dist/RestoRenate_1.8_*.tar.gz dist/RestoRenate_1.8_*.zip)
+        test "${#packages[@]}" -eq 1
+        archive="${packages[0]}"
+        test -s "$archive"
+        mkdir unix-test
+        ln "$archive" unix-test/
+        git rev-parse HEAD > unix-test/SOURCE.txt
+        (cd unix-test && shasum -a 256 "$(basename "$archive")" > SHA256SUMS.txt)
+        case "$RUNNER_OS-$RUNNER_ARCH" in
+          Linux-X64) target=linux ;;
+          macOS-ARM64) target=arm ;;
+          macOS-X64) target=intel ;;
+          *) exit 1 ;;
+        esac
+        echo "target=$target" >> "$GITHUB_OUTPUT"
+      id: package
+    - uses: actions/upload-artifact@v4
+      with:
+        name: RestoRenate-1.8-${{ runner.os }}-${{ runner.arch }}-Test
+        path: unix-test/
+        retention-days: 14
+        if-no-files-found: error
+        compression-level: 0
+    - name: Stage only the test archive
+      uses: muelli1975/StereoFine/.github/actions/release-desktop@036a8de4efd77908fcf70d3ac021e97b9c765d59
+      id: stage
+      with:
+        mode: stage
+        app: RestoRenate
+        packages: unix-test
+        roots: unix-test
+    - name: Clear staging links before unpacking
+      shell: bash
+      run: rm -r unix-test
+    - name: Observe first launch and restart on the native desktop
+      uses: muelli1975/StereoFine/.github/actions/release-desktop@036a8de4efd77908fcf70d3ac021e97b9c765d59
+      with:
+        mode: native
+        app: RestoRenate
+        target: ${{ steps.package.outputs.target }}
+        sha256: ${{ steps.stage.outputs.sha256 }}
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: RestoRenate-1.8-${{ runner.os }}-${{ runner.arch }}-Desktop
+        path: desktop-evidence/
+        retention-days: 14
+        if-no-files-found: warn
+    - name: Run the extracted package on Apple Silicon
+      shell: bash
+      run: |
+        set -euo pipefail
+        ditto -x -k dist/RestoRenate_1.8_macOS_AppleSilicon.zip fresh
+        mv fresh/RestoRenate "fresh/RestoRenate portable"
+        root="$PWD/fresh/RestoRenate portable"
+        codesign --verify --strict "$root/RestoRenate.app"
+        "$root/RestoRenate.app/Contents/MacOS/RestoRenate" &
+        app=$!
+        trap 'kill "$app" 2>/dev/null || true; cat "$root/logs/application.log" 2>/dev/null || true' EXIT
+        for _ in $(seq 1 180); do
+          if ! kill -0 "$app" 2>/dev/null; then wait "$app"; exit 1; fi
+          if [[ -f "$root/logs/application.lock" ]]; then break; fi
+          sleep 1
+        done
+        test -f "$root/logs/application.lock"
+        sleep 2
+        if ! kill -0 "$app" 2>/dev/null; then wait "$app"; exit 1; fi
+        kill "$app"
+        wait "$app" || true
+        trap - EXIT
+        "$root/runtime/python/bin/python3.12" tests/comparison_drag.py "$root"
+        "$root/runtime/python/bin/python3.12" tests/lut_controls.py "$root"
+        "$root/runtime/python/bin/python3.12" tests/edit_models.py "$root"
+        "$root/runtime/python/bin/python3.12" tests/unix_smoke.py "$root"
+        "$root/runtime/python/bin/python3.12" tests/test_import_profiles.py --package "$root"
+        "$root/runtime/python/bin/python3.12" tests/export_formats.py "$root"
+    - name: Test the packaged prompt assistant and a live revision
+      shell: bash
+      run: |
+        set -euo pipefail
+        root="$PWD/fresh/RestoRenate portable"
+        python="$root/runtime/python/bin/python3.12"
+        "$python" tests/assistant_native_fields.py "$root"
+        "$python" tests/assistant_inference.py gemma "$root"
+    - name: Verify that an initialized package can be moved
+      shell: bash
+      run: |
+        set -euo pipefail
+        mv "fresh/RestoRenate portable" "fresh/RestoRenate moved"
+        root="$PWD/fresh/RestoRenate moved"
+        "$root/runtime/python/bin/python3.12" -I -c 'import tkinter, onnxruntime'
+        "$root/backend/macos-mps/venv/bin/python" -I -c 'from pathlib import Path; import sys, torch; assert Path(sys.base_prefix) == Path(sys.argv[1]) / "runtime/python"' "$root"
+    if: contains(github.event.head_commit.message, '[unix-test]')
