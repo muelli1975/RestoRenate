@@ -1,0 +1,131 @@
+name: RestoRenate 1.8 · Linux desktop recheck
+'on':
+  push:
+    branches:
+    - development/1.8
+    paths:
+    - .github/workflows/unix-recheck.yml
+permissions:
+  contents: read
+  actions: read
+env:
+  OPENBLAS_NUM_THREADS: '1'
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        ref: 131970feca5287f77796234cff865857dc885c63
+        persist-credentials: false
+    - uses: actions/download-artifact@v4
+      with:
+        name: RestoRenate-1.8-Linux-X64-Test
+        run-id: 52574369685
+        github-token: ${{ github.token }}
+        path: dist
+    - name: Verify the exact test archive and install the virtual display
+      run: |-
+        set -eu
+        (cd dist && sha256sum -c SHA256SUMS.txt)
+        test "$(cat dist/SOURCE.txt)" = "$(git rev-parse HEAD)"
+        sudo apt-get update -qq
+        sudo apt-get install -y xvfb xauth libgl1
+      shell: bash
+    - name: Check the responsive toolbar against its measured space and both edges
+      run: |-
+        python3 - <<'PYTHON'
+        from pathlib import Path
+        p=Path('tests/lut_controls.py')
+        s=p.read_text()
+        old="                assert gui.preview_tools.grid_info()['row'] == 0"
+        assert s.count(old)==1
+        p.write_text(s.replace(old,'''                nav=gui.result_navigation
+                        tools=gui.preview_tools
+                        browse=gui.browse_controls
+                        row=tools.grid_info()['row']
+                        print("Navigation", language, row, nav.winfo_width(), browse.winfo_reqwidth(), tools.winfo_reqwidth(),flush=True)
+                        assert row==int(nav.winfo_width()<browse.winfo_reqwidth()+tools.winfo_reqwidth()+4)
+                        for widget in (browse,tools):
+                            assert widget.winfo_ismapped()
+                            assert widget.winfo_width()>=widget.winfo_reqwidth()
+                            assert widget.winfo_rootx()>=nav.winfo_rootx()
+                            assert widget.winfo_rootx()+widget.winfo_width()<=nav.winfo_rootx()+nav.winfo_width()
+                        if row:
+                            assert tools.winfo_rooty()>=browse.winfo_rooty()+browse.winfo_height()
+                        else:
+                            assert tools.winfo_rootx()>=browse.winfo_rootx()+browse.winfo_width()'''))
+        PYTHON
+      shell: bash
+    - name: Run the unpacked application
+      run: |-
+        set -euo pipefail
+        mkdir fresh
+        tar -C fresh -xzf dist/RestoRenate_1.8_Linux_x64.tar.gz
+        mv fresh/RestoRenate "fresh/RestoRenate portable"
+        root="$PWD/fresh/RestoRenate portable"
+        xvfb-run -a bash -e -c '
+          "$1/Start.sh" &
+          app=$!
+          trap "kill $app 2>/dev/null || true" EXIT
+          for _ in $(seq 1 180); do
+            if ! kill -0 "$app" 2>/dev/null; then wait "$app"; exit 1; fi
+            if [[ -f "$1/logs/application.lock" ]]; then break; fi
+            sleep 1
+          done
+          test -f "$1/logs/application.lock"
+          sleep 2
+          kill -0 "$app"
+        ' _ "$root"
+        xvfb-run -a "$root/runtime/python/bin/python3.12" tests/comparison_drag.py "$root"
+      shell: bash
+    - name: Check lut_controls.py
+      run: |-
+        root="$PWD/fresh/RestoRenate portable"
+        xvfb-run -a "$root/runtime/python/bin/python3.12" tests/lut_controls.py "$root"
+      shell: bash
+      if: '!cancelled()'
+    - name: Check edit_models.py
+      run: |-
+        root="$PWD/fresh/RestoRenate portable"
+        xvfb-run -a "$root/runtime/python/bin/python3.12" tests/edit_models.py "$root"
+      shell: bash
+      if: '!cancelled()'
+    - name: Check unix_smoke.py
+      run: |-
+        root="$PWD/fresh/RestoRenate portable"
+        xvfb-run -a "$root/runtime/python/bin/python3.12" tests/unix_smoke.py "$root"
+      shell: bash
+      if: '!cancelled()'
+    - name: Check test_import_profiles.py
+      run: |-
+        root="$PWD/fresh/RestoRenate portable"
+        "$root/runtime/python/bin/python3.12" tests/test_import_profiles.py --package "$root"
+      shell: bash
+      if: '!cancelled()'
+    - name: Check export_formats.py
+      run: |-
+        root="$PWD/fresh/RestoRenate portable"
+        "$root/runtime/python/bin/python3.12" tests/export_formats.py "$root"
+      shell: bash
+      if: '!cancelled()'
+    - name: Test the packaged prompt assistant and a live revision
+      shell: bash
+      run: |
+        set -euo pipefail
+        root="$PWD/fresh/RestoRenate portable"
+        python="$root/runtime/python/bin/python3.12"
+        xvfb-run -a "$python" tests/assistant_native_fields.py "$root"
+        "$python" tests/assistant_inference.py qwen "$root"
+      if: '!cancelled()'
+    - name: Verify that an initialized package can be moved
+      shell: bash
+      run: |
+        set -euo pipefail
+        mv "fresh/RestoRenate portable" "fresh/RestoRenate moved"
+        root="$PWD/fresh/RestoRenate moved"
+        "$root/runtime/python/bin/python3.12" -I -c 'import tkinter, onnxruntime'
+        "$root/backend/linux-cpu/venv/bin/python" -I -c 'from pathlib import Path; import sys, torch; assert Path(sys.base_prefix) == Path(sys.argv[1]) / "runtime/python"' "$root"
+      if: '!cancelled()'
+    if: contains(github.event.head_commit.message, '[unix-recheck]')
