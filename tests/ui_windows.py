@@ -143,3 +143,9 @@ if __name__=='__main__':
             assert label == expected and row.get('help_return'), row
             assert right - left >= 112 * row['target'] / 96 - 1
             assert bottom - top >= 28 * row['target'] / 96 - 1
+            x, y, w, h = row['probe']['reference_panel']
+            controls = row['probe']['reference_buttons']
+            assert len(controls) == 4, controls
+            for label, (bx, by, bw, bh), requested, visible in controls:
+                assert visible and bh >= requested, (label, controls)
+                assert x <= bx and bx + bw <= x + w and y <= by and by + bh <= y + h, controls

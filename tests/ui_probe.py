@@ -167,6 +167,18 @@ def _ui04_probe(root):
             root.unbind_class('WheelProbeParent', '<MouseWheel>')
             root.deletecommand(token)
             probe.destroy()
+        # A fixed-height reference panel can clip its second row even when
+        # Tk reports every button as mapped and inside the main window.
+        for button in walk(root):
+            if isinstance(button, ttk.Button) and str(button.cget('text')) in ('Entfernen', 'Remove'):
+                actions = button.master
+                panel = actions.master.master
+                data['reference_panel'] = rect(panel)
+                data['reference_buttons'] = [
+                    [str(w.cget('text')), rect(w), w.winfo_reqheight(), bool(w.winfo_viewable())]
+                    for w in actions.winfo_children()
+                ]
+                break
         data['complete']=True
         record()
     def sample():

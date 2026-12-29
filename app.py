@@ -876,8 +876,8 @@ class Application:
                                               columnspan=2 if compact else 1, pady=(4 if compact else 0, 0))
 
     def build_second_image(self, parent, menu_colors):
-        width, height = REFERENCE_PREVIEW_SIZE
-        self.second_row = tk.Frame(parent, bg=SECONDARY_BG, height=height + 8)
+        width, height = self.reference_size = tuple(map(self.px, REFERENCE_PREVIEW_SIZE))
+        self.second_row = tk.Frame(parent, bg=SECONDARY_BG, height=height + self.px(8))
         self.second_row.pack_propagate(False)
         self.second_preview = tk.Canvas(self.second_row, width=width, height=height, bg=BG,
                                         highlightthickness=1, highlightbackground=BORDER)
@@ -1353,7 +1353,7 @@ class Application:
             raise ValueError(translate('Bitte ein unterstütztes Bild auswählen.'))
         image, _ = open_photo(path, crop=crop, rotation=rotation)
         with image:
-            scale = min(width / edge for width, edge in zip(REFERENCE_PREVIEW_SIZE, image.size))
+            scale = min(width / edge for width, edge in zip(self.reference_size, image.size))
             size = tuple(max(1, round(edge * scale)) for edge in image.size)
             with image.resize(size, Image.Resampling.LANCZOS) as preview:
                 thumbnail = ImageTk.PhotoImage(preview, master=self.window)
