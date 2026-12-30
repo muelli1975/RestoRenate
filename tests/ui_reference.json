@@ -1,0 +1,16 @@
+{
+  "app": "RestoRenate",
+  "run": 52831934400,
+  "exe_sha256": "d1e8bf3ff3e87132210aa3b292cfd40969784c7ab3bf4f485652e2bf7a3bc650",
+  "archive_sha256": "ffb0d404f83b5f2bd4051c597ca311246c04bac3004222b9df95b918e1aaebf6",
+  "seconds": [
+    2.235,
+    0.985,
+    1.297,
+    1,
+    1.359,
+    1.156
+  ],
+  "mode": "probe",
+  "workflow_commit": "157bf1f4fd990aa67d1985ebd6c6a833835662bc"
+}
