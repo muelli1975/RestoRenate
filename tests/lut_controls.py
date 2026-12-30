@@ -792,8 +792,25 @@ def test_gui(root):
             assert gui.next_button.cget('text') == app.translate('Weiter')
             gui.result_position.set(app.translate('Ergebnis {0}/{1}', 100, 100))
             window.update()
-            if window.winfo_width() >= app.START_WINDOW_WIDTH:
-                assert gui.preview_tools.grid_info()['row'] == 0
+            # The German labels can span two rows at 1280 with Linux fonts.
+            # Check the measured space, both groups and the return to one row.
+            nav, browse, tools = gui.result_navigation, gui.browse_controls, gui.preview_tools
+            for width in (app.START_WINDOW_WIDTH, min(1600, window.winfo_screenwidth()-40),
+                          app.START_WINDOW_WIDTH):
+                window.geometry(f'{width}x750')
+                window.update()
+                span = browse.winfo_reqwidth()+tools.winfo_reqwidth()+4
+                stacked = nav.winfo_width() < span
+                print('Navigation', language, window.winfo_width(), nav.winfo_width(), span,
+                      tools.grid_info()['row'], flush=True)
+                assert int(tools.grid_info()['row']) == int(stacked)
+                for group in (browse, tools):
+                    assert group.winfo_width() >= group.winfo_reqwidth()
+                    assert 0 <= group.winfo_x() <= nav.winfo_width()-group.winfo_width()
+                if stacked:
+                    assert browse.winfo_y()+browse.winfo_height() <= tools.winfo_y()
+                else:
+                    assert browse.winfo_x()+browse.winfo_width()+4 <= tools.winfo_x()
             gui.result_position.set(app.translate('Ergebnis {0}/{1}', 2, 2))
             for width in (window.minsize()[0], app.START_WINDOW_WIDTH):
                 window.geometry(f'{width}x750')
