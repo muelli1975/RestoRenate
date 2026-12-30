@@ -14,8 +14,8 @@ if not (unpack.exists() and os.environ.get("UI05_REUSE") == "1"):
     with zipfile.ZipFile(archive) as z:z.extractall(unpack)
 exe,=[p for p in unpack.rglob(APP+'.exe') if '_internal' not in p.parts]
 sha=hashlib.file_digest(exe.open('rb'),'sha256').hexdigest()
-if os.getenv('REVIEW_SHA'):
-    assert sha==os.environ['REVIEW_SHA']
+if os.getenv('REVIEW_SHA') and sha != os.environ['REVIEW_SHA']:
+    raise SystemExit('EXE hash does not match REVIEW_SHA')
 print('FROZEN',exe,sha,flush=True)
 u.MonitorFromWindow.restype=W.HANDLE
 def monitor(hwnd):
@@ -133,19 +133,16 @@ if __name__=='__main__':
                 print('QA',dpi,lang,row.get('monitor'),row.get('window'),str(row.get('title'))[:45],row.get('rect'),row.get('inside'),len(row.get('visible',[])),p.get('tk'),p.get('ctk'),p.get('complete'),len(p.get('fields',[])),len(p.get('moved',[])),len(p.get('problems',[])),bool(row.get('help')),row.get('escape'),row.get('responsive'),str(row.get('failure',''))[-80:],flush=True)
                 print('DETAIL',dpi,lang,str(p.get('problems',[]))[:460],str(p.get('error',''))[:100],str(p.get('probe',''))[:170],flush=True)
     finally:scale(96)
-    if not all(r.get('monitor') == r['target'] == r.get('window') == r.get('probe', {}).get('dpi') and r.get('responsive') and r.get('probe',{}).get('complete') for r in rows):
-        raise SystemExit('Incomplete EXE measurements. Inspect results.json.')
+    from ui_results import validate
+    validate(rows, APP, sha, review=bool(os.getenv('REVIEW_SHA') or os.getenv('UI05_REVIEW')))
 
     if os.getenv('UI05_REVIEW'):
         for row in rows:
-            expected = 'F1 · Bedienhilfe' if row['lang'] == 'de' else 'F1 · Controls'
-            label, (left, top, right, bottom) = row['help_button']
-            assert label == expected and row.get('help_return'), row
-            assert right - left >= 112 * row['target'] / 96 - 1
-            assert bottom - top >= 28 * row['target'] / 96 - 1
             x, y, w, h = row['probe']['reference_panel']
             controls = row['probe']['reference_buttons']
-            assert len(controls) == 4, controls
+            if len(controls) != 4:
+                raise SystemExit(f"Expected four reference buttons: {controls}")
             for label, (bx, by, bw, bh), requested, visible in controls:
-                assert visible and bh >= requested, (label, controls)
-                assert x <= bx and bx + bw <= x + w and y <= by and by + bh <= y + h, controls
+                if not (visible and bh >= requested and x <= bx and bx + bw <= x + w
+                        and y <= by and by + bh <= y + h):
+                    raise SystemExit(f"Invalid reference button at {row['target']} DPI ({row['lang']}): {label}")
