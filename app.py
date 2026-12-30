@@ -441,12 +441,12 @@ class Application:
         self.header_controls = tk.Frame(header, bg=BG)
         self.header_controls.grid(row=0, column=2, sticky='e')
         self.brand_title = tk.Label(self.brand, text=APP_NAME, bg=BG, fg=GOLD_LIGHT, font=ui.heading_font(self.window), pady=0)
-        self.brand_title.pack(anchor='w')
+        self.brand_title.grid(row=0, column=0, sticky='w')
         self.brand_subtitle = self.labelled(
             tk.Label, self.brand, 'Bildrestaurierung und -bearbeitung', bg=BG, fg=MUTED,
             font=ui.heading_font(self.window, subtitle=True), pady=0,
         )
-        self.brand_subtitle.pack(anchor='w')
+        self.brand_subtitle.grid(row=0, column=1, sticky='w', padx=(px(12), 0), pady=(px(8), 0))
         menu_colors = dict(tearoff=False, background=SECONDARY_BG, foreground=INK,
                            activebackground=HOVER_BG, activeforeground=INK, disabledforeground=DISABLED)
         self.language_button = ttk.Menubutton(self.header_controls, text=LANGUAGE_LABELS[self.language])
@@ -470,6 +470,30 @@ class Application:
                                          command=self.choose_compute)
         self.compute_button.configure(menu=compute_menu)
         self.compute_button.pack(side='right', padx=(0, 4))
+
+        # Reserve both languages and the longest device label, including restart.
+        # Only a width change may move the description to the second row.
+        def fit_heading(event):
+            subtitle = self.brand_subtitle
+            subtitle_font = font.Font(root=header, font=subtitle.cget('font'))
+            device = self.compute_button
+            style = device.cget('style') or 'TMenubutton'
+            face = font.Font(root=header, font=ttk.Style(header).lookup(style, 'font') or 'TkDefaultFont')
+            device_width = device.winfo_reqwidth() + max(
+                0, face.measure('Berechnung · AMD (ROCm) · experimentell ↻')
+                - face.measure(str(device.cget('text'))))
+            label = 'Bildrestaurierung und -bearbeitung'
+            description = max(subtitle_font.measure(s) for s in (label, ENGLISH[label]))
+            required = (2 * int(header.cget('padx')) + self.brand_title.winfo_reqwidth()
+                        + px(24) + description + 4 + device_width + self.processing_button.winfo_reqwidth()
+                        + self.language_button.winfo_reqwidth() + 12)
+            stacked = event.width < required
+            if stacked != bool(int(subtitle.grid_info()['row'])):
+                subtitle.grid_configure(row=int(stacked), column=0 if stacked else 1,
+                                        padx=(0 if stacked else px(12), 0),
+                                        pady=(0 if stacked else px(8), 0))
+
+        header.bind('<Configure>', fit_heading, add='+')
         self.controls.extend((self.language_button, self.processing_button, self.compute_button))
         self.refresh_processing_menu()
 
