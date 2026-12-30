@@ -244,6 +244,7 @@ ENGLISH = {
     'Bearbeitung abgebrochen.': 'Processing cancelled.',
     'Bearbeitung mit Fehlern': 'Processing finished with errors',
     'Berechnung': 'Compute',
+    'Berechnung: {0}': 'Compute: {0}',
     'Berechnung · {0}': 'Compute · {0}',
     'Bereit': 'Ready',
     'Vorschau wird erstellt': 'Creating preview',
