@@ -194,6 +194,10 @@ class StandardTests(unittest.TestCase):
             self.assertEqual(style.layout(name)[0][0], "Standard04.normal")
             self.assertEqual(button.bindtags()[0], "Standard04Keys")
             self.assertEqual(button.bindtags().count("Standard04Keys"), 1)
+            self.assertEqual(name, "DialogAction.TButton")
+            self.assertNotIn("DialogAction.border", style.element_names())
+            for event in ("<ButtonPress-1>", "<FocusOut>", "<KeyPress>"):
+                self.assertFalse(button.bind(event), event)
             self.assertEqual(int(style.lookup(name, "width")), -11)
             self.assertEqual(tuple(map(int, root.tk.splitlist(style.lookup(name, "padding")))), (9, 5))
             size = (button.winfo_width(), button.winfo_height())
