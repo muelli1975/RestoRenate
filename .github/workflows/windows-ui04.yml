@@ -172,6 +172,8 @@ jobs:
       run: |
         $root = (Resolve-Path dist/smoke/RestoRenate).Path
         $failed = @()
+        & "$root/runtime/python/python.exe" tests/help_profile.py $root --layout
+        if ($LASTEXITCODE) { $failed += 'help_profile' }
         foreach ($check in @('package_preload','checkbox_controls','comparison_drag','lut_controls','edit_models','export_formats','prompt_assistant_ui')) {
           Write-Host "::group::$check"
           & "$root/runtime/python/python.exe" "tests/$check.py" $root 2>&1 | Tee-Object -FilePath "$check.log"

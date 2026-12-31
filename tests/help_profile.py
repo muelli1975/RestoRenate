@@ -35,39 +35,32 @@ def settle():
 def compare_layout(ui):
     """Measure local alternatives in this test process only. Preserve all package files."""
     from statistics import median
-    from tkinter import font, ttk
+    from tkinter import ttk
     from unittest.mock import patch
-    face = font.nametofont("TkDefaultFont", root=window)
-    original = face.actual("size")
     measurements = {}
-    # Rotate the order so that no variant is always the first after a pause.
-    variants = ["normal", "no-caption-hook", "plain-close", "nine-point"]
-    try:
-        for i in range(len(variants)):
-            for case in variants[i:] + variants[:i]:
-                face.configure(size=9 if case == "nine-point" else original)
-                settle()
-                hook = look_controls.bind_dialog_caption
-                button = look_controls.DialogButton
-                if case == "no-caption-hook":
-                    hook = lambda dialog: None
-                elif case == "plain-close":
-                    button = ttk.Button
-                with patch.object(look_controls, "bind_dialog_caption", hook), \
-                     patch.object(look_controls, "DialogButton", button):
-                    start = time.perf_counter()
-                    look_controls.open_controls(ui)
-                    elapsed = round((time.perf_counter() - start)*1000, 1)
-                    settle()
-                    dialog = ui.controls_help
-                    assert dialog.winfo_viewable() and dialog.title() == "Bedienhilfe"
-                    print("HELP CASE", case, face.actual("size"), elapsed, dialog.winfo_geometry())
-                    measurements.setdefault(case, []).append(elapsed)
-                    dialog.event_generate("<Escape>")
-                    settle()
-                    assert not dialog.winfo_exists()
-    finally:
-        face.configure(size=original)
+    geometry = set()
+    original = look_controls.DialogButton
+
+    def reconfigure(parent, **kwargs):
+        ttk.Style(parent).configure("DialogAction.TButton", relief="raised", borderwidth=2,
+                                    font=("Segoe UI", 10), width=-11, anchor="center", padding=(9, 5))
+        return original(parent, **kwargs)
+
+    for case in ("normal", "rewrite", "rewrite", "normal") * 2:
+        with patch.object(look_controls, "DialogButton", original if case == "normal" else reconfigure):
+            start = time.perf_counter()
+            look_controls.open_controls(ui)
+            elapsed = round((time.perf_counter() - start)*1000, 1)
+            settle()
+            dialog = ui.controls_help
+            assert dialog.winfo_viewable() and dialog.title() == "Bedienhilfe"
+            geometry.add(dialog.winfo_geometry())
+            print("HELP CASE", case, elapsed, dialog.winfo_geometry())
+            measurements.setdefault(case, []).append(elapsed)
+            dialog.event_generate("<Escape>")
+            settle()
+            assert not dialog.winfo_exists()
+    assert len(geometry) == 1, geometry
     for case, times in measurements.items():
         print("HELP TIMING", case, median(times), max(times))
 
