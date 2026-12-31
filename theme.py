@@ -26,7 +26,7 @@ class _CheckBox(ctk.CTkCheckBox):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         label = self._text_label
-        label.configure(takefocus=self.register(lambda _: int(self._state == 'normal')))
+        label.configure(takefocus=self.register(lambda _: int(self.winfo_viewable() and self._state == 'normal')))
         label.bind('<FocusIn>', self._focus_in)
         label.bind('<FocusOut>', self._focus_out)
         label.bind('<KeyPress-space>', self._press_space)

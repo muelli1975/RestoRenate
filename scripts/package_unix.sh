@@ -28,6 +28,7 @@ tar -xzf "$stage/python.tar.gz" -C "$root/runtime"
 python="$root/runtime/python/bin/python3.12"
 "$python" -I -m pip --isolated --disable-pip-version-check install \
     --no-cache-dir --only-binary=:all: --index-url https://pypi.org/simple -r requirements-unix.txt
+"$python" -I -B -m pip --isolated --disable-pip-version-check check
 "$python" -I -c 'import tkinter, customtkinter, numpy, onnxruntime; from PIL import Image'
 
 exiftool_sha=668ea3acececb7235fbd0f4900e72d5f12c9b07e5c778fd36cb1e9b5828fd65a

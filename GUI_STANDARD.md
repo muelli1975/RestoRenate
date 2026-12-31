@@ -13,6 +13,19 @@ Maßgeblich ist der [gemeinsame Gestaltungs- und Bedienstandard 0.9](docs/Gestal
 
 Das Prompt-Menü bleibt kompakt neben der separaten Assistenz. Satzbausteine, Vorlagen und Vorher-Nachher-Vergleich bleiben erhalten. Nur die laufende Hauptaktion wechselt auf Rot.
 
+## Zuständigkeiten bei der Bedienung
+
+`app.py` steuert die Aufträge und Sperren. `theme.py` liefert den Innenabstand 9 × 5 der Standardschaltflächen und 5 × 2 bei Eingabezeilen. Beim Einblenden zeichnet `ui_standard.py` die Schaltflächen. `Standard04Keys` behandelt Leertaste, Eingabe und Eingabe am Nummernblock vor der Klassenbindung. Gedrückthalten darf die Aktion nur einmal auslösen.
+
+| Element | Aktion und Maße | Ausnahme |
+| --- | --- | --- |
+| Start oder Abbrechen | `start_clicked`, Rollenwechsel über `ui.action` bei gleicher Breite | 6 Pixel Abstand rechts. Während der Installation ist Start gesperrt |
+| Modellliste | 24 × 24 für das Kästchen, die Beschriftung gehört zur Klickfläche | Mitgelieferte, installierte Skalierer sind markiert und gesperrt. Die Schrift bleibt lesbar |
+| Prompt-Assistenz | Eigener Dialog mit Senden und Übernahme | Nur die ausdrückliche Übernahme darf den Prompt ersetzen |
+| Dialogaktion | `DialogButton` mit Rückgabewert für genau diesen Dialog | Ein lokaler Abbruch darf keinen Hintergrundauftrag beenden |
+
+Alle Maße sind logische Pixel. Das Kästchen und seine Beschriftung bilden ein Tabziel. Die Leertaste schaltet den Wert. Bei Tab und Umschalt+Tab verborgene und gesperrte Optionen überspringen. `tests/checkbox_controls.py` prüft die gezeichneten Zustände, unveränderte Maße und das automatische Nachführen der scrollbaren Liste bei drei Skalierungen.
+
 ## Wartung
 
 Die lokalen Module [ui_standard.py](ui_standard.py) ermöglichen den Offline-Betrieb. [Die gemeinsamen Tests](tests/test_ui_standard.py) prüfen den festgelegten Quellstand und die Interaktion mit Tk. Für die grafischen Tests wird eine aktive Anzeige benötigt.
