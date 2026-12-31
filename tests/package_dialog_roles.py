@@ -47,7 +47,7 @@ def check(dpi, lang, folder):
     app.SETTINGS.write_text(json.dumps(dict(language=lang, compute="cpu")))
     root = app.create_window()
     root.report_callback_exception = lambda *e: errors.append("".join(traceback.format_exception(*e)))
-    records = []
+    records, discrepancies = [], []
 
     def wait(seconds=.06):
         end = time.monotonic()+seconds
@@ -89,18 +89,36 @@ def check(dpi, lang, folder):
                 with ImageGrab.grab((x,y,x+w,y+3)) as shot:
                     return [set(shot.crop((4,i,w-4,i+1)).getdata()) for i in range(3)]
             # Screen pixels are measured separately from the ttk style properties.
-            u.SetCursorPos(x+w//2,y+h//2)
+            assert u.SetCursorPos(x+w//2,y+h//2)
+            wait(.04)
+            if not disabled:
+                until = time.monotonic()+.5
+                while not button.instate(["active"]) and time.monotonic()<until:
+                    wait(.01)
             pixels = lines()
             if disabled:
                 assert pixels[0]=={(51,51,51)} and pixels[1]=={(24,24,24)}, (tag,pixels)
             else:
                 assert pixels[:2]==[{(156,124,56)}]*2 and pixels[2]=={(40,40,40)}, (tag,pixels)
-                u.SetCursorPos(1,1)
-                wait()
+                # A jump to another application's window can take an extra
+                # Windows mouse-leave polling interval. Time it separately.
+                outside = label in ("message","question")
+                dest = (1,1) if outside else (win.winfo_rootx()+3,win.winfo_rooty()+3)
+                t0 = time.perf_counter()
+                assert u.SetCursorPos(*dest)
+                wait(.01)
+                while button.instate(["active"]) and time.perf_counter()-t0<.6:
+                    wait(.01)
+                print("LEAVE MS",tag,outside,round(1000*(time.perf_counter()-t0)),button.state(),flush=True)
+                if button.instate(["active"]):
+                    discrepancies.append((tag,"hover retained",button.state(),win.winfo_pointerxy()))
+                    assert u.SetCursorPos(win.winfo_rootx()+3,win.winfo_rooty()+3)
+                    wait(.08)
                 button.focus_force()
                 pixels = lines()
                 assert root.focus_get() is button, tag
-                assert pixels[0]=={(198,169,94),(24,24,24)} and pixels[1]=={(24,24,24)}, (tag,pixels)
+                if pixels[0]!={(198,169,94),(24,24,24)} or pixels[1]!={(24,24,24)}:
+                    discrepancies.append((tag,"focus",button.state(),pixels))
             assert (x,y,w,h)==(button.winfo_rootx(),button.winfo_rooty(),button.winfo_width(),button.winfo_height()), tag
             records.append((label,name,disabled))
         print("ACTIONS",dpi,lang,label,records[-count:],flush=True)
@@ -180,6 +198,7 @@ def check(dpi, lang, folder):
         escape(progress)
         assert events==["cancel","closed"] and answer.empty()
         assert not root.grab_current() and not gui.action and not errors and not attempts, (errors,attempts)
+        assert not discrepancies, discrepancies
         print("DIALOG ROLES OK",dpi,lang,len(records),sum(row[2] for row in records),build["exe_sha256"],flush=True)
     finally:
         root.destroy()
