@@ -15,7 +15,7 @@ Das Prompt-Menü bleibt kompakt neben der separaten Assistenz. Satzbausteine, Vo
 
 ## Zuständigkeiten bei der Bedienung
 
-`app.py` steuert die Aufträge und Sperren. `theme.py` liefert den Innenabstand 9 × 5 der Standardschaltflächen und 5 × 2 bei Eingabezeilen. Beim Einblenden zeichnet `ui_standard.py` die Schaltflächen. `Standard04Keys` behandelt Leertaste, Eingabe und Eingabe am Nummernblock vor der Klassenbindung. Gedrückthalten darf die Aktion nur einmal auslösen.
+`app.py` steuert die Aufträge und Sperren. `theme.py` liefert den Innenabstand 9 × 5 der Standardschaltflächen und 5 × 2 bei Eingabezeilen. Beim Einblenden zeichnet `ui_standard.py` die Schaltflächen. In RestoRenate 1.8 verwendet der Tk-Baustein versuchsweise 64 × 64 Pixel große Hintergrundgrafiken. Der angeforderte Platz des Bildelements bleibt 14 × 14 Pixel. Das 60 Pixel breite Innenstück enthält zwölf vollständige Strichfolgen für den Fokusrahmen. `Standard04Keys` behandelt Leertaste, Eingabe und Eingabe am Nummernblock vor der Klassenbindung. Gedrückthalten darf die Aktion nur einmal auslösen.
 
 | Element | Aktion und Maße | Ausnahme |
 | --- | --- | --- |
