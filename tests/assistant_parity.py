@@ -1,4 +1,5 @@
 """Compare actual packaged menus and assistant sessions with a deterministic offline backend."""
+import faulthandler
 import json
 from pathlib import Path
 import sys
@@ -6,6 +7,7 @@ import time
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+faulthandler.dump_traceback_later(50, exit=True)
 root = Path(sys.argv[1]).resolve()
 sys.path.insert(0, str(root / "_internal"))
 
@@ -29,6 +31,7 @@ with TemporaryDirectory() as temp, patch.object(app, "SETTINGS", Path(temp)/"set
     win.update()
     try:
         for language in ("de", "en"):
+            print("ASSISTANT START", APP_VERSION, language, flush=True)
             ui.change_language(language)
             ui.method.set(app.translate(app.METHODS[DEFAULT_METHOD]))
             ui.choose_method()
@@ -51,13 +54,12 @@ with TemporaryDirectory() as temp, patch.object(app, "SETTINGS", Path(temp)/"set
                 return "Keep the cyclist. " + context["request"]
 
             # The postcommand creates the entries on demand in both versions.
-            dialog.model_menu.post(dialog.model.winfo_rootx(), dialog.model.winfo_rooty()+dialog.model.winfo_height())
-            try:
-                win.update()
-                dialog.model_menu.invoke("Gemma 4 E4B")
-                assert dialog.key == "gemma"
-            finally:
-                dialog.model_menu.unpost()
+            # Windows waits for a physical mouse click inside Menu.post().
+            # Run the registered callback and invoke the same menu entry.
+            menu = dialog.model_menu
+            menu.tk.call(menu.cget("postcommand"))
+            menu.invoke("Gemma 4 E4B")
+            assert dialog.key == "gemma"
             title = dialog.title()
             send = dialog.send.cget("text")
             with patch("prompt_assistant.generate", side_effect=fake), patch("prompt_assistant.download_view.confirm", return_value=True):
