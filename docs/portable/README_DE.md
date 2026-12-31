@@ -224,7 +224,7 @@ logs/jobs.jsonl verknüpft die Ergebnisse, Beschnitte und Drehungen mit ihrer
 Eingabe. Bei erneuter Auswahl eines Bilds oder Ordners lädt die App
 dessen verfügbare Ergebnisse. „Verlauf löschen …“ entfernt diese Zuordnung
 nach Bestätigung. Die exportierten Bilder bleiben auf der Festplatte.
-Technische Logs werden ab 2 MiB rotiert und beim Start nach 30 Tagen
+Technische Logs werden ab 2 MiB rotiert und beim Start nach 24 Stunden ohne Änderung
 bereinigt. logs/backend.log enthält auch die verwendete CPU-Threadzahl.
 RESTORENATE_CPU_THREADS setzt für Vergleiche eine feste Threadzahl.
 

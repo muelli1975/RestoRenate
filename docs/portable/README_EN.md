@@ -203,7 +203,7 @@ See THIRD_PARTY_NOTICES.md for sources and licenses.
 logs/jobs.jsonl links results, crops, and rotations to their inputs. Selecting
 an image or folder again restores its available results. “Clear history …”
 removes these links after confirmation. The exported images stay on disk.
-Technical logs rotate at 2 MiB and are cleaned up at startup after 30 days.
+Technical logs rotate at 2 MiB and are cleaned up at startup after 24 hours without a write.
 logs/backend.log also records the CPU thread count. Set
 RESTORENATE_CPU_THREADS to use a fixed thread count for comparisons.
 
