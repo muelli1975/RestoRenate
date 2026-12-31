@@ -48,6 +48,7 @@ def observe(dpi,iteration):
     u.SetCursorPos(4,4)
     start=time.monotonic()
     proc=subprocess.Popen([str(exe)],cwd=exe.parent)
+    spawned=time.monotonic()
     images=[]
     frames=[]
     try:
@@ -69,6 +70,13 @@ def observe(dpi,iteration):
             elif proc.poll() is not None:break
             time.sleep(.025)
         result['visible']=frames
+        result['spawn_seconds']=round(spawned-start,3)
+        if os.getenv('BUILD_MODE') in ('regular','probe'):
+            import psutil
+            process=psutil.Process(proc.pid)
+            cpu=process.cpu_times()
+            result['settling_cpu_seconds']=round(cpu.user+cpu.system,3)
+            result['settling_rss']=process.memory_info().rss
         h,title,_=windows(proc.pid)[-1]
         result.update(monitor=monitor(h),window=u.GetDpiForWindow(h),title=title,frame=box(h),responsive=not u.IsHungAppWindow(h))
         end=images[-1][1]

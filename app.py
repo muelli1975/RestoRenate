@@ -812,7 +812,9 @@ class Application:
         )
         self.progress_bar = ProgressTrack(footer, PANEL, GOLD, BORDER)
         self.progress_bar.pack(fill='x', pady=(4, 0))
-        for section in (header, left, footer, self.look_controls.frame):
+        # A wrapping preset can take a line from the prompt without resizing
+        # the panel. Recompute the minimum before the next manual resize.
+        for section in (header, left, footer, self.look_controls.frame, self.preset_caption):
             section.bind('<Configure>', self.schedule_window_minimum, add='+')
 
     def schedule_window_minimum(self, *_args):

@@ -81,9 +81,12 @@ with tempfile.TemporaryDirectory() as temp:
                 caption = measure(ui.preset_caption, window)
                 prompt = measure(ui.prompt, window)
                 assert caption[1]+caption[3] <= prompt[1], (caption,prompt)
-                snapshots.append((boxes,caption,prompt))
-                print('HEADER', language, width, snapshots[-1], flush=True)
-            assert snapshots[0] == snapshots[-1]
+                layout = (window.winfo_width(),window.winfo_height(),window.minsize(),ui.prompt.winfo_reqheight())
+                snapshots.append((boxes,caption,prompt,layout))
+                print('HEADER',language,width,layout,boxes,caption,prompt,flush=True)
+                if not ui.work_limit:
+                    assert prompt[3] >= ui.prompt.winfo_reqheight(), snapshots[-1]
+            assert snapshots[0] == snapshots[-1], snapshots
             ui.active_compute = original[0]
             ui.compute.set(original[1])
             ui.update_compute_label()
