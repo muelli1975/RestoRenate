@@ -19,6 +19,7 @@ def offline(event, args):
 sys.addaudithook(offline)
 import app
 import preload_models
+import theme
 from methods import DEFAULT_METHOD
 for module in (app, preload_models):
     assert Path(module.__file__).resolve().parent == internal, module
@@ -118,9 +119,24 @@ with tempfile.TemporaryDirectory() as temp:
                                 assert max(hi for lo,hi in shot.crop((xx,yy,xx+3,yy+3)).convert("RGB").getextrema()) < 128
                 label, = [w for w in dialog.submit.master.master.winfo_children()
                           if isinstance(w,tk.Label) and str(w.cget('textvariable')) == str(dialog.total)]
+                checks = [w for w in descendants(dialog) if isinstance(w, theme.ctk.CTkCheckBox)]
+                assert len(checks) >= 2
+                def check_boxes():
+                    result = []
+                    for box in checks:
+                        assert box.cget("corner_radius") == 2
+                        assert box.cget("checkbox_width") == box.cget("checkbox_height") == 24
+                        canvas = box._canvas
+                        if canvas.winfo_ismapped():
+                            w, h = canvas.winfo_width(), canvas.winfo_height()
+                            assert w == h and abs(w - box._apply_widget_scaling(24)) <= 1
+                        result.append((box.winfo_geometry(), canvas.winfo_geometry()))
+                    return result
+                initial = check_boxes()
                 for checked in [False, True, False]:
                     dialog.select_all(checked)
                     settle()
+                    assert check_boxes() == initial
                     count = len(dialog.selection())
                     expected = prefix + ': CPU'
                     assert count >= 2 if checked else count == 0
