@@ -79,7 +79,9 @@ class _CheckBox(ctk.CTkCheckBox):
 
     def _draw(self, no_color_updates=False):
         super()._draw(no_color_updates)
-        self._edge()
+        # CTk already draws the normal checked and unchecked borders.
+        if self._over or self._focused:
+            self._edge()
 
     def _edge(self):
         enabled = self._state == 'normal'
@@ -98,17 +100,22 @@ class _CheckBox(ctk.CTkCheckBox):
                 canvas.create_line(*line, fill=GOLD_LIGHT, width=1, dash=(3,2), tags='key_edge')
 
 
-def checkbox(parent, text, variable, command=None):
+def _checkbox_style(state):
+    disabled = state == 'disabled'
+    return dict(state=state, fg_color=DISABLED if disabled else GOLD,
+                hover_color=DISABLED if disabled else GOLD_LIGHT)
+
+
+def checkbox(parent, text, variable, command=None, *, state='normal', text_color_disabled=DISABLED):
     return _CheckBox(parent, text=text, variable=variable, command=command,
-                           bg_color=PANEL_BG, fg_color=GOLD, hover_color=GOLD_LIGHT,
+                           bg_color=PANEL_BG, **_checkbox_style(state),
                            border_color='#757575', checkmark_color=TEXT, text_color=TEXT,
-                           text_color_disabled=DISABLED, corner_radius=4, font=('Segoe UI', 13))
+                           text_color_disabled=text_color_disabled, corner_radius=4, font=('Segoe UI', 13))
 
 
 def set_control_state(widget, state):
     if isinstance(widget, ctk.CTkCheckBox):
-        widget.configure(state=state, fg_color=DISABLED if state == 'disabled' else GOLD,
-                         hover_color=DISABLED if state == 'disabled' else GOLD_LIGHT)
+        widget.configure(**_checkbox_style(state))
     else:
         widget.configure(state=state)
 

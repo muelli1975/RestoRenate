@@ -15,7 +15,7 @@ from methods import (BUNDLED_UPSCALERS, MODEL_PAGES, FIRERED_BASE, FIRERED_LIGHT
                      available_methods)
 from portable_setup import CPU, NVIDIA, Setup, compute_label, contained, file_size
 from progress_track import ProgressTrack
-from theme import APP_BG, BORDER, GOLD, MUTED, PANEL_BG, TEXT, checkbox, set_control_state
+from theme import APP_BG, BORDER, GOLD, MUTED, PANEL_BG, TEXT, checkbox
 
 
 LIGHTNING_MODELS = {
@@ -184,11 +184,12 @@ class PreloadDialog(tk.Toplevel):
         models = [spec for spec in files
                   if spec['path'] not in base_files and not spec['path'].endswith('.whl')]
         value = tk.BooleanVar(self, models_present(self.root, models))
-        control = checkbox(row, label, value, command or self.update_total)
         if not isinstance(request, AssistantPreload) and request[0] == UPSCALING and request[2] in BUNDLED_UPSCALERS and value.get():
             self.installed_bundled.add(request[2])
-            set_control_state(control, 'disabled')
-            control.configure(text_color_disabled=TEXT)
+            control = checkbox(row, label, value, command or self.update_total,
+                               state='disabled', text_color_disabled=TEXT)
+        else:
+            control = checkbox(row, label, value, command or self.update_total)
         control.pack(side='left')
         if license_label:
             note = tk.Label(row, text=license_label, bg=PANEL_BG, fg=MUTED, padx=6)
