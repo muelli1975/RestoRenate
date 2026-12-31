@@ -10,7 +10,7 @@ jobs:
     if: github.event.repository.private == false && (contains(github.event.head_commit.message, '[native-ui-test]') || contains(github.event.head_commit.message, '[apple-check]'))
     strategy:
       fail-fast: false
-      matrix: ${{ fromJSON(contains(github.event.head_commit.message, '[apple-check]') && '{"include":[{"os":"macos-26","label":"macOS_AppleSilicon"}]}' || '{"include":[{"os":"ubuntu-24.04","label":"Linux_x64"},{"os":"macos-15","label":"macOS_AppleSilicon"}]}') }}
+      matrix: ${{ fromJSON(contains(github.event.head_commit.message, '[native-ui-test]') && contains(github.event.head_commit.message, '[apple-check]') && '{"include":[{"os":"ubuntu-24.04","label":"Linux_x64"},{"os":"macos-26","label":"macOS_AppleSilicon"}]}' || contains(github.event.head_commit.message, '[apple-check]') && '{"include":[{"os":"macos-26","label":"macOS_AppleSilicon"}]}' || '{"include":[{"os":"ubuntu-24.04","label":"Linux_x64"},{"os":"macos-15","label":"macOS_AppleSilicon"}]}') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 55
     env:
@@ -75,7 +75,7 @@ jobs:
       with:
         persist-credentials: false
         repository: muelli1975/StereoFine
-        ref: d49262489005ed775356e7cefd5d60aee067b251
+        ref: e79cd6b45595dde6308d143b09cc8049dac43736
         path: qa-tools
         sparse-checkout: .github/actions/release-desktop
     - name: Check first visible window and restart from the archive
@@ -96,7 +96,12 @@ jobs:
           python -m pip install -q Pillow numpy psutil pyobjc-framework-Quartz
         fi
         failed=0
-        for launch in first restart; do
+        attempts=(first restart)
+        if [[ $RUNNER_OS == Linux ]]; then
+          export CHECK_X11_ROOT=1
+          attempts+=(third fourth fifth sixth)
+        fi
+        for launch in "${attempts[@]}"; do
           python "$driver" "$EXE" "evidence/$launch" || failed=1
           tail -n 25 "evidence/$launch/launch.log" || true
           sleep 1
