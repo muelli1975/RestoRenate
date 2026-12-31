@@ -241,6 +241,16 @@ jobs:
         if ($LASTEXITCODE) { throw 'Reference assistant failed' }
         & "$candidate/runtime/python/python.exe" tests/assistant_parity.py $candidate 1.8
         if ($LASTEXITCODE) { throw 'Assistant comparison failed' }
+    - name: Profile first and second help openings with both packaged interpreters
+      timeout-minutes: 2
+      shell: pwsh
+      run: |
+        $previous = (Get-ChildItem reference-app -Recurse -Filter RestoRenate.exe -File | Select-Object -First 1).DirectoryName
+        $candidate = (Resolve-Path ui-unpacked/RestoRenate).Path
+        foreach ($folder in @($previous, $candidate)) {
+          & "$folder/runtime/python/python.exe" tests/help_profile.py $folder
+          if ($LASTEXITCODE) { throw 'Help profile failed' }
+        }
     - if: always()
       uses: actions/upload-artifact@v4
       with:
