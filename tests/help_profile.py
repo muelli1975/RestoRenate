@@ -32,6 +32,46 @@ def settle():
     assert not errors, errors
 
 
+def compare_layout(ui):
+    """Measure local alternatives in this test process only. Preserve all package files."""
+    from statistics import median
+    from tkinter import font, ttk
+    from unittest.mock import patch
+    face = font.nametofont("TkDefaultFont", root=window)
+    original = face.actual("size")
+    measurements = {}
+    # Rotate the order so that no variant is always the first after a pause.
+    variants = ["normal", "no-caption-hook", "plain-close", "nine-point"]
+    try:
+        for i in range(len(variants)):
+            for case in variants[i:] + variants[:i]:
+                face.configure(size=9 if case == "nine-point" else original)
+                settle()
+                hook = look_controls.bind_dialog_caption
+                button = look_controls.DialogButton
+                if case == "no-caption-hook":
+                    hook = lambda dialog: None
+                elif case == "plain-close":
+                    button = ttk.Button
+                with patch.object(look_controls, "bind_dialog_caption", hook), \
+                     patch.object(look_controls, "DialogButton", button):
+                    start = time.perf_counter()
+                    look_controls.open_controls(ui)
+                    elapsed = round((time.perf_counter() - start)*1000, 1)
+                    settle()
+                    dialog = ui.controls_help
+                    assert dialog.winfo_viewable() and dialog.title() == "Bedienhilfe"
+                    print("HELP CASE", case, face.actual("size"), elapsed, dialog.winfo_geometry())
+                    measurements.setdefault(case, []).append(elapsed)
+                    dialog.event_generate("<Escape>")
+                    settle()
+                    assert not dialog.winfo_exists()
+    finally:
+        face.configure(size=original)
+    for case, times in measurements.items():
+        print("HELP TIMING", case, median(times), max(times))
+
+
 with TemporaryDirectory() as folder:
     app.SETTINGS = Path(folder)/"settings.json"
     app.SETTINGS.write_text('{"compute":"cpu","language":"de"}')
@@ -58,6 +98,8 @@ with TemporaryDirectory() as folder:
             dialog.event_generate("<Escape>")
             settle()
             assert not dialog.winfo_exists()
+        if "--layout" in sys.argv:
+            compare_layout(ui)
     finally:
         window.destroy()
     assert not errors, errors
