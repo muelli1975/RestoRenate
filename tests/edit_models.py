@@ -356,6 +356,7 @@ def check_layout(source, language):
                 if menu.type(index) != 'separator']
 
     window = tk.Tk()
+    gui = None
     compute = MPS if MACOS else NVIDIA
     try:
         ttk.Style(window).theme_use('clam')
@@ -525,7 +526,10 @@ def check_layout(source, language):
         finally:
             dialog.destroy()
     finally:
-        window.destroy()
+        if gui is None:
+            window.destroy()
+        else:
+            gui.destroy_window()
 
 
 def check_compute_settings(directory):
