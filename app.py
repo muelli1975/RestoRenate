@@ -654,7 +654,7 @@ class Application:
                                          command=self.preload_clicked, style='Input.TButton')
         self.preload_button.grid(row=8, column=0, sticky='e', pady=(6, 2))
         self.method_widget = ttk.Menubutton(left, textvariable=self.method, style='Method.Input.TMenubutton',
-                                            takefocus=True)
+                                            takefocus='ttk::takefocus')
         self.method_widget.grid(row=9, column=0, sticky='ew')
         self.method_menu_colors = dict(menu_colors, disabledforeground=GOLD)
         self.method_menu = SelectionMenu(self.method_widget, self.method, **self.method_menu_colors)
