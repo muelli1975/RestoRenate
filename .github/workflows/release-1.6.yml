@@ -1,7 +1,7 @@
 name: Publish RestoRenate 1.6
 on:
   push:
-    branches: [main, test/1.6-upscale]
+    branches: [main]
 permissions:
   contents: read
   actions: read
