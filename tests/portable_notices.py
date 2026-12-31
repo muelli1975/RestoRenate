@@ -23,9 +23,29 @@ def verify_notice(section):
     return text
 
 
+def check_exiftool(report):
+    """The author tarball and source tag may include different documentation."""
+    root = "RestoRenate/tools/exiftool/"
+    def files(side):
+        return {item["path"][len(root):]: item["sha256"] for item in report[side]["files"]
+                if item["path"].startswith(root)}
+    previous, current = files("previous"), files("candidate")
+    def runtime(index):
+        return {name: sha for name, sha in index.items()
+                if name == "exiftool" or name.startswith("lib/")}
+    before, after = runtime(previous), runtime(current)
+    assert "exiftool" in before and "lib/Image/ExifTool.pm" in before
+    changed = sorted(k for k in previous.keys() & current.keys() if previous[k] != current[k])
+    print("EXIFTOOL", report["spec"]["platform"], len(before), len(after),
+          "added", sorted(current.keys() - previous.keys()), "missing", sorted(previous.keys() - current.keys()),
+          "changed", changed)
+    assert before == after, "Bundled ExifTool code differs from the verified predecessor"
+
+
 def native(inventory):
     with gzip.open(inventory) as stream:
         report = json.load(stream)
+    check_exiftool(report)
     old, new = [verify_notice(report[key]) for key in ("previous", "candidate")]
     diff = list(difflib.unified_diff(old.splitlines(), new.splitlines(), n=0))
     print("NOTICES", report["spec"]["platform"], diff)
