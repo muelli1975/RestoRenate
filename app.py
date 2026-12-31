@@ -492,7 +492,13 @@ class Application:
         self.controls.extend((self.language_button, self.processing_button, self.compute_button))
         self.refresh_processing_menu()
 
-        panel_gap, body_padding, preview_padding = self.px(ui.GAP_SECTION), self.px(ui.INSET), self.px(ui.INSET)
+        # On narrow desktops the full LUT row plus the settings panel can
+        # require 1028 px on a 1024 px screen. Keep the outer edges aligned
+        # and the control widths intact. Reserve 12 fewer px before mapping.
+        narrow = self.window.winfo_screenwidth() <= px(1080)
+        panel_gap = px(ui.INSET if narrow else ui.GAP_SECTION)
+        body_padding = px(ui.INSET)
+        preview_padding = px(ui.GAP_CONTROL if narrow else ui.INSET)
         panel_inset, field_gap = self.px(ui.INSET), self.px(ui.GAP_CONTROL)
         style_font = ttk.Style(self.window).lookup('Input.TMenubutton', 'font') or 'TkDefaultFont'
         menu_font = font.Font(root=self.window, font=style_font)

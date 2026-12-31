@@ -26,6 +26,8 @@ Für programmeigene „Ausgabeoptionen …“ gilt pro Dialog und Programmlauf d
 
 Bei der Abnahme beide Sprachen, 100, 125 und 150 %, erneutes Öffnen, Neustart sowie zwei unterschiedlich skalierte Bildschirme prüfen. Automatische Prüfungen und noch ausstehende Praxisprüfungen getrennt ausweisen.
 
+Bei einer Bildschirmbreite bis 1.080 logischen Pixeln liegen 12 px zwischen Einstellbereich und Vorschau. Die Vorschau erhält dann 8 px seitlichen Innenrand. Die äußeren Kanten und die Breiten der Bedienelemente bleiben erhalten.
+
 ## Geltungsbereich und Nachweise
 
 - Die [lokale Normfassung 0.10](docs/Gestaltungs-und-Bedienstandard_0.10.md) entspricht dem [festen Stand in StereoFine](https://github.com/muelli1975/StereoFine/blob/8e0d1252da6f81817bb52036827ceb2e16095954/docs/Gestaltungs-und-Bedienstandard_0.10.md). Die Git-Dateikennung lautet `90a03f633439ec91d6ef7999cd6343ceb539255e`. Der Abgleich funktioniert ohne Netzwerk.
