@@ -68,11 +68,12 @@ with tempfile.TemporaryDirectory() as temp:
             assert ui.compute_button.cget('text') == prefix + ' · ' + app.compute_label(ui.active_compute) + ' ↻'
             settle()
             minimum, height = window.minsize()
-            wide = min(window.winfo_screenwidth()-40, minimum+320)
-            assert wide > minimum
+            wide = min(window.winfo_screenwidth(), minimum+320)
+            print('SIZE', language,window.winfo_screenwidth(),window.winfo_screenheight(),minimum,height,wide,flush=True)
+            assert wide > minimum, (wide,minimum)
             snapshots = []
             for width in (wide, minimum, wide):
-                window.geometry(f'{width}x{max(height, min(860,window.winfo_screenheight()-90))}+8+8')
+                window.geometry(f'{width}x{max(height, min(860,window.winfo_screenheight()-90))}+0+0')
                 settle()
                 boxes = [measure(w, window, True) for w in (ui.brand_title, ui.brand_subtitle, ui.language_button,
                                                         ui.compute_button,ui.preload_button,ui.prompt_button,ui.assistant_button)]
