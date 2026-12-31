@@ -39,6 +39,15 @@ jobs:
     - uses: muelli1975/StereoFine/.github/actions/package-navigation@3db585787bde6c988977cf8529cac832f14f8a7a
       with:
         token: ${{ github.token }}
+    - name: Check visible actions in all packaged dialog families at three desktop scales
+      shell: pwsh
+      env:
+        PYTHONUTF8: '1'
+      run: |
+        $build = Get-Content ui-package/build.json -Raw | ConvertFrom-Json
+        $folder = Split-Path (Join-Path ui-unpacked $build.executable)
+        & "$folder/runtime/python/python.exe" -B -u tests/package_dialog_roles.py
+        if ($LASTEXITCODE) { throw 'Packaged dialog role verification failed' }
   package-inventory:
     if: github.event.repository.private == false && contains(github.event.head_commit.message, '[inventory-test]')
     runs-on: ubuntu-24.04
