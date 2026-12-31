@@ -48,6 +48,13 @@ jobs:
         $folder = Split-Path (Join-Path ui-unpacked $build.executable)
         & "$folder/runtime/python/python.exe" -B -u tests/package_dialog_roles.py
         if ($LASTEXITCODE) { throw 'Packaged dialog role verification failed' }
+    - name: Measure Escape to foreground and focus return in the verified regular EXE
+      shell: pwsh
+      env:
+        PYTHONUTF8: '1'
+      run: |
+        Move-Item -LiteralPath ui-unpacked -Destination module-check
+        python -u tests/ui_regular.py RestoRenate 1.8
   preload-cost:
     if: github.event.repository.private == false && contains(github.event.head_commit.message, '[preload-test]')
     runs-on: windows-2022
