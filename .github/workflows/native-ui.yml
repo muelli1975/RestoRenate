@@ -7,10 +7,10 @@ permissions:
   contents: read
 jobs:
   test:
-    if: github.event.repository.private == false && (contains(github.event.head_commit.message, '[native-ui-test]') || contains(github.event.head_commit.message, '[apple-check]'))
+    if: github.event.repository.private == false && (contains(github.event.head_commit.message, '[linux-check]') || contains(github.event.head_commit.message, '[native-ui-test]') || contains(github.event.head_commit.message, '[apple-check]'))
     strategy:
       fail-fast: false
-      matrix: ${{ fromJSON(contains(github.event.head_commit.message, '[native-ui-test]') && contains(github.event.head_commit.message, '[apple-check]') && '{"include":[{"os":"ubuntu-24.04","label":"Linux_x64"},{"os":"macos-26","label":"macOS_AppleSilicon"}]}' || contains(github.event.head_commit.message, '[apple-check]') && '{"include":[{"os":"macos-26","label":"macOS_AppleSilicon"}]}' || '{"include":[{"os":"ubuntu-24.04","label":"Linux_x64"},{"os":"macos-15","label":"macOS_AppleSilicon"}]}') }}
+      matrix: ${{ fromJSON(contains(github.event.head_commit.message, '[linux-check]') && !contains(github.event.head_commit.message, '[native-ui-test]') && !contains(github.event.head_commit.message, '[apple-check]') && '{"include":[{"os":"ubuntu-24.04","label":"Linux_x64"}]}' || contains(github.event.head_commit.message, '[native-ui-test]') && contains(github.event.head_commit.message, '[apple-check]') && '{"include":[{"os":"ubuntu-24.04","label":"Linux_x64"},{"os":"macos-26","label":"macOS_AppleSilicon"}]}' || contains(github.event.head_commit.message, '[apple-check]') && '{"include":[{"os":"macos-26","label":"macOS_AppleSilicon"}]}' || '{"include":[{"os":"ubuntu-24.04","label":"Linux_x64"},{"os":"macos-15","label":"macOS_AppleSilicon"}]}') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 55
     env:
@@ -118,7 +118,11 @@ jobs:
         failed=0
         for check in package_preload comparison_drag lut_controls edit_models export_formats; do
           echo "::group::$check"
-          "${gui[@]}" "$py" "tests/$check.py" "$ROOT_DIR" || failed=1
+          "${gui[@]}" "$py" "tests/$check.py" "$ROOT_DIR" 2>&1 | tee "$RUNNER_TEMP/$check.log" || failed=1
+          if grep -Eq 'invalid command name|Exception in Tkinter callback' "$RUNNER_TEMP/$check.log"; then
+            echo "::error::Tk callback failure in $check"
+            failed=1
+          fi
           echo "::endgroup::"
         done
         exit "$failed"
