@@ -183,6 +183,12 @@ def check_alignment(directory):
     try:
         dialog = CropDialog(window, (first, second), {}, first)
         window.update()
+        for control in (dialog.angle_slider, dialog.vertical_slider, dialog.side_slider):
+            field = control.entry
+            assert field.cget("corner_radius") == 0
+            assert (field.cget("width"), field.cget("height")) == (60, 25)
+            inset = int(field._entry.grid_info()["padx"])
+            assert abs(inset - field._apply_widget_scaling(8)) <= 1
         assert tuple(dialog.aspect_choice['values'][:2]) == ('Original', translate('Frei'))
         assert dialog.aspect_choice.get() == 'Original' and dialog.aspect == 'original'
         dialog.box = resize_box(dialog.box, image.size, (1, 1), (120, 60), dialog.aspect)

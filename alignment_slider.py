@@ -36,6 +36,11 @@ class CenteredSlider(ctk.CTkSlider):
         canvas.tag_lower(tag, 'slider_parts')
 
 
+class _AlignmentEntry(ctk.CTkEntry):
+    # CTk otherwise reduces the horizontal inset from 8 to 6 at radius zero.
+    _minimum_x_padding = 8
+
+
 class AlignmentSlider(tk.Frame):
     """Signed adjustment with a live preview and locale-aware numeric entry."""
 
@@ -52,9 +57,9 @@ class AlignmentSlider(tk.Frame):
         self.grid(row=1, column=column, sticky='ew', padx=(0, 10))
         parent.columnconfigure(column, weight=1)
         self.value = tk.StringVar(self)
-        self.entry = ctk.CTkEntry(self, width=60, height=25, textvariable=self.value, justify='right',
+        self.entry = _AlignmentEntry(self, width=60, height=25, textvariable=self.value, justify='right',
                                   fg_color=SECONDARY_BG, bg_color=APP_BG, border_color=BORDER,
-                                  text_color=TEXT, corner_radius=8, font=('Segoe UI', 12))
+                                  text_color=TEXT, corner_radius=0, font=('Segoe UI', 12))
         self.entry.pack(side='right')
         self.slider = CenteredSlider(self, from_=-limit, to=limit, number_of_steps=round(2 * limit / step),
                                      variable=variable, command=self.drag, width=68, bg_color=APP_BG,
