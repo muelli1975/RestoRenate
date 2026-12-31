@@ -185,6 +185,13 @@ class StandardTests(unittest.TestCase):
         self.addCleanup(sys.path.pop, 0)
         return import_module("dialog_buttons")
 
+    def dialog_module(self):
+        from importlib import import_module
+        import sys
+        sys.path.insert(0, str(ADAPTER))
+        self.addCleanup(sys.path.pop, 0)
+        return import_module("dialog_buttons")
+
     def test_dialog_actions(self):
         buttons = self.dialog_module()
         root = self.window()
@@ -193,7 +200,7 @@ class StandardTests(unittest.TestCase):
         top = self.tk.Toplevel(root)
         top.geometry("+40+40")
         hits = []
-        for source in ("", "Primary.TButton", "Dialog.TButton"):
+        for source in ("Input.TButton", "", "Primary.TButton", "Dialog.TButton"):
             button = buttons.DialogButton(top, text="Übernehmen", style=source,
                                           command=lambda: hits.append(1))
             top.withdraw()
