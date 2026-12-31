@@ -1,4 +1,5 @@
 """Select portable model downloads before starting a restoration."""
+import ui_standard as ui
 from dialog_buttons import DialogButton
 import download_view
 from progress_text import ProgressText
@@ -78,17 +79,17 @@ class PreloadDialog(tk.Toplevel):
         self.installed_bundled = set()
 
         viewport = tk.Frame(self, bg=APP_BG)
-        viewport.pack(fill='both', expand=True, padx=14, pady=(12, 0))
+        viewport.pack(fill='both', expand=True, padx=ui.INSET, pady=(ui.INSET, 0))
         self.list_canvas = canvas = tk.Canvas(viewport, bg=APP_BG, highlightthickness=0, bd=0)
         canvas.pack(side='left', fill='both', expand=True)
         options = tk.Frame(canvas, bg=APP_BG)
         canvas.create_window(0, 0, window=options, anchor='nw')
-        left = tk.Frame(options, bg=PANEL_BG, padx=12, pady=8)
-        right = self.upscaler_panel = tk.Frame(options, bg=PANEL_BG, padx=12, pady=8)
-        left.grid(row=0, column=0, padx=(0, 8), sticky='nsew')
+        left = tk.Frame(options, bg=PANEL_BG, padx=ui.INSET, pady=ui.GAP_CONTROL)
+        right = self.upscaler_panel = tk.Frame(options, bg=PANEL_BG, padx=ui.INSET, pady=ui.GAP_CONTROL)
+        left.grid(row=0, column=0, padx=(0, ui.GAP_CONTROL), sticky='nsew')
         right.grid(row=0, column=1, sticky='nsew')
-        ttk.Label(left, text=translate('Verfahren'), background=PANEL_BG).pack(anchor='w', pady=(0, 4))
-        ttk.Label(right, text='Upscaler', background=PANEL_BG).pack(anchor='w', pady=(0, 4))
+        ttk.Label(left, text=translate('Verfahren'), background=PANEL_BG).pack(anchor='w', pady=(0, ui.GAP_LABEL))
+        ttk.Label(right, text='Upscaler', background=PANEL_BG).pack(anchor='w', pady=(0, ui.GAP_LABEL))
 
         methods = available_preload_methods(compute, supports_nunchaku)
         grouped_bases = {base for base, _ in LIGHTNING_MODELS.values()}
@@ -129,7 +130,7 @@ class PreloadDialog(tk.Toplevel):
                                                        request=(UPSCALING, False, upscaler), spacing=(0, 2))
 
         if assistant_device:
-            ttk.Label(right, text=translate('Prompt-Assistenz'), background=PANEL_BG).pack(anchor='w', pady=(8, 4))
+            ttk.Label(right, text=translate('Prompt-Assistenz'), background=PANEL_BG).pack(anchor='w', pady=(ui.GAP_CONTROL, ui.GAP_LABEL))
             for key, name in ASSISTANT_MODELS.items():
                 request = AssistantPreload(key, assistant_device)
                 self.assistants[request] = self.option(right, name, 'Apache 2.0', request=request,
@@ -137,25 +138,25 @@ class PreloadDialog(tk.Toplevel):
             ttk.Label(right, text=translate('Gemeinsame Laufzeit · {0}', assistant_device),
                       background=PANEL_BG, foreground=MUTED).pack(anchor='w')
 
-        footer = tk.Frame(self, bg=APP_BG, padx=14, pady=10)
+        footer = tk.Frame(self, bg=APP_BG, padx=ui.INSET, pady=ui.GAP_CONTROL)
         footer.pack(fill='x')
         language = 'en' if translate('Abbrechen') == 'Cancel' else 'de'
         self.download_list = download_view.PreloadDownloadList(footer, language)
-        self.download_list.pack(fill='x', pady=(0, 3))
+        self.download_list.pack(fill='x', pady=(0, ui.GAP_LABEL))
         self.total = tk.StringVar(self)
-        tk.Label(footer, textvariable=self.total, bg=APP_BG, fg=MUTED).pack(anchor='w', pady=(0, 8))
+        tk.Label(footer, textvariable=self.total, bg=APP_BG, fg=MUTED).pack(anchor='w', pady=(0, ui.GAP_CONTROL))
         self.runtime_status = tk.StringVar(self)
-        tk.Label(footer, textvariable=self.runtime_status, bg=APP_BG, fg=MUTED).pack(anchor='w', pady=(0, 8))
+        tk.Label(footer, textvariable=self.runtime_status, bg=APP_BG, fg=MUTED).pack(anchor='w', pady=(0, ui.GAP_CONTROL))
         actions = tk.Frame(footer, bg=APP_BG)
         actions.pack(fill='x')
         DialogButton(actions, text=translate('Alle auswählen'),
                    command=lambda: self.select_all(True)).pack(side='left')
         DialogButton(actions, text=translate('Auswahl leeren'),
-                   command=lambda: self.select_all(False)).pack(side='left', padx=6)
+                   command=lambda: self.select_all(False)).pack(side='left', padx=ui.HALF_CONTROL)
         cancel = DialogButton(actions, text=translate('Abbrechen'), command=self.destroy)
         self.submit = DialogButton(actions, text=translate('Vorab laden'), style='Primary.TButton', command=self.apply)
         self.submit.pack(side='right')
-        cancel.pack(side='right', padx=6)
+        cancel.pack(side='right', padx=ui.HALF_CONTROL)
         self.bind('<Escape>', lambda event: self.destroy())
         self.protocol('WM_DELETE_WINDOW', self.destroy)
         self.update_total()
@@ -318,21 +319,21 @@ class PreloadProgress(tk.Toplevel):
         self.answer = None
         self.closed = closed
 
-        panel = tk.Frame(self, bg=PANEL_BG, padx=12, pady=10, width=448)
+        panel = tk.Frame(self, bg=PANEL_BG, padx=ui.INSET, pady=ui.GAP_CONTROL, width=448)
         panel.pack(fill='both', expand=True)
         panel.columnconfigure(0, weight=1, minsize=424)
         self.status = ProgressText(panel, bg=PANEL_BG, fg=TEXT)
         self.status.grid(row=0, column=0, sticky='ew')
         self.progress = ProgressTrack(panel, PANEL_BG, GOLD, BORDER)
-        self.progress.grid(row=1, column=0, sticky='ew', pady=6)
+        self.progress.grid(row=1, column=0, sticky='ew', pady=ui.HALF_CONTROL)
         self.details = ProgressText(panel, bg=PANEL_BG, fg=MUTED)
         self.details.grid(row=2, column=0, sticky='ew')
         actions = tk.Frame(self, bg=APP_BG)
-        actions.pack(fill='x', pady=(8, 0))
+        actions.pack(fill='x', pady=(ui.GAP_CONTROL, 0))
         self.dismiss_button = DialogButton(actions, command=self.dismiss)
         self.dismiss_button.pack(side='left')
         self.cancel_button = DialogButton(actions, command=cancel)
-        self.cancel_button.pack(side='right', padx=(4, 6))
+        self.cancel_button.pack(side='right', padx=(ui.GAP_LABEL, ui.GAP_CONTROL))
         self.approve_button = DialogButton(actions, style='Primary.TButton', command=self.approve)
         self.localize()
         self.update_status(translate('Modelldateien werden geprüft …'))

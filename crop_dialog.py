@@ -1,4 +1,5 @@
 """Modal editor for non-destructive crop selections."""
+import ui_standard as ui
 from dialog_buttons import DialogButton
 import tkinter as tk
 from tkinter import ttk
@@ -48,16 +49,16 @@ class CropDialog(tk.Toplevel):
         self.alignment = Alignment()
         self.redraw_job = None
 
-        toolbar = tk.Frame(self, bg=APP_BG, padx=12, pady=10)
+        toolbar = tk.Frame(self, bg=APP_BG, padx=ui.INSET, pady=ui.GAP_CONTROL)
         toolbar.pack(fill='x')
         if len(self.sources) > 1:
             self.source_choice = ttk.Combobox(toolbar, state='readonly', width=1,
                                              values=tuple(source.name for source in self.sources))
-            self.source_choice.pack(side='left', fill='x', expand=True, padx=(0, 12))
+            self.source_choice.pack(side='left', fill='x', expand=True, padx=(0, ui.INSET))
             self.source_choice.bind('<<ComboboxSelected>>', self.choose_source)
         else:
             self.source_choice = None
-        tk.Label(toolbar, text=translate('Seitenverhältnis'), bg=APP_BG, fg=MUTED).pack(side='left', padx=(0, 6))
+        tk.Label(toolbar, text=translate('Seitenverhältnis'), bg=APP_BG, fg=MUTED).pack(side='left', padx=(0, ui.GAP_CONTROL))
         self.aspect_choice = ttk.Combobox(toolbar, state='readonly', width=19)
         self.aspect_choice.pack(side='left')
         self.aspect_choice.bind('<<ComboboxSelected>>', self.choose_aspect)
@@ -65,7 +66,7 @@ class CropDialog(tk.Toplevel):
         self.custom_entry.bind('<Return>', self.enter_custom_aspect)
         self.custom_entry.bind('<FocusOut>', lambda event: self.commit_custom_aspect(report_error=False))
 
-        alignment_bar = tk.Frame(self, bg=APP_BG, padx=12)
+        alignment_bar = tk.Frame(self, bg=APP_BG, padx=ui.INSET)
         alignment_bar.pack(fill='x')
         self.angle = tk.DoubleVar(self, 0.)
         self.vertical = tk.IntVar(self, 0)
@@ -94,14 +95,14 @@ class CropDialog(tk.Toplevel):
             self.canvas.bind(f'<Control-{key}>', lambda event, dx=dx, dy=dy: self.nudge(5 * dx, 5 * dy))
             self.canvas.bind(f'<Shift-{key}>', lambda event, dx=dx, dy=dy: self.step_alignment(dx, -dy))
 
-        footer = tk.Frame(self, bg=APP_BG, padx=12, pady=10)
+        footer = tk.Frame(self, bg=APP_BG, padx=ui.INSET, pady=ui.GAP_CONTROL)
         footer.pack(fill='x')
         self.dimensions = tk.StringVar(self)
         tk.Label(footer, textvariable=self.dimensions, bg=APP_BG, fg=MUTED).pack(side='left')
         self.apply_button = DialogButton(footer, text=translate('Übernehmen'), style='Primary.TButton',
                                        command=self.apply_crop)
         self.apply_button.pack(side='right')
-        DialogButton(footer, text=translate('Abbrechen'), command=self.destroy).pack(side='right', padx=6)
+        DialogButton(footer, text=translate('Abbrechen'), command=self.destroy).pack(side='right', padx=ui.HALF_CONTROL)
         self.reset_button = DialogButton(footer, text=translate('Zurücksetzen'), command=self.reset_crop)
         self.reset_button.pack(side='right')
 
@@ -195,7 +196,7 @@ class CropDialog(tk.Toplevel):
         width, height = self.image.size if self.aspect == 'original' else self.aspect or box_size(self.box)
         self.custom_entry.delete(0, 'end')
         self.custom_entry.insert(0, f'{width}:{height}')
-        self.custom_entry.pack(side='left', padx=(6, 0))
+        self.custom_entry.pack(side='left', padx=(ui.GAP_CONTROL, 0))
 
     def commit_custom_aspect(self, *, report_error=True):
         if self.image is None or self.aspect_choice.current() != len(self.aspects):

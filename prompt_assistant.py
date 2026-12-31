@@ -1,4 +1,5 @@
 """Dark Tk editor for a single local image-editing prompt."""
+import ui_standard as ui
 from dialog_buttons import DialogButton
 from windows_dpi import pixels
 import download_view
@@ -64,9 +65,9 @@ class PromptAssistant(tk.Toplevel):
         self.rowconfigure(1, weight=1)
         self.rowconfigure(3, weight=1)
         top = tk.Frame(self, bg=PANEL_BG)
-        top.grid(row=0, column=0, sticky='ew', padx=12, pady=(10, 4))
+        top.grid(row=0, column=0, sticky='ew', padx=ui.INSET, pady=(ui.GAP_CONTROL, ui.GAP_LABEL))
         top.columnconfigure(1, weight=1)
-        tk.Label(top, text=tr('Sprachmodell'), bg=PANEL_BG, fg=TEXT).grid(row=0, column=0, padx=(0, 5))
+        tk.Label(top, text=tr('Sprachmodell'), bg=PANEL_BG, fg=TEXT).grid(row=0, column=0, padx=(0, ui.GAP_CONTROL))
         self.model_label = tk.StringVar(self, value=tr('Qwen3.5-4B · Standard'))
         self.model = ttk.Menubutton(top, style='Input.TMenubutton', textvariable=self.model_label)
         self.model.grid(row=0, column=1, sticky='ew')
@@ -75,7 +76,7 @@ class PromptAssistant(tk.Toplevel):
                                   activebackground=HOVER_BG, activeforeground=TEXT)
         self.model.configure(menu=self.model_menu)
         self.model_choice = tk.StringVar(self)
-        tk.Label(top, text=tr('Gerät'), bg=PANEL_BG, fg=TEXT).grid(row=0, column=2, padx=(12, 5))
+        tk.Label(top, text=tr('Gerät'), bg=PANEL_BG, fg=TEXT).grid(row=0, column=2, padx=(ui.INSET, ui.GAP_CONTROL))
         devices = ('NVIDIA (CUDA)', 'CPU') if has_cuda else ('CPU',)
         saved_device = app.config.get('assistant_device')
         self.device = ttk.Combobox(top, values=devices, width=14, state='readonly')
@@ -87,7 +88,7 @@ class PromptAssistant(tk.Toplevel):
         self.draft.insert('1.0', self.original)
         self.message_label = tk.Label(self, text=tr('Nachricht'), bg=PANEL_BG, fg=TEXT,
                                       font=('Segoe UI', 10, 'bold'), anchor='w')
-        self.message_label.grid(row=2, column=0, sticky='w', padx=12, pady=(6, 3))
+        self.message_label.grid(row=2, column=0, sticky='w', padx=ui.INSET, pady=(ui.GAP_LABEL, ui.GAP_LABEL))
         self.brief = self.editor(3, 3)
         self.bind('<Button-1>', field_focus, add='+')
         newline = self.brief.bind_class('Text', '<Return>')
@@ -97,14 +98,14 @@ class PromptAssistant(tk.Toplevel):
             self.brief.bind(f'<Control-{key}>', lambda _: 'break')
         self.status = tk.StringVar()
         tk.Label(self, textvariable=self.status, bg=PANEL_BG, fg=TEXT, anchor='w', wraplength=430).grid(
-            row=4, column=0, sticky='ew', padx=12)
+            row=4, column=0, sticky='ew', padx=ui.INSET)
         actions = tk.Frame(self, bg=PANEL_BG)
-        actions.grid(row=5, column=0, sticky='e', padx=12, pady=(4, 12))
+        actions.grid(row=5, column=0, sticky='e', padx=ui.INSET, pady=(ui.GAP_LABEL, ui.INSET))
         self.send = DialogButton(actions, text=tr('Senden'), command=self.submit)
-        self.send.pack(side='left', padx=3)
+        self.send.pack(side='left', padx=ui.HALF_CONTROL)
         self.apply = DialogButton(actions, text=tr('Prompt übernehmen'), command=self.accept)
-        self.apply.pack(side='left', padx=3)
-        DialogButton(actions, text=tr('Schließen'), command=self.close).pack(side='left', padx=3)
+        self.apply.pack(side='left', padx=ui.HALF_CONTROL)
+        DialogButton(actions, text=tr('Schließen'), command=self.close).pack(side='left', padx=ui.HALF_CONTROL)
         self.bind('<Escape>', lambda e: self.close())
         # Measure the widest built-in name with the active language, font and display scale.
         self.update_idletasks()
@@ -117,7 +118,7 @@ class PromptAssistant(tk.Toplevel):
 
     def editor(self, row, height):
         area = tk.Frame(self, bg=PANEL_BG)
-        area.grid(row=row, column=0, sticky='nsew', padx=12)
+        area.grid(row=row, column=0, sticky='nsew', padx=ui.INSET)
         field = tk.Text(area, height=height, width=30, wrap='word', bg=SECONDARY_BG, fg=TEXT,
                         insertbackground=TEXT, selectbackground=HOVER_BG, selectforeground=TEXT,
                         highlightthickness=1, highlightbackground=BORDER, highlightcolor=GOLD_LIGHT,
