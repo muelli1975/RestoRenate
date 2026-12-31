@@ -425,7 +425,7 @@ class Application:
         windows_dpi.scale_controls(self.window)
         ui.field_metrics(self.window, input_menus=True)
         px = self.px
-        header = tk.Frame(self.window, bg=BG, padx=ui.INSET, pady=2 if self.compact_window else 4)
+        header = tk.Frame(self.window, bg=BG, padx=self.px(ui.INSET), pady=2 if self.compact_window else 4)
         header.pack(fill='x')
         self.header = header
         header.columnconfigure(1, weight=1)
@@ -449,14 +449,14 @@ class Application:
         self.language_button.configure(menu=languages)
         ui.field_width(self.language_button, 96, LANGUAGE_LABELS.values())
         ui.language_ticks(self.language_button, languages, tuple(LANGUAGE_LABELS.values()))
-        self.language_button.pack(side='right', padx=(0, ui.GAP_CONTROL))
+        self.language_button.pack(side='right', padx=(0, self.px(ui.GAP_CONTROL)))
         self.processing_button = ttk.Menubutton(self.header_controls, text='Presets')
         self.processing_mark = tk.StringVar(self.window)
         self.processing_menu = SelectionMenu(self.processing_button, self.processing_mark,
                                              postcommand=self.update_processing_mark, **menu_colors)
         self.processing_delete_menu = tk.Menu(self.processing_menu, **menu_colors)
         self.processing_button.configure(menu=self.processing_menu)
-        self.processing_button.pack(side='right', padx=(0, ui.GAP_CONTROL))
+        self.processing_button.pack(side='right', padx=(0, self.px(ui.GAP_CONTROL)))
         self.compute_button = ttk.Menubutton(self.header_controls)
         self.update_compute_label()
         compute_menu = self.compute_menu = tk.Menu(self.compute_button, **menu_colors)
@@ -464,7 +464,7 @@ class Application:
             compute_menu.add_radiobutton(label=compute_label(compute), variable=self.compute, value=compute,
                                          command=self.choose_compute)
         self.compute_button.configure(menu=compute_menu)
-        self.compute_button.pack(side='right', padx=(0, ui.GAP_CONTROL))
+        self.compute_button.pack(side='right', padx=(0, self.px(ui.GAP_CONTROL)))
 
         # Reserve both languages and the longest device label, including restart.
         # Only a width change may move the description to the second row.
@@ -481,7 +481,7 @@ class Application:
             description = max(subtitle_font.measure(s) for s in (label, ENGLISH[label]))
             required = (2 * int(header.cget('padx')) + self.brand_title.winfo_reqwidth()
                         + px(24) + description + 4 + device_width + self.processing_button.winfo_reqwidth()
-                        + self.language_button.winfo_reqwidth() + 12)
+                        + self.language_button.winfo_reqwidth() + 3 * self.px(ui.GAP_CONTROL))
             stacked = event.width < required
             if stacked != bool(int(subtitle.grid_info()['row'])):
                 subtitle.grid_configure(row=int(stacked), column=0 if stacked else 1,
@@ -492,8 +492,8 @@ class Application:
         self.controls.extend((self.language_button, self.processing_button, self.compute_button))
         self.refresh_processing_menu()
 
-        panel_gap, body_padding, preview_padding = ui.GAP_SECTION, ui.INSET, ui.INSET
-        panel_inset, field_gap = ui.INSET, ui.GAP_CONTROL
+        panel_gap, body_padding, preview_padding = self.px(ui.GAP_SECTION), self.px(ui.INSET), self.px(ui.INSET)
+        panel_inset, field_gap = self.px(ui.INSET), self.px(ui.GAP_CONTROL)
         style_font = ttk.Style(self.window).lookup('Input.TMenubutton', 'font') or 'TkDefaultFont'
         menu_font = font.Font(root=self.window, font=style_font)
         model_width = max(menu_font.measure(name) for name in UPSCALERS) + px(28) + field_gap
@@ -523,7 +523,7 @@ class Application:
         settings_slot.pack_propagate(False)
         parent = settings_slot
         if short:
-            actions = tk.Frame(settings_slot, bg=PANEL, padx=panel_inset, pady=ui.HALF_CONTROL)
+            actions = tk.Frame(settings_slot, bg=PANEL, padx=panel_inset, pady=self.px(ui.HALF_CONTROL))
             actions.pack(side='bottom', fill='x')
             actions.columnconfigure(0, weight=1)
             for edge in ('top', 'bottom'):
@@ -533,7 +533,7 @@ class Application:
             canvas.configure(yscrollcommand=bar.set)
             canvas.pack(side='left', fill='both', expand=True)
             parent = canvas
-        left = self.settings_panel = tk.Frame(parent, bg=PANEL, padx=panel_inset, pady=ui.HALF_CONTROL if self.compact_window else ui.GAP_CONTROL)
+        left = self.settings_panel = tk.Frame(parent, bg=PANEL, padx=panel_inset, pady=self.px(ui.HALF_CONTROL) if self.compact_window else self.px(ui.GAP_CONTROL))
         if short:
             item = canvas.create_window(0, 0, window=left, anchor='nw')
 
@@ -588,15 +588,15 @@ class Application:
         entry = ttk.Entry(left, textvariable=self.input_value, state='readonly', style='Path.TEntry')
         entry.grid(row=1, column=0, sticky='ew')
         input_actions = tk.Frame(left, bg=PANEL)
-        input_actions.grid(row=2, column=0, sticky='ew', pady=(ui.GAP_LABEL, 0))
+        input_actions.grid(row=2, column=0, sticky='ew', pady=(self.px(ui.GAP_LABEL), 0))
         paths = tk.Frame(input_actions, bg=PANEL)
         paths.pack(fill='x')
         button(paths, 'Bild …', self.choose_photo, width=-1).pack(side='left')
-        button(paths, 'Ordner …', self.choose_folder, width=-1).pack(side='left', padx=ui.HALF_CONTROL)
+        button(paths, 'Ordner …', self.choose_folder, width=-1).pack(side='left', padx=self.px(ui.HALF_CONTROL))
         self.crop_button = button(paths, 'Beschnitt …', self.edit_crop, state='disabled', width=-1)
         self.crop_button.pack(side='left')
         self.rotate_button = self.labelled(ttk.Menubutton, paths, 'Drehen', width=-1, style='Input.TMenubutton')
-        self.rotate_button.pack(side='left', padx=(ui.GAP_LABEL, 0))
+        self.rotate_button.pack(side='left', padx=(self.px(ui.GAP_LABEL), 0))
         rotations = self.rotation_menu = tk.Menu(self.rotate_button, **menu_colors)
         for caption, turn in ROTATION_CHOICES:
             rotations.add_command(label=translate(caption), command=lambda turn=turn: self.rotate_source(turn))
@@ -610,24 +610,24 @@ class Application:
             checkbox, destination, 'Unterordner im Eingabeordner verwenden',
             variable=self.output_in_source, command=self.update_output_controls,
         )
-        self.output_mode.pack(anchor='w', pady=(0, ui.GAP_LABEL))
+        self.output_mode.pack(anchor='w', pady=(0, self.px(ui.GAP_LABEL)))
         self.controls.append(self.output_mode)
         output_row = tk.Frame(destination, bg=PANEL)
         output_row.pack(fill='x')
         self.output_entry = ttk.Entry(output_row, style='Path.TEntry')
-        self.output_entry.pack(side='left', fill='x', expand=True, padx=(0, ui.GAP_LABEL))
+        self.output_entry.pack(side='left', fill='x', expand=True, padx=(0, self.px(ui.GAP_LABEL)))
         button(output_row, 'Auswählen …', self.choose_output).pack(side='right')
         self.update_output_controls()
         self.format_widget = ttk.Combobox(left, state='readonly', height=len(FORMATS))
         self.refresh_format_menu()
         self.format_widget.bind('<<ComboboxSelected>>', self.select_output_format)
-        self.format_widget.grid(row=5, column=0, sticky='ew', pady=(ui.GAP_LABEL, 0))
+        self.format_widget.grid(row=5, column=0, sticky='ew', pady=(self.px(ui.GAP_LABEL), 0))
         scaling = tk.Frame(left, bg=PANEL)
-        scaling.grid(row=6, column=0, sticky='ew', pady=(ui.GAP_LABEL, 0))
+        scaling.grid(row=6, column=0, sticky='ew', pady=(self.px(ui.GAP_LABEL), 0))
         scaling.columnconfigure(0, weight=1, minsize=model_width)
         scaling.columnconfigure(1, weight=1, minsize=size_width)
         tk.Label(scaling, text='Upscaler', bg=PANEL, fg=INK, anchor='w').grid(
-            row=0, column=0, sticky='ew', padx=(0, ui.GAP_CONTROL))
+            row=0, column=0, sticky='ew', padx=(0, self.px(ui.GAP_CONTROL)))
         self.labelled(tk.Label, scaling, 'Zielgröße', bg=PANEL, fg=INK, anchor='w').grid(row=0, column=1, sticky='ew')
         self.upscale_options = ttk.Menubutton(scaling, textvariable=self.upscaler,
                                               style='Input.TMenubutton')
@@ -651,11 +651,11 @@ class Application:
         self.side_entry.bind('<Return>', self.scaling_changed)
         self.controls.append(self.side_entry)
         tk.Label(left, textvariable=self.dimensions, bg=PANEL, fg=MUTED, anchor='w',
-                 justify='left', wraplength=px(336)).grid(row=7, column=0, sticky='ew', pady=(ui.GAP_LABEL, 0))
+                 justify='left', wraplength=px(336)).grid(row=7, column=0, sticky='ew', pady=(self.px(ui.GAP_LABEL), 0))
         label('Verfahren', 8)
         self.preload_button = ttk.Button(left, text=translate('Modelle vorab laden …'),
                                          command=self.preload_clicked, style='Input.TButton')
-        self.preload_button.grid(row=8, column=0, sticky='e', pady=(ui.GAP_LABEL, ui.GAP_LABEL))
+        self.preload_button.grid(row=8, column=0, sticky='e', pady=(self.px(ui.GAP_LABEL), self.px(ui.GAP_LABEL)))
         self.method_widget = ttk.Menubutton(left, textvariable=self.method, style='Method.Input.TMenubutton',
                                             takefocus='ttk::takefocus')
         self.method_widget.grid(row=9, column=0, sticky='ew')
@@ -667,9 +667,9 @@ class Application:
         self.restoration_heading = self.labelled(
             tk.Label, left, 'Restaurierung', bg=PANEL, fg=INK, anchor='w', font=('Segoe UI', 10, 'bold'),
         )
-        self.restoration_heading.grid(row=10, column=0, sticky='ew', pady=(ui.GAP_LABEL, ui.GAP_LABEL))
+        self.restoration_heading.grid(row=10, column=0, sticky='ew', pady=(self.px(ui.GAP_LABEL), self.px(ui.GAP_LABEL)))
         self.prompt_header = tk.Frame(left, bg=PANEL)
-        self.prompt_header.grid(row=10, column=0, sticky='ew', pady=(ui.GAP_LABEL, 0))
+        self.prompt_header.grid(row=10, column=0, sticky='ew', pady=(self.px(ui.GAP_LABEL), 0))
         self.prompt_header.columnconfigure(0, weight=1)
         self.prompt_button = ttk.Menubutton(self.prompt_header, text='Prompt', style='Prompt.Input.TMenubutton',
                                             takefocus=True)
@@ -680,7 +680,7 @@ class Application:
         self.preset_caption = tk.Label(self.prompt_header, textvariable=self.preset, bg=PANEL, fg=GOLD_LIGHT,
                                        anchor='w', justify='left', width=1, wraplength=px(300), padx=0, pady=0,
                                        borderwidth=0, highlightthickness=0)
-        self.preset_caption.grid(row=1, column=0, columnspan=2, sticky='ew', pady=(ui.GAP_LABEL, ui.GAP_LABEL))
+        self.preset_caption.grid(row=1, column=0, columnspan=2, sticky='ew', pady=(self.px(ui.GAP_LABEL), self.px(ui.GAP_LABEL)))
         self.preset_caption.bind('<Configure>', self.wrap_prompt_name)
         prompt_frame = tk.Frame(left, bg=PANEL)
         prompt_frame.grid(row=11, column=0, sticky='nsew')
@@ -697,17 +697,17 @@ class Application:
         self.microsoft_options = tk.Frame(prompt_frame, bg=PANEL)
         self.microsoft_options.grid(row=0, column=0, sticky='new')
         scratches = self.labelled(checkbox, self.microsoft_options, 'Kratzer reparieren', variable=self.scratches)
-        scratches.pack(anchor='w', pady=(0, ui.GAP_LABEL))
+        scratches.pack(anchor='w', pady=(0, self.px(ui.GAP_LABEL)))
         faces = self.labelled(checkbox, self.microsoft_options, 'Gesichter verbessern',
                               variable=self.faces)
         faces.pack(anchor='w')
         colorization = tk.Frame(self.microsoft_options, bg=PANEL)
-        colorization.pack(fill='x', pady=(ui.GAP_LABEL, 0))
+        colorization.pack(fill='x', pady=(self.px(ui.GAP_LABEL), 0))
         self.microsoft_colorize_control = self.labelled(
             checkbox, colorization, 'Kolorieren', variable=self.microsoft_colorize,
             command=self.microsoft_colorization_changed,
         )
-        self.microsoft_colorize_control.pack(side='left', padx=(0, ui.GAP_CONTROL))
+        self.microsoft_colorize_control.pack(side='left', padx=(0, self.px(ui.GAP_CONTROL)))
         self.microsoft_colorizer_widget = ttk.Combobox(
             colorization, textvariable=self.microsoft_colorizer, values=tuple(COLORIZATION_IDS), width=1,
         )
@@ -715,10 +715,10 @@ class Application:
         self.microsoft_colorizer_widget.bind('<<ComboboxSelected>>', self.microsoft_colorization_changed)
         self.controls.extend((scratches, faces, self.microsoft_colorize_control))
         self.labelled(tk.Label, self.microsoft_options, 'Klassische Restaurierung ohne Prompt', bg=PANEL,
-                 fg=MUTED, anchor='w').pack(fill='x', pady=(ui.GAP_LABEL, 0))
+                 fg=MUTED, anchor='w').pack(fill='x', pady=(self.px(ui.GAP_LABEL), 0))
         self.microsoft_options.grid_remove()
         self.variant_row = tk.Frame(left, bg=PANEL)
-        self.variant_row.grid(row=13, column=0, sticky='ew', pady=(ui.GAP_LABEL, 0))
+        self.variant_row.grid(row=13, column=0, sticky='ew', pady=(self.px(ui.GAP_LABEL), 0))
         self.labelled(tk.Label, self.variant_row, 'Varianten pro Bild', bg=PANEL, fg=INK).pack(side='left')
         validate_variants = self.window.register(lambda value: not value or value in VARIANT_COUNTS)
         self.variant_widget = ttk.Spinbox(
@@ -726,89 +726,89 @@ class Application:
             validate='key', validatecommand=(validate_variants, '%P'),
         )
         ui.field_width(self.variant_widget, 64, ("100",))
-        self.variant_widget.pack(side='left', padx=(ui.GAP_CONTROL, 0))
+        self.variant_widget.pack(side='left', padx=(self.px(ui.GAP_CONTROL), 0))
         self.variant_widget.bind('<FocusOut>', self.finish_variant_edit)
         self.variant_widget.bind('<Return>', self.finish_variant_edit)
-        tk.Label(self.variant_row, text=f'1–{MAX_VARIANTS}', bg=PANEL, fg=MUTED).pack(side='left', padx=(ui.GAP_CONTROL, 0))
+        tk.Label(self.variant_row, text=f'1–{MAX_VARIANTS}', bg=PANEL, fg=MUTED).pack(side='left', padx=(self.px(ui.GAP_CONTROL), 0))
         self.controls.append(self.variant_widget)
         self.seed_row = tk.Frame(left, bg=PANEL)
-        self.seed_row.grid(row=14, column=0, sticky='ew', pady=(ui.GAP_LABEL, 0))
+        self.seed_row.grid(row=14, column=0, sticky='ew', pady=(self.px(ui.GAP_LABEL), 0))
         tk.Label(self.seed_row, text='Seed', bg=PANEL, fg=INK).pack(side='left')
         self.seed_entry = ttk.Entry(self.seed_row, textvariable=self.seed_value, width=1, style='Seed.TEntry')
         ui.field_width(self.seed_entry, 168, ("18446744073709551615",))
-        self.seed_entry.pack(side='left', fill='x', expand=True, padx=(ui.GAP_CONTROL, 0))
+        self.seed_entry.pack(side='left', fill='x', expand=True, padx=(self.px(ui.GAP_CONTROL), 0))
         attach_tooltip(self.seed_entry, lambda: translate('Leer lassen für Zufalls-Seed.'))
         self.clear_seed_button = self.labelled(ttk.Button, self.seed_row, 'Leeren',
                                                command=lambda: self.seed_value.set(''), width=-1, style='Input.TButton')
-        self.clear_seed_button.pack(side='left', padx=(ui.GAP_LABEL, 0))
+        self.clear_seed_button.pack(side='left', padx=(self.px(ui.GAP_LABEL), 0))
         self.seed_actions = tk.Frame(left, bg=PANEL)
-        self.seed_actions.grid(row=15, column=0, sticky='ew', pady=(ui.GAP_LABEL, 0))
+        self.seed_actions.grid(row=15, column=0, sticky='ew', pady=(self.px(ui.GAP_LABEL), 0))
         self.last_seed_button = self.labelled(ttk.Button, self.seed_actions, 'Letzten übernehmen',
                                              command=lambda: self.seed_value.set(str(self.seed)), style='Input.TButton')
         self.last_seed_button.pack(side='left')
         self.png_seed_button = self.labelled(ttk.Button, self.seed_actions, 'Aus PNG übernehmen …',
                                             command=self.import_seed, style='Input.TButton')
-        self.png_seed_button.pack(side='left', padx=(ui.GAP_CONTROL, 0))
+        self.png_seed_button.pack(side='left', padx=(self.px(ui.GAP_CONTROL), 0))
         buttons = tk.Frame(actions if short else left, bg=PANEL)
-        buttons.grid(row=0 if short else 16, column=0, sticky='ew', pady=(ui.GAP_LABEL, 0))
+        buttons.grid(row=0 if short else 16, column=0, sticky='ew', pady=(self.px(ui.GAP_LABEL), 0))
         self.start_button = ttk.Button(buttons, text='Start', command=self.start_clicked, style='Input.Primary.TButton')
         ui.action(self.start_button, "start")
-        self.start_button.pack(side='left', fill='x', expand=True, padx=(0, ui.GAP_CONTROL))
+        self.start_button.pack(side='left', fill='x', expand=True, padx=(0, self.px(ui.GAP_CONTROL)))
         self.stop_button = ttk.Button(buttons, text=self.stop_label(), command=self.stop, state='disabled',
                                       style='Input.TButton')
         self.stop_button.pack(side='right')
         self.update_seed()
 
-        right = tk.Frame(body, bg=PANEL, padx=preview_padding, pady=ui.GAP_CONTROL)
+        right = tk.Frame(body, bg=PANEL, padx=preview_padding, pady=self.px(ui.GAP_CONTROL))
         right.grid(row=0, column=1, sticky='nsew')
         top = self.compare_header = tk.Frame(right, bg=PANEL)
-        top.pack(fill='x', pady=(0, ui.GAP_LABEL))
+        top.pack(fill='x', pady=(0, self.px(ui.GAP_LABEL)))
         top.columnconfigure(1, weight=1)
         self.labelled(tk.Label, top, 'Vorher', fg=MUTED, bg=PANEL, width=1, anchor='w').grid(
             row=0, column=0, sticky='ew',
         )
         self.after_heading = tk.Label(top, text=translate('Nachher'), fg=INK, bg=PANEL, width=1, anchor='e')
-        self.after_heading.grid(row=0, column=2, sticky='ew', padx=(0, ui.GAP_LABEL))
+        self.after_heading.grid(row=0, column=2, sticky='ew', padx=(0, self.px(ui.GAP_LABEL)))
         self.compare_save = self.labelled(ttk.Button, top, 'Vergleich speichern', style='Input.TButton',
                                          command=self.export_comparison, state='disabled', width=-1)
         self.compare_save.grid(row=0, column=3, sticky='e')
         attach_tooltip(self.compare_save, lambda: translate('Mit der aktuellen Teilung speichern'))
         self.copy_button = self.labelled(ttk.Button, top, 'Kopie exportieren …', command=self.export_copy,
                                          state='disabled', width=-1, style='Input.TButton')
-        self.copy_button.grid(row=0, column=4, sticky='e', padx=(ui.GAP_LABEL, 0))
+        self.copy_button.grid(row=0, column=4, sticky='e', padx=(self.px(ui.GAP_LABEL), 0))
         attach_tooltip(self.copy_button, lambda: translate('Das ausgewählte gespeicherte Bild in voller Auflösung exportieren.'))
         self.result_caption = FittedCaption(top, self.caption, fg=MUTED, bg=PANEL, anchor='center')
-        self.result_caption.grid(row=0, column=1, sticky='ew', padx=ui.GAP_CONTROL)
+        self.result_caption.grid(row=0, column=1, sticky='ew', padx=self.px(ui.GAP_CONTROL))
         top.bind('<Configure>', self.fit_compare_headings)
         self.fit_compare_headings()
         self.compare = Comparison(right)
         self.compare.pack(fill='both', expand=True)
         self.look_controls = LookControls(self, right, menu_colors)
-        self.look_controls.frame.pack(fill='x', pady=(ui.GAP_LABEL, 0))
+        self.look_controls.frame.pack(fill='x', pady=(self.px(ui.GAP_LABEL), 0))
         self.build_result_navigation(right)
 
         if self.compact_window:
             for control in left.grid_slaves():
                 control.grid_configure(pady=0)
 
-        footer = self.footer = tk.Frame(self.window, bg=PANEL, padx=ui.INSET,
-                                        pady=ui.HALF_CONTROL if self.compact_window else ui.GAP_CONTROL)
-        footer.pack(side='bottom', before=body, fill='x', padx=ui.INSET, pady=(ui.GAP_LABEL, ui.GAP_LABEL) if self.compact_window else (ui.GAP_CONTROL, ui.GAP_CONTROL))
+        footer = self.footer = tk.Frame(self.window, bg=PANEL, padx=self.px(ui.INSET),
+                                        pady=self.px(ui.HALF_CONTROL) if self.compact_window else self.px(ui.GAP_CONTROL))
+        footer.pack(side='bottom', before=body, fill='x', padx=self.px(ui.INSET), pady=(self.px(ui.GAP_LABEL), self.px(ui.GAP_LABEL)) if self.compact_window else (self.px(ui.GAP_CONTROL), self.px(ui.GAP_CONTROL)))
         job_info = tk.Frame(footer, bg=PANEL)
         job_info.pack(fill='x')
         help_slot = tk.Frame(job_info, bg=PANEL)
-        help_slot.pack(side='left', padx=(0, ui.GAP_CONTROL))
+        help_slot.pack(side='left', padx=(0, self.px(ui.GAP_CONTROL)))
         help_slot.columnconfigure(0, minsize=px(112))
         help_slot.rowconfigure(0, minsize=px(28))
         self.labelled(ttk.Button, help_slot, 'F1 · Bedienhilfe', command=lambda: open_controls(self),
                       style='Input.TButton').grid(row=0, column=0, sticky='nsew')
         tk.Label(job_info, textvariable=self.elapsed, fg=MUTED, bg=PANEL, anchor='e').pack(side='right')
-        tk.Label(job_info, textvariable=self.device, fg=MUTED, bg=PANEL).pack(side='right', padx=(ui.GAP_CONTROL, ui.INSET))
+        tk.Label(job_info, textvariable=self.device, fg=MUTED, bg=PANEL).pack(side='right', padx=(self.px(ui.GAP_CONTROL), self.px(ui.INSET)))
         tk.Label(job_info, textvariable=self.status, fg=INK, bg=PANEL, anchor='w').pack(
             side='left', fill='x', expand=True,
         )
         self.progress_bar = ProgressTrack(footer, PANEL, GOLD, BORDER)
-        self.progress_bar.pack(fill='x', pady=(ui.GAP_LABEL, 0))
+        self.progress_bar.pack(fill='x', pady=(self.px(ui.GAP_LABEL), 0))
         # A wrapping preset can take a line from the prompt without resizing
         # the panel. Recompute the minimum before the next manual resize.
         for section in (header, left, footer, self.look_controls.frame, self.preset_caption):
@@ -852,51 +852,51 @@ class Application:
         # Both action labels fit on their own row at the supported minimum width.
         if self.compare_save.cget('text') != caption:
             self.compare_save.configure(text=caption)
-        actions_width = width + self.compare_save.winfo_reqwidth() + self.copy_button.winfo_reqwidth() + 8
+        actions_width = width + self.compare_save.winfo_reqwidth() + self.copy_button.winfo_reqwidth() + 2 * self.px(ui.GAP_LABEL)
         compact = self.compare_header.winfo_width() < 2 * actions_width + measure('Ergebnis.png · 1920 × 1080 px') + 16
         self.compare_header.columnconfigure(0, minsize=width if compact else actions_width)
-        self.compare_header.columnconfigure(2, minsize=width + 4)
+        self.compare_header.columnconfigure(2, minsize=width + self.px(ui.GAP_LABEL))
         if int(self.result_caption.grid_info()['row']) != int(compact):
             self.result_caption.grid_configure(row=int(compact), column=0 if compact else 1,
                                                columnspan=5 if compact else 1)
 
     def build_result_navigation(self, right):
         navigation = self.result_navigation = tk.Frame(right, bg=PANEL)
-        navigation.pack(fill='x', pady=(ui.GAP_LABEL, 0))
+        navigation.pack(fill='x', pady=(self.px(ui.GAP_LABEL), 0))
         navigation.columnconfigure(0, weight=1)
         browsing = self.browse_controls = tk.Frame(navigation, bg=PANEL)
         browsing.grid(row=0, column=0, sticky='w')
         self.preview_switch = ttk.Button(browsing, command=self.switch_preview, width=-10, style='Input.TButton')
-        self.preview_switch.pack(side='left', padx=(0, ui.GAP_LABEL))
+        self.preview_switch.pack(side='left', padx=(0, self.px(ui.GAP_LABEL)))
         self.prev_button = self.labelled(ttk.Button, browsing, 'Zurück', command=lambda: self.move(-1),
                                          width=-1, style='Input.TButton')
-        self.prev_button.pack(side='left', padx=(0, ui.GAP_LABEL))
+        self.prev_button.pack(side='left', padx=(0, self.px(ui.GAP_LABEL)))
         self.next_button = self.labelled(ttk.Button, browsing, 'Weiter', command=lambda: self.move(1),
                                          width=-1, style='Input.TButton')
         self.next_button.pack(side='left')
         self.result_counter = tk.Label(browsing, textvariable=self.result_position, fg=INK, bg=PANEL, anchor='w')
         self.reuse_result_button = self.labelled(ttk.Button, browsing, 'Ergebnis weiterbearbeiten',
                                                 command=self.reuse_result, state='disabled', style='Input.TButton')
-        self.reuse_result_button.pack(side='left', padx=(ui.GAP_LABEL, 0))
+        self.reuse_result_button.pack(side='left', padx=(self.px(ui.GAP_LABEL), 0))
         tools = self.preview_tools = tk.Frame(navigation, bg=PANEL)
         tools.grid(row=0, column=1, sticky='e')
         self.clear_history_button = self.labelled(
             ttk.Button, tools, 'Verlauf löschen …', command=self.clear_history, width=-1, style='Input.TButton',
         )
-        self.clear_history_button.pack(side='left', padx=(0, ui.GAP_CONTROL))
+        self.clear_history_button.pack(side='left', padx=(0, self.px(ui.GAP_CONTROL)))
         self.labelled(ttk.Button, tools, '100 %', command=self.compare.full_size,
-                      width=-1, style='Input.TButton').pack(side='left', padx=(0, ui.GAP_LABEL))
+                      width=-1, style='Input.TButton').pack(side='left', padx=(0, self.px(ui.GAP_LABEL)))
         self.labelled(ttk.Button, tools, 'Ansicht einpassen', command=self.compare.fit,
                       width=-1, style='Input.TButton').pack(side='left')
         navigation.bind('<Configure>', self.fit_result_navigation)
         browsing.bind('<Configure>', self.fit_result_navigation)
 
     def fit_result_navigation(self, _event=None):
-        needed = self.browse_controls.winfo_reqwidth() + self.preview_tools.winfo_reqwidth() + 4
+        needed = self.browse_controls.winfo_reqwidth() + self.preview_tools.winfo_reqwidth() + self.px(ui.GAP_LABEL)
         compact = self.result_navigation.winfo_width() < needed
         if self.preview_tools.grid_info()['row'] != int(compact):
             self.preview_tools.grid_configure(row=int(compact), column=0 if compact else 1,
-                                              columnspan=2 if compact else 1, pady=(ui.GAP_LABEL if compact else 0, 0))
+                                              columnspan=2 if compact else 1, pady=(self.px(ui.GAP_LABEL) if compact else 0, 0))
 
     def build_second_image(self, parent, menu_colors):
         width, height = self.reference_size = tuple(map(self.px, REFERENCE_PREVIEW_SIZE))
@@ -904,10 +904,10 @@ class Application:
         self.second_row.pack_propagate(False)
         self.second_preview = tk.Canvas(self.second_row, width=width, height=height, bg=BG,
                                         highlightthickness=1, highlightbackground=BORDER)
-        self.second_preview.pack(side='left', padx=ui.HALF_CONTROL)
+        self.second_preview.pack(side='left', padx=self.px(ui.HALF_CONTROL))
         self.second_preview_item = self.second_preview.create_image(width / 2 + 1, height / 2 + 1)
         details = tk.Frame(self.second_row, bg=SECONDARY_BG)
-        details.pack(side='left', fill='both', expand=True, pady=ui.HALF_CONTROL, padx=(0, ui.GAP_CONTROL))
+        details.pack(side='left', fill='both', expand=True, pady=self.px(ui.HALF_CONTROL), padx=(0, self.px(ui.GAP_CONTROL)))
         self.labelled(tk.Label, details, 'Bild 2', bg=SECONDARY_BG, fg=INK, anchor='w').pack(fill='x')
         self.second_name = tk.Label(details, bg=SECONDARY_BG, fg=MUTED, anchor='w', width=1)
         self.second_name.pack(fill='x', expand=True)
@@ -918,13 +918,13 @@ class Application:
         self.second_button.grid(row=0, column=0, sticky='ew')
         self.remove_second_button = self.labelled(ttk.Button, actions, 'Entfernen',
                                                    command=self.clear_second_image, width=-1, style='Input.TButton')
-        self.remove_second_button.grid(row=0, column=1, sticky='ew', padx=(ui.GAP_LABEL, 0))
+        self.remove_second_button.grid(row=0, column=1, sticky='ew', padx=(self.px(ui.GAP_LABEL), 0))
         self.second_crop_button = self.labelled(ttk.Button, actions, 'Beschnitt …',
                                                command=self.edit_second_crop, width=-1, style='Input.TButton')
-        self.second_crop_button.grid(row=1, column=0, sticky='ew', pady=(ui.GAP_LABEL, 0))
+        self.second_crop_button.grid(row=1, column=0, sticky='ew', pady=(self.px(ui.GAP_LABEL), 0))
         self.second_rotate_button = self.labelled(ttk.Menubutton, actions, 'Drehen', width=-1,
                                                   style='Input.TMenubutton')
-        self.second_rotate_button.grid(row=1, column=1, padx=(ui.GAP_LABEL, 0), pady=(ui.GAP_LABEL, 0), sticky='ew')
+        self.second_rotate_button.grid(row=1, column=1, padx=(self.px(ui.GAP_LABEL), 0), pady=(self.px(ui.GAP_LABEL), 0), sticky='ew')
         self.second_rotation_menu = tk.Menu(self.second_rotate_button, **menu_colors)
         for label, turns in ROTATION_CHOICES:
             self.second_rotation_menu.add_command(label=translate(label),
@@ -1422,7 +1422,7 @@ class Application:
             self.second_row.pack_forget()
             return
         if not self.second_row.winfo_manager():
-            self.second_row.pack(fill='x', pady=(ui.GAP_LABEL, 0))
+            self.second_row.pack(fill='x', pady=(self.px(ui.GAP_LABEL), 0))
         path = self.second_image
         self.second_button.configure(text=translate('Bild …'),
                                      state='normal' if self.sources and not self.action else 'disabled')
@@ -1652,7 +1652,7 @@ class Application:
         if not self.action:
             self.start_button.configure(state='disabled' if self.preload_installing else 'normal')
         if choice in CUSTOM_SIZES:
-            self.side_entry.pack(side='left', padx=(ui.GAP_CONTROL, 0))
+            self.side_entry.pack(side='left', padx=(self.px(ui.GAP_CONTROL), 0))
         else:
             self.side_entry.pack_forget()
         active_scale = choice != NO_RESCALE
@@ -2692,7 +2692,7 @@ class Application:
         self.preview_switch.configure(text=translate('Eingabe' if showing_result else 'Ergebnisse'),
                                       state='normal' if self.results else 'disabled')
         if showing_result and not self.result_counter.winfo_manager():
-            self.result_counter.pack(side='left', before=self.reuse_result_button, padx=(ui.GAP_LABEL, 0))
+            self.result_counter.pack(side='left', before=self.reuse_result_button, padx=(self.px(ui.GAP_LABEL), 0))
         elif not showing_result:
             self.result_counter.pack_forget()
         self.prev_button.configure(state='normal' if self.index > 0 else 'disabled')

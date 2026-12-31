@@ -402,7 +402,8 @@ if sys.platform == 'win32':
                                     for widget in (ui.prompt_button, ui.assistant_button))
                 above = caption.winfo_rooty() - header_bottom
                 below = ui.prompt.winfo_rooty() - (caption.winfo_rooty() + caption.winfo_height())
-                assert (above, below) == (5, 4), (percent, above, below)
+                gap = ui.px(app.ui.GAP_LABEL)
+                assert (above, below) == (gap, gap), (percent, above, below)
                 x, y = ui.prompt_header.winfo_rootx(), ui.prompt_header.winfo_rooty()
                 bottom = ui.prompt.winfo_rooty() + min(35, ui.prompt.winfo_height())
                 ImageGrab.grab((x, y, x + caption.winfo_width(), bottom)).save(
