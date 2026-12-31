@@ -65,6 +65,12 @@ jobs:
       with:
         persist-credentials: false
     - run: python3 tests/test_ui_actions.py -v
+    - name: Check dialog roles, geometry and activation under Tk
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y -qq python3-tk xvfb xauth
+        xvfb-run -a /usr/bin/python3 -m unittest discover -s tests -p test_ui_standard.py -v
+        xvfb-run -a /usr/bin/python3 tests/test_app_dialogs.py -v
     - run: python3 -m py_compile tests/ui_review.py tests/ui_probe.py
 
   windows-test:
