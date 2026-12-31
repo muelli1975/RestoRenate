@@ -50,7 +50,14 @@ with TemporaryDirectory() as temp, patch.object(app, "SETTINGS", Path(temp)/"set
                 prompts.append(dict(context))
                 return "Keep the cyclist. " + context["request"]
 
-            dialog.model_menu.invoke("Gemma 4 E4B")
+            # The postcommand creates the entries on demand in both versions.
+            dialog.model_menu.post(dialog.model.winfo_rootx(), dialog.model.winfo_rooty()+dialog.model.winfo_height())
+            try:
+                win.update()
+                dialog.model_menu.invoke("Gemma 4 E4B")
+                assert dialog.key == "gemma"
+            finally:
+                dialog.model_menu.unpost()
             title = dialog.title()
             send = dialog.send.cget("text")
             with patch("prompt_assistant.generate", side_effect=fake), patch("prompt_assistant.download_view.confirm", return_value=True):
