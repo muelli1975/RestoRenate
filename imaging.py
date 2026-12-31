@@ -22,8 +22,8 @@ from export_metadata import compact, png_metadata
 EXTENSIONS = {'.jpg', '.jpeg', '.png', '.tif', '.tiff', '.webp', '.bmp', '.avif'}
 JPEG_QUALITIES = {'JPEG 90': 90, 'JPEG 95': 95}
 FORMATS = {
-    'PNG': ('PNG', '.png'),
     **dict.fromkeys(JPEG_QUALITIES, ('JPEG', '.jpg')),
+    'PNG': ('PNG', '.png'),
     'TIFF': ('TIFF', '.tif'),
     'AVIF': ('AVIF', '.avif'),
     'WebP Standard': ('WEBP', '.webp'),

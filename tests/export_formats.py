@@ -23,7 +23,7 @@ def quantization(image, quality):
         return encoded.quantization
 
 
-assert list(FORMATS) == ['PNG', 'JPEG 90', 'JPEG 95', 'TIFF', 'AVIF', 'WebP Standard', 'WebP verlustfrei']
+assert list(FORMATS) == ['JPEG 90', 'JPEG 95', 'PNG', 'TIFF', 'AVIF', 'WebP Standard', 'WebP verlustfrei']
 assert normalize_output_format('JPEG 95 · 4:4:4') == 'JPEG 95'
 
 examples = {
