@@ -275,15 +275,7 @@ class ResetSettingsDialog(simpledialog.Dialog):
         cancel.pack(side='left', padx=(0, 8))
         reset.pack(side='left')
         self.initial_focus = cancel
-        for button in (cancel, reset):
-            button.bind('<Return>', self.activate_button)
-            button.bind('<KP_Enter>', self.activate_button)
         self.bind('<Escape>', self.cancel)
-
-    @staticmethod
-    def activate_button(event):
-        event.widget.invoke()
-        return 'break'
 
     def apply(self):
         self.result = True

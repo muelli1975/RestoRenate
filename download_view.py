@@ -192,11 +192,6 @@ def refresh_download_caption(window):
     bind_dialog_caption(window)
 
 
-def activate_button(event):
-    event.widget.invoke()
-    return 'break'
-
-
 class DownloadDialog(simpledialog.Dialog):
     def __init__(self, parent, rows, language, note=''):
         self.rows = rows

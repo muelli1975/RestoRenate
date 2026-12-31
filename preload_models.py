@@ -157,10 +157,6 @@ class PreloadDialog(tk.Toplevel):
         self.submit.pack(side='right')
         cancel.pack(side='right', padx=6)
         self.bind('<Escape>', lambda event: self.destroy())
-        for button in actions.winfo_children():
-            if isinstance(button, ttk.Button):
-                for key in ('<Return>', '<KP_Enter>'):
-                    button.bind(key, download_view.activate_button)
         self.protocol('WM_DELETE_WINDOW', self.destroy)
         self.update_total()
         self.update_idletasks()
