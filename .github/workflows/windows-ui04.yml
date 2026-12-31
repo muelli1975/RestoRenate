@@ -155,8 +155,8 @@ jobs:
         $failed = @()
         foreach ($check in @('package_preload','checkbox_controls','comparison_drag','lut_controls','edit_models','export_formats','prompt_assistant_ui')) {
           Write-Host "::group::$check"
-          & "$root/runtime/python/python.exe" "tests/$check.py" $root
-          if ($LASTEXITCODE -ne 0) { $failed += $check }
+          & "$root/runtime/python/python.exe" "tests/$check.py" $root 2>&1 | Tee-Object -FilePath "$check.log"
+          if ($LASTEXITCODE -ne 0 -or (Select-String -Quiet -Path "$check.log" -Pattern 'invalid command name|Exception in Tkinter callback')) { $failed += $check }
           Write-Host "::endgroup::"
         }
         if ($failed.Count -gt 0) { throw "Failed package checks $failed" }
@@ -257,6 +257,12 @@ jobs:
         if ($LASTEXITCODE) { throw 'Reference assistant failed' }
         & "$candidate/runtime/python/python.exe" tests/assistant_parity.py $candidate 1.8
         if ($LASTEXITCODE) { throw 'Assistant comparison failed' }
+    - name: Check successive editor windows in the authenticated package
+      shell: pwsh
+      run: |
+        $root = (Resolve-Path ui-unpacked/RestoRenate).Path
+        & "$root/runtime/python/python.exe" tests/edit_models.py $root 2>&1 | Tee-Object -FilePath edit_models.log
+        if ($LASTEXITCODE -ne 0 -or (Select-String -Quiet -Path edit_models.log -Pattern 'invalid command name|Exception in Tkinter callback')) { throw 'Editor window check failed' }
     - name: Profile first and second help openings with both packaged interpreters
       timeout-minutes: 2
       shell: pwsh

@@ -25,6 +25,15 @@ from sizes import CUSTOM_SIZE, DOUBLE_SIZE, FULL_HD, NO_RESCALE, QHD, UHD_8K, UL
 from theme import GOLD
 
 
+class TestWindow(tk.Tk):
+    """Close each test interpreter cleanly, including application-initiated exits."""
+
+    def destroy(self):
+        for token in self.tk.splitlist(self.tk.call("after", "info")):
+            self.tk.call("after", "cancel", token)
+        super().destroy()
+
+
 def has_choice_mark(menu, choice_menu, index):
     if menu.windowing_system == 'win32':
         assert int(choice_menu.entrycget(index, 'indicatoron')) == 1
@@ -170,7 +179,7 @@ def check_alignment(directory):
     image = Image.fromarray(lines).convert('RGB')
     image.save(first)
     image.save(second)
-    window = tk.Tk()
+    window = TestWindow()
     try:
         dialog = CropDialog(window, (first, second), {}, first)
         window.update()
@@ -355,7 +364,7 @@ def check_layout(source, language):
         return [menu.entrycget(index, 'label') for index in range(menu.index('end') + 1)
                 if menu.type(index) != 'separator']
 
-    window = tk.Tk()
+    window = TestWindow()
     gui = None
     compute = MPS if MACOS else NVIDIA
     try:
@@ -537,7 +546,7 @@ def check_compute_settings(directory):
 
     @contextmanager
     def launch():
-        gui = app.Application(tk.Tk())
+        gui = app.Application(TestWindow())
         try:
             yield gui
         finally:
