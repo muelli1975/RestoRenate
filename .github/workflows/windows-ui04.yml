@@ -55,13 +55,6 @@ jobs:
         RR_WINDOWS_ARCHIVE: RestoRenate_1.8_Windows_x64.zip
     - run: python tests/ui_pack.py RestoRenate 1.8 "dist/RestoRenate_*_Windows_x64.zip" ${{ env.BUILD_MODE }}
       name: Stage Windows test archive and SHA-256
-    - uses: actions/upload-artifact@v4
-      with:
-        name: RestoRenate-1.8-Windows-Test-${{ env.BUILD_MODE }}
-        path: ui-package/
-        if-no-files-found: error
-        retention-days: 14
-        compression-level: 0
     - run: python -m pip install Pillow
       name: Set up desktop capture
     - name: Normal EXE starts, restarts and repeated F1 in all three DPI modes
@@ -77,6 +70,19 @@ jobs:
       env:
         UI05_REUSE: '1'
         UI05_REVIEW: '1'
+    - name: Check packaged dialog, header and photo operations offline
+      if: always() && env.BUILD_MODE == 'regular' && hashFiles('ui-package/build.json') != ''
+      shell: pwsh
+      run: |
+        $root = (Resolve-Path dist/smoke/RestoRenate).Path
+        $failed = @()
+        foreach ($check in @('package_preload','comparison_drag','lut_controls','edit_models','export_formats','prompt_assistant_ui')) {
+          Write-Host "::group::$check"
+          & "$root/runtime/python/python.exe" "tests/$check.py" $root
+          if ($LASTEXITCODE -ne 0) { $failed += $check }
+          Write-Host "::endgroup::"
+        }
+        if ($failed.Count -gt 0) { throw "Failed package checks $failed" }
     - uses: actions/upload-artifact@v4
       with:
         name: RestoRenate-1.8-Windows-UI-Checks-${{ env.BUILD_MODE }}
@@ -85,3 +91,10 @@ jobs:
         retention-days: 14
         compression-level: 0
       if: always()
+    - uses: actions/upload-artifact@v4
+      with:
+        name: RestoRenate-1.8-Windows-Test-${{ env.BUILD_MODE }}
+        path: ui-package/
+        if-no-files-found: error
+        retention-days: 1
+        compression-level: 0
