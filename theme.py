@@ -110,7 +110,8 @@ def checkbox(parent, text, variable, command=None, *, state='normal', text_color
     return _CheckBox(parent, text=text, variable=variable, command=command,
                            bg_color=PANEL_BG, **_checkbox_style(state),
                            border_color='#757575', checkmark_color=TEXT, text_color=TEXT,
-                           text_color_disabled=text_color_disabled, corner_radius=4, font=('Segoe UI', 13))
+                           text_color_disabled=text_color_disabled, checkbox_width=24, checkbox_height=24,
+                           corner_radius=2, font=('Segoe UI', 13))
 
 
 def set_control_state(widget, state):

@@ -55,6 +55,12 @@ def exercise(win, label, compact):
     def geometry():
         return [(w.winfo_width(),w.winfo_height()) for w in (frame,check,field,box)]
     initial = geometry()
+    side = 17 if compact else 24
+    assert check.cget("checkbox_width") == check.cget("checkbox_height") == side
+    assert check.cget("corner_radius") == 2
+    extent = check._apply_widget_scaling(side)
+    assert abs(box.winfo_width()-extent) <= 1 and abs(box.winfo_height()-extent) <= 1
+    assert box.winfo_width() == box.winfo_height()
     assert field.winfo_reqwidth() <= field.winfo_width(), (label,initial)
     assert before.tk_focusNext() is field and after.tk_focusPrev() is field, "hidden tab target"
     before.focus_force()
@@ -68,6 +74,7 @@ def exercise(win, label, compact):
         win.update()
         assert colors(box,"inner_parts")=={theme.PANEL_BG}
         assert colors(box,"border_parts")=={theme.GOLD_LIGHT}
+        assert not box.find_withtag("key_edge") and geometry() == initial
         child.event_generate("<Button-1>")
         win.update()
         assert var.get() and colors(box,"inner_parts")=={theme.GOLD}
@@ -92,6 +99,7 @@ def exercise(win, label, compact):
         child.event_generate("<Enter>")
         child.event_generate("<Button-1>")
         win.update()
+        assert check.cget("corner_radius") == 2 and geometry() == initial
         assert colors(box,"inner_parts")=={theme.DISABLED}
         assert colors(box,"checkmark")=={theme.TEXT} and not box.find_withtag("key_edge")
         child.event_generate("<Leave>")
