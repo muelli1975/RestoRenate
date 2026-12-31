@@ -249,7 +249,7 @@ with TemporaryDirectory() as temp, patch.object(app, 'SETTINGS', Path(temp) / 's
                 assert caption.winfo_width() == ui.prompt_header.winfo_width()
                 assert caption.winfo_y() >= ui.prompt_button.winfo_y() + ui.prompt_button.winfo_height()
                 assert caption.winfo_rooty() + caption.winfo_height() <= ui.prompt.winfo_rooty()
-                assert int(caption.cget('wraplength')) == caption.winfo_width()
+                assert caption.winfo_pixels(caption.cget('wraplength')) == caption.winfo_width()
                 if sys.platform == 'win32':
                     button = ui.assistant_button
                     assert button.winfo_y() + button.winfo_height() <= caption.winfo_y()

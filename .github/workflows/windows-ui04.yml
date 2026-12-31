@@ -102,6 +102,16 @@ jobs:
         if ($LASTEXITCODE) { throw 'Reference photo export failed' }
         & "$candidate/runtime/python/python.exe" tests/photo_parity.py $candidate 1.8
         if ($LASTEXITCODE) { throw 'Photo comparison failed' }
+    - name: Compare packaged menus and two assistant turns per language with 1.7 offline
+      if: always() && env.BUILD_MODE == 'regular' && hashFiles('ui-package/build.json') != ''
+      shell: pwsh
+      run: |
+        $previous = (Get-ChildItem reference-app -Recurse -Filter RestoRenate.exe -File | Select-Object -First 1).DirectoryName
+        $candidate = (Resolve-Path ui-unpacked/RestoRenate).Path
+        & "$previous/runtime/python/python.exe" tests/assistant_parity.py $previous 1.7
+        if ($LASTEXITCODE) { throw 'Reference assistant failed' }
+        & "$candidate/runtime/python/python.exe" tests/assistant_parity.py $candidate 1.8
+        if ($LASTEXITCODE) { throw 'Assistant comparison failed' }
     - uses: actions/upload-artifact@v4
       with:
         name: RestoRenate-1.8-Windows-UI-Checks-${{ env.BUILD_MODE }}
@@ -152,6 +162,15 @@ jobs:
         curl.exe -fsSL --retry 3 "https://github.com/muelli1975/RestoRenate/releases/download/v1.7/RestoRenate_1.7_Windows_x64.zip" -o reference.zip
         if ($LASTEXITCODE) { throw 'Reference unavailable' }
         python tests/ui_resources.py RestoRenate 1.8 --repeat $run $sha
+    - name: Compare packaged menus and two assistant turns per language with 1.7 offline
+      shell: pwsh
+      run: |
+        $previous = (Get-ChildItem reference-app -Recurse -Filter RestoRenate.exe -File | Select-Object -First 1).DirectoryName
+        $candidate = (Resolve-Path ui-unpacked/RestoRenate).Path
+        & "$previous/runtime/python/python.exe" tests/assistant_parity.py $previous 1.7
+        if ($LASTEXITCODE) { throw 'Reference assistant failed' }
+        & "$candidate/runtime/python/python.exe" tests/assistant_parity.py $candidate 1.8
+        if ($LASTEXITCODE) { throw 'Assistant comparison failed' }
     - if: always()
       uses: actions/upload-artifact@v4
       with:
