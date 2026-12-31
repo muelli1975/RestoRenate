@@ -4,6 +4,7 @@ import sys
 import tempfile
 import time
 import tkinter as tk
+from tkinter import ttk
 
 root = Path(sys.argv[1]).resolve()
 internal = root / '_internal'
@@ -94,6 +95,24 @@ with tempfile.TemporaryDirectory() as temp:
                 dialog.grab_set()
                 dialog.focus_set()
                 settle()
+                def descendants(parent):
+                    for child in parent.winfo_children():
+                        yield child
+                        yield from descendants(child)
+                actions = [w for w in descendants(dialog) if isinstance(w,ttk.Button) and w.winfo_viewable()]
+                assert len(actions) >= 2 and dialog.submit in actions
+                for w in actions:
+                    role = w.cget("style") or "TButton"
+                    assert ttk.Style(w).layout(role)[0][0] == "Standard04.normal", role
+                    assert w.bindtags().count("Standard04Keys")==1
+                if sys.platform=="win32":
+                    from PIL import ImageGrab
+                    x,y = dialog.winfo_rootx(),dialog.winfo_rooty()
+                    w,h = dialog.winfo_width(),dialog.winfo_height()
+                    with ImageGrab.grab((x,y,x+w,y+h)) as shot:
+                        for xx in (0,w-3):
+                            for yy in (0,h-3):
+                                assert max(hi for lo,hi in shot.crop((xx,yy,xx+3,yy+3)).convert("RGB").getextrema()) < 128
                 label, = [w for w in dialog.submit.master.master.winfo_children()
                           if isinstance(w,tk.Label) and str(w.cget('textvariable')) == str(dialog.total)]
                 for checked in [False, True, False]:

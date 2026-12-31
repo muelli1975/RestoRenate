@@ -1,6 +1,5 @@
 """Bilingual download consent and selection summary for portable applications."""
 from dialog_buttons import DialogButton
-import sys
 import tkinter as tk
 from pathlib import PurePosixPath
 from tkinter import font, simpledialog, ttk

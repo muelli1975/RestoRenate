@@ -91,6 +91,27 @@ jobs:
         retention-days: 14
         compression-level: 0
       if: always()
+    - name: Compare idle CPU, memory, dialog and resize response on the same desktop
+      if: always() && hashFiles('ui-package/build.json') != '' && env.BUILD_MODE == 'regular'
+      env:
+        UI05_REUSE: '1'
+      shell: pwsh
+      run: |
+        curl.exe -fsSL --retry 3 "https://github.com/muelli1975/RestoRenate/releases/download/v1.7/RestoRenate_1.7_Windows_x64.zip" -o reference.zip
+        if ($LASTEXITCODE -ne 0) { throw 'Reference download failed' }
+        python -m pip install psutil==7.0.0
+        if ($LASTEXITCODE -ne 0) { throw 'Resource monitor unavailable' }
+        python tests/ui_resources.py RestoRenate 1.8
+    - name: Compare original photo, LUT, metadata and bilingual comparison exports with 1.7
+      if: always() && env.BUILD_MODE == 'regular' && hashFiles('ui-package/build.json') != ''
+      shell: pwsh
+      run: |
+        $previous = (Get-ChildItem reference-app -Recurse -Filter RestoRenate.exe -File | Select-Object -First 1).DirectoryName
+        $candidate = (Resolve-Path ui-unpacked/RestoRenate).Path
+        & "$previous/runtime/python/python.exe" tests/photo_parity.py $previous 1.7
+        if ($LASTEXITCODE) { throw 'Reference photo export failed' }
+        & "$candidate/runtime/python/python.exe" tests/photo_parity.py $candidate 1.8
+        if ($LASTEXITCODE) { throw 'Photo comparison failed' }
     - uses: actions/upload-artifact@v4
       with:
         name: RestoRenate-1.8-Windows-Test-${{ env.BUILD_MODE }}
