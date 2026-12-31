@@ -142,3 +142,45 @@ jobs:
       with:
         platform: ${{ matrix.label }}
         archive: 'dist/RestoRenate_1.8_${{ matrix.label }}.*'
+    - name: Reproduce the third-party notices from the two archived file lists
+      if: contains(github.event.head_commit.message, '[contents-test]')
+      run: python tests/portable_notices.py inventory.json.gz
+  notices:
+    if: github.event.repository.private == false && contains(github.event.head_commit.message, '[notice-test]')
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        sparse-checkout: |
+          tests
+          scripts
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.12.10
+    - name: Retrieve Windows packages and the three inventory reports
+      env:
+        GH_TOKEN: ${{ github.token }}
+        NOTE: ${{ github.event.head_commit.message }}
+      run: |
+        set -euo pipefail
+        [[ "$NOTE" =~ windows=([0-9]+) ]] || exit 1
+        win=${BASH_REMATCH[1]}
+        [[ "$NOTE" =~ native=([0-9]+) ]] || exit 1
+        native=${BASH_REMATCH[1]}
+        for platform in Linux_x64 macOS_AppleSilicon; do
+          gh run download "$native" -n "RestoRenate-$platform-contents" -D "$platform"
+        done
+        gh run download "$win" -n RestoRenate-Windows_x64-contents -D Windows_x64
+        gh run download "$win" -n RestoRenate-1.8-Windows-Test-regular -D packages
+        gh release download v1.7 --pattern RestoRenate_1.7_Windows_x64.zip --dir packages
+    - name: Verify notices against the package inventories
+      run: |
+        set -euo pipefail
+        python tests/portable_notices.py Linux_x64/inventory.json.gz
+        python tests/portable_notices.py macOS_AppleSilicon/inventory.json.gz
+        python tests/portable_notices.py Windows_x64/inventory.json.gz packages
