@@ -51,6 +51,8 @@ def normalize_output_format(value):
 def photo_size(path, *, rotation=0):
     """Read the dimensions in display orientation without decoding pixels."""
     with Image.open(path) as source:
+        if source.format in ('AVIF', 'WEBP', 'GIF', 'PNG') and getattr(source, 'n_frames', 1) != 1:
+            raise ValueError('Ein Einzelbild wählen. / Select a still image.')
         # Pillow already exposes the oriented dimensions for TIFF.
         swap = source.format != 'TIFF' and source.getexif().get(274) in (5, 6, 7, 8)
         return source.size[::-1] if swap != bool(rotation % 2) else source.size
@@ -94,6 +96,8 @@ def _to_srgb(image, profile, path):
 def open_photo(path, *, crop=None, rotation=0):
     """Return upright, sRGB pixels and optional original resolution metadata."""
     with Image.open(path) as source:
+        if source.format in ('AVIF', 'WEBP', 'GIF', 'PNG') and getattr(source, 'n_frames', 1) != 1:
+            raise ValueError('Ein Einzelbild wählen. / Select a still image.')
         upright = ImageOps.exif_transpose(source)
         if rotation:
             with upright:

@@ -693,7 +693,7 @@ def test_gui(root):
         view = panels.canvas
         lowest = max(label.winfo_rooty() + label.winfo_height() for label, _ in panels.labels)
         assert view.winfo_rooty() + view.winfo_height() - lowest <= panels.px(18)
-        assert all(int(key.grid_info()['pady']) >= 2 for key, _ in panels.rows)
+        assert all(min(map(int, key.tk.splitlist(key.grid_info()['pady']))) >= 2 for key, _ in panels.rows)
         if view.winfo_height() >= panels.body.winfo_reqheight() and panels.columns == 2:
             assert help_dialog.winfo_width() <= panels.px(1040) + 1
 
@@ -718,7 +718,7 @@ def test_gui(root):
             assert [p.grid_info()['column'] for p in panels.panels] == list(range(columns))
             assert all(action.winfo_rootx() - key.winfo_rootx() - key.winfo_width() >= panels.px(9)
                        for key, action in panels.rows)
-            assert all(int(key.grid_info()['pady']) >= 1 for key, _ in panels.rows)
+            assert all(min(map(int, key.tk.splitlist(key.grid_info()['pady']))) >= 1 for key, _ in panels.rows)
             for label, _ in panels.labels:
                 assert label.winfo_ismapped()
                 x = label.winfo_rootx() - panels.canvas.winfo_rootx()
