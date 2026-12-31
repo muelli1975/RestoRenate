@@ -423,6 +423,7 @@ class Application:
     def build(self):
         apply_theme(self.window)
         windows_dpi.scale_controls(self.window)
+        ui.field_metrics(self.window, input_menus=True)
         px = self.px
         header = tk.Frame(self.window, bg=BG, padx=18, pady=2 if self.compact_window else 4)
         header.pack(fill='x')
@@ -446,6 +447,8 @@ class Application:
         for code, label in LANGUAGE_LABELS.items():
             languages.add_command(label=label, command=lambda code=code: self.change_language(code))
         self.language_button.configure(menu=languages)
+        ui.field_width(self.language_button, 96, LANGUAGE_LABELS.values())
+        ui.language_ticks(self.language_button, languages, tuple(LANGUAGE_LABELS.values()))
         self.language_button.pack(side='right', padx=(0, 4))
         self.processing_button = ttk.Menubutton(self.header_controls, text='Presets')
         self.processing_mark = tk.StringVar(self.window)
@@ -722,6 +725,7 @@ class Application:
             self.variant_row, from_=1, to=MAX_VARIANTS, textvariable=self.variants, width=4,
             validate='key', validatecommand=(validate_variants, '%P'),
         )
+        ui.field_width(self.variant_widget, 64, ("100",))
         self.variant_widget.pack(side='left', padx=(8, 0))
         self.variant_widget.bind('<FocusOut>', self.finish_variant_edit)
         self.variant_widget.bind('<Return>', self.finish_variant_edit)
@@ -731,6 +735,7 @@ class Application:
         self.seed_row.grid(row=14, column=0, sticky='ew', pady=(4, 0))
         tk.Label(self.seed_row, text='Seed', bg=PANEL, fg=INK).pack(side='left')
         self.seed_entry = ttk.Entry(self.seed_row, textvariable=self.seed_value, width=1, style='Seed.TEntry')
+        ui.field_width(self.seed_entry, 168, ("18446744073709551615",))
         self.seed_entry.pack(side='left', fill='x', expand=True, padx=(8, 0))
         attach_tooltip(self.seed_entry, lambda: translate('Leer lassen für Zufalls-Seed.'))
         self.clear_seed_button = self.labelled(ttk.Button, self.seed_row, 'Leeren',
