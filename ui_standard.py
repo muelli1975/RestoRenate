@@ -362,7 +362,11 @@ def fit_window(window, width, height, minimum, *, scale=1, menu=False):
     w, h, x, y = fit_bounds(bounds, (width, height), scale, (fw, fh))
     window.minsize(min(w, minimum[0]), min(h, minimum[1]))
     window.geometry(f"{w}x{h}+{x}+{y}")
-    return w, h
+    # The initial height is a preference. A wrapped heading or preset can
+    # require more space at minimum width. Bound that minimum by the usable
+    # desktop, keeping the startup geometry and the short-screen case intact.
+    usable_height = fit_bounds(bounds, (width, bounds[3] - bounds[1]), scale, (fw, fh))[1]
+    return w, usable_height
 
 
 def logical_px(widget, value):

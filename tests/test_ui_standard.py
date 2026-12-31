@@ -69,7 +69,7 @@ class StandardTests(unittest.TestCase):
         self.assertFalse(self.errors, self.errors)
 
     def test_pinned_adapters(self):
-        for name, digest in {'ui_standard.py': '420a0f0822419697a4f2f00b3a476936ee9881715ea4e6aaef1b08df7e1570f8'}.items():
+        for name, digest in {'ui_standard.py': 'af011e2250c0510e15d2f4af93f9b097ffd4eae9dbf7b861f8515cdac75b52c7'}.items():
             data = (ADAPTER / name).read_bytes().replace(b"\r\n", b"\n")
             self.assertEqual(sha256(data).hexdigest(), digest, name)
 
@@ -113,6 +113,22 @@ class StandardTests(unittest.TestCase):
                     self.assertEqual(image.get(i,0),rgb[ink])
                     self.assertEqual(image.get(63,i),rgb[ink])
                     self.assertEqual(image.get(i,width),rgb[fill])
+
+    def test_wrapped_form_can_exceed_initial_height_within_work_area(self):
+        import ctypes
+        from unittest.mock import Mock, patch
+        window = Mock()
+        window.tk.call.return_value = "win32"
+        user = Mock()
+        user.GetSystemMetrics.side_effect = {92: 4, 32: 4, 33: 4, 4: 23}.__getitem__
+        for bottom in (1032, 740):
+            with patch.object(ctypes, "windll", create=True) as dll, patch.object(
+                    self.ui, "work_area", return_value=(0, 0, 1920, bottom)):
+                dll.user32 = user
+                limit = self.ui.fit_window(window, 1280, 860, (969, 720))
+                self.assertEqual(limit, (1280, bottom - 47))
+                h = min(860, bottom - 47)
+                window.geometry.assert_called_with(f"1280x{h}+312+{(bottom-39-h)//2}")
 
     def test_work_area_includes_caption_and_taskbar(self):
         for scale, bottom in ((1, 1032), (1.25, 1020), (1.5, 1008)):

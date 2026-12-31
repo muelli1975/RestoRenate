@@ -85,7 +85,7 @@ with tempfile.TemporaryDirectory() as temp:
                 layout = (window.winfo_width(),window.winfo_height(),window.minsize(),ui.prompt.winfo_reqheight())
                 snapshots.append((boxes,caption,prompt,layout))
                 print('HEADER',language,width,layout,boxes,caption,prompt,flush=True)
-                if not ui.work_limit:
+                if not ui.work_limit or (not ui.compact_window and ui.work_limit[1] >= 900):
                     assert prompt[3] >= ui.prompt.winfo_reqheight(), snapshots[-1]
             assert snapshots[0] == snapshots[-1], snapshots
             ui.active_compute = original[0]
