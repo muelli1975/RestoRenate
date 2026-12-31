@@ -794,8 +794,11 @@ class Application:
         self.build_result_navigation(right)
 
         if self.compact_window:
+            # Only trim space above plain text. Bordered controls must
+            # stay separated, including Seed and Start at 125% DPI.
             for control in left.grid_slaves():
-                control.grid_configure(pady=0)
+                if isinstance(control, tk.Label) or control is scaling:
+                    control.grid_configure(pady=0)
 
         footer = self.footer = tk.Frame(self.window, bg=PANEL, padx=self.px(ui.INSET),
                                         pady=self.px(ui.HALF_CONTROL) if self.compact_window else self.px(ui.GAP_CONTROL))

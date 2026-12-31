@@ -82,6 +82,13 @@ with tempfile.TemporaryDirectory() as temp:
                 caption = measure(ui.preset_caption, window)
                 prompt = measure(ui.prompt, window)
                 assert caption[1]+caption[3] <= prompt[1], (caption,prompt)
+                rows = [ui.prompt, ui.variant_row, ui.seed_row, ui.seed_actions]
+                if ui.start_button.master.master is ui.settings_panel:
+                    rows.append(ui.start_button)
+                for above, below in zip(rows, rows[1:]):
+                    assert above.winfo_ismapped() and below.winfo_ismapped()
+                    gap = below.winfo_rooty() - above.winfo_rooty() - above.winfo_height()
+                    assert gap >= ui.px(app.ui.GAP_LABEL), (language, width, above, below, gap)
                 layout = (window.winfo_width(),window.winfo_height(),window.minsize(),ui.prompt.winfo_reqheight())
                 snapshots.append((boxes,caption,prompt,layout))
                 print('HEADER',language,width,layout,boxes,caption,prompt,flush=True)

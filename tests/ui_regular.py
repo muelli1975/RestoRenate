@@ -57,6 +57,25 @@ def button_position(image, bounds):
     return hits[0]
 
 
+def start_gap(image, dpi):
+    """Measure the clear strip above the Start button on the standard desktop."""
+    x = round(40*dpi/96)
+    def stripe(y, rgb):
+        return all(image.getpixel((i, y))[:3] == rgb for i in range(x, x+8))
+
+    edge = (156, 124, 56)
+    tops = [y for y in range(image.height//2, image.height-2)
+            if stripe(y, edge) and stripe(y+1, edge) and stripe(y+2, (24, 24, 24))]
+    require(len(tops) == 1, f'Expected one Start button top, found {tops}')
+    y = tops[0]-1
+    while y >= 0 and stripe(y, (32, 32, 32)):
+        y -= 1
+    gap = tops[0]-1-y
+    require(y >= 0 and stripe(y, (51, 51, 51)), 'Missing Seed border or scroll divider')
+    require(gap >= round(4*dpi/96), f'Clear space above Start is only {gap}px at {dpi} DPI')
+    return gap
+
+
 def focused(hwnd):
     s = sample(hwnd,time.monotonic())
     return all(s[k] for k in ('foreground','focus','enabled','responded','active')) and s['delay'] <= .35
@@ -94,6 +113,7 @@ def interact(row, proc, name):
     u.SetCursorPos(4,4)
     time.sleep(.3)
     client = ImageGrab.grab(bbox=(origin.x,origin.y,origin.x+cr.right,origin.y+cr.bottom))
+    row['start_gap'] = start_gap(client, dpi)
     for label, (x,y,w,t) in buttons.items():
         x,y = button_position(client, (x,y,w,t))
         row.setdefault('button_bounds', {})[label] = [x,y,w,t]
