@@ -176,8 +176,10 @@ jobs:
         if ($LASTEXITCODE) { $failed += 'help_profile' }
         foreach ($check in @('package_preload','checkbox_controls','comparison_drag','lut_controls','edit_models','export_formats','prompt_assistant_ui')) {
           Write-Host "::group::$check"
-          & "$root/runtime/python/python.exe" "tests/$check.py" $root 2>&1 | Tee-Object -FilePath "$check.log"
-          if ($LASTEXITCODE -ne 0 -or (Select-String -Quiet -Path "$check.log" -Pattern 'invalid command name|Exception in Tkinter callback')) { $failed += $check }
+          $lines = @(& "$root/runtime/python/python.exe" "tests/$check.py" $root 2>&1)
+          $status = $LASTEXITCODE
+          $lines | Write-Output
+          if ($status -ne 0 -or ($lines -match 'invalid command name|Exception in Tkinter callback')) { $failed += $check }
           Write-Host "::endgroup::"
         }
         if ($failed.Count -gt 0) { throw "Failed package checks $failed" }
