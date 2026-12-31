@@ -68,6 +68,38 @@ def check_menu_targets(row):
     require(not expected, f'missing menu clicks: {sorted(expected)}')
 
 
+PROMPT_MENU = {
+    'de': [
+        'Satzbausteine',
+        'Allround',
+        'Restaurieren und kolorieren 1',
+        'Restaurieren und kolorieren 2',
+        'Restaurieren und kolorieren · Kurz',
+        'FLUX.2 [klein] 4B · Reparieren und kolorieren',
+        'Motiv aus Bild 2 in Bild 1 einsetzen',
+        'Hintergrund aus Bild 2 übernehmen',
+        'Porträt im Abendlicht',
+        'Schwarzweiß-Studioporträt',
+        'Analoger Farbfilm',
+        'Prompt speichern …',
+    ],
+    'en': [
+        'Prompt snippets',
+        'General-purpose restoration',
+        'Restore and colorize 1',
+        'Restore and colorize 2',
+        'Restore and colorize · Short',
+        'FLUX.2 [klein] 4B · Repair and colorize',
+        'Insert the subject from image 2 into image 1',
+        'Use the background from image 2',
+        'Golden-hour portrait',
+        'Black-and-white studio portrait',
+        'Analog color film',
+        'Save prompt …',
+    ],
+}
+
+
 SELECTORS = {'Dreamhild': (9,{7,8}), 'RestoRenate': (11,{3,4,10}),
              'Scalerina': (8,{6}), 'DiaDoris': (3,set())}
 
@@ -95,6 +127,12 @@ def check_selectors(app,row):
         require(popup and inside(popup,row['work']) and popup[0]<bounds[2] and bounds[0]<popup[2],
                 f'wrong popup {index}')
         labels=record['options']
+        if app=='RestoRenate' and index==9:
+            # refresh_prompt_menu builds this list on the first posting.
+            expected=PROMPT_MENU[row['lang']]
+            require(field[1]=='Menubutton' and record['value']=='Prompt' and labels in ([],expected),
+                    'unexpected prompt menu source')
+            labels=expected
         require(labels and isinstance(labels,list), f'empty list {index}')
         if field[1]!='Menubutton':
             selected=record['selected']

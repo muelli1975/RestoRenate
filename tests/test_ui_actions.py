@@ -4,7 +4,7 @@ from copy import deepcopy
 from pathlib import Path
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from ui_actions import SELECTORS, HELP, HOVER, check_actions, required_dialogs
+from ui_actions import PROMPT_MENU, SELECTORS, HELP, HOVER, check_actions, required_dialogs
 
 
 def fixture(app,lang):
@@ -29,6 +29,9 @@ def fixture(app,lang):
                                    popup=None if n in disabled else [20,70,150,100],
                                    options=['Alpha'],value='Alpha',selected=0,
                                    shown=[] if n in disabled else ['✓  Alpha']))
+    if app=='RestoRenate':
+        r['probe']['fields'][9][1]='Menubutton'
+        r['menus'][9].update(options=[],value='Prompt',shown=list(PROMPT_MENU[lang]))
     if app in HELP:
         r.update(help=[HELP[app][i],[20,30,640,480],96],help_focus=True,help_return=True)
     for label,title in required_dialogs(app,lang).items():
@@ -136,6 +139,16 @@ class RequiredActions(unittest.TestCase):
                 bad['menus'][n]['popup']=[20,70,150,100]
                 with self.assertRaises(ValueError):
                     check_actions(app,bad)
+
+    def test_initial_prompt_menu_requires_the_complete_localized_list(self):
+        for lang in ('de','en'):
+            row=fixture('RestoRenate',lang)
+            check_actions('RestoRenate',row)
+            labels=row['menus'][9]['shown']
+            for bad in ([],labels[:-1],labels[::-1],PROMPT_MENU['en' if lang=='de' else 'de']):
+                row['menus'][9]['shown']=bad
+                with self.assertRaises(ValueError):
+                    check_actions('RestoRenate',row)
 
     def test_catalog(self):
         self.assertEqual(len(HOVER),11)
