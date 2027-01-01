@@ -3,6 +3,7 @@ from contextlib import contextmanager
 import json
 from pathlib import Path
 import sys
+import time
 from tempfile import TemporaryDirectory
 import tkinter as tk
 from tkinter import font, ttk
@@ -531,7 +532,13 @@ def check_layout(source, language):
             assert flux.index('end') == 0 and flux.entrycget(0, 'value') == METHODS[FLUX2]
         dialog = PreloadDialog(window, root, compute, False)
         try:
-            dialog.update_idletasks()
+            # A native map/configure event may still be queued after idle layout.
+            # Exercise the displayed controls, just as in package_preload.py.
+            deadline = time.monotonic() + 2
+            dialog.update()
+            while not dialog.submit.winfo_viewable() and time.monotonic() < deadline:
+                time.sleep(.015)
+                dialog.update()
             assert FLUX3 in dialog.methods
             assert tuple(dialog.upscalers) == tuple(key for key in UPSCALERS if key != LANCZOS and (key != KANDINSKY or compute==NVIDIA))
             right_panel = dialog.upscaler_panel
@@ -541,9 +548,17 @@ def check_layout(source, language):
             dialog.list_canvas.yview_moveto(1)
             dialog.update_idletasks()
             assert dialog.list_canvas.yview()[1] >= 0.999
-            assert dialog.submit.winfo_ismapped()
-            assert dialog.submit.winfo_rooty() + dialog.submit.winfo_height() <= (
-                dialog.winfo_rooty() + dialog.winfo_height()), dialog.winfo_geometry()
+            for control in (window, dialog, dialog.submit.master.master, dialog.submit.master,
+                            *dialog.submit.master.winfo_children()):
+                print(language, str(control), control.winfo_geometry(), control.winfo_reqwidth(),
+                      control.winfo_reqheight(), control.winfo_viewable(), flush=True)
+            assert dialog.submit.winfo_ismapped() and dialog.submit.winfo_viewable()
+            for button in dialog.submit.master.winfo_children():
+                x = button.winfo_rootx() - dialog.winfo_rootx()
+                y = button.winfo_rooty() - dialog.winfo_rooty()
+                assert button.winfo_viewable() and min(x, y) >= 0
+                assert button.winfo_reqwidth() <= button.winfo_width() <= dialog.winfo_width() - x
+                assert button.winfo_reqheight() <= button.winfo_height() <= dialog.winfo_height() - y
             print(f'{language} download dialog: {dialog.winfo_reqwidth()}x{dialog.winfo_reqheight()}.')
         finally:
             dialog.destroy()
