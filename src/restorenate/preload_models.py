@@ -63,6 +63,8 @@ class PreloadDialog(tk.Toplevel):
     def __init__(self, parent, root, compute, supports_nunchaku, assistant_device=None):
         super().__init__(parent)
         self.withdraw()
+        from titlebar import set_program_icon
+        set_program_icon(self)
         download_view.refresh_download_caption(self)
         self.transient(parent)
         self.title(translate('Modelle vorab laden …'))
@@ -317,6 +319,8 @@ class PreloadProgress(tk.Toplevel):
     def __init__(self, parent, cancel, closed):
         super().__init__(parent)
         self.withdraw()
+        from titlebar import set_program_icon
+        set_program_icon(self)
         self.transient(parent)
         self.configure(bg=APP_BG, padx=14, pady=12)
         self.resizable(False, False)

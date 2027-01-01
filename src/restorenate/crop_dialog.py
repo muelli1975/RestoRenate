@@ -28,6 +28,8 @@ class CropDialog(tk.Toplevel):
     def __init__(self, parent, sources, crops, selected, *, rotations=None):
         super().__init__(parent)
         self.withdraw()
+        from titlebar import set_program_icon
+        set_program_icon(self)
         self.transient(parent)
         self.title(translate('Ausrichten und beschneiden'))
         self.configure(bg=APP_BG)

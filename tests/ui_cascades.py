@@ -170,8 +170,18 @@ def traverse(app, pid, hwnd, origin, screen, row, wait, focused, results):
                 if mode == 'keys' and len(active)>1:
                     m = active[-1]
                     last = api.GetMenuItemCount(m)-1
-                    # Windows menus can leave the first item highlighted on End.
-                    # Traverse the menu by arrow without invoking a command.
+                    # Observe End independently of the arrow-key traversal.
+                    # Start inside the list so a no-op cannot count as success.
+                    key(0x24)  # Home
+                    key(0x28)  # Down
+                    before = marked(m)
+                    check(visible(active) and before and before != [last], 'missing End baseline')
+                    key(0x23)  # End
+                    after = marked(m)
+                    print('NATIVE END', dpi, lang, len(active), before, after, last, flush=True)
+                    check(visible(active) and after, 'End lost the native menu')
+                    key(0x24)  # Home
+                    check(marked(m) != [last], 'arrow test must start before last row')
                     for _ in range(last+1):
                         if marked(m)==[last]:
                             break

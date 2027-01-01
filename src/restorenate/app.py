@@ -260,6 +260,8 @@ class FittedCaption(tk.Label):
 
 class ResetSettingsDialog(ui.DialogPlacement, simpledialog.Dialog):
     def body(self, master):
+        from titlebar import set_program_icon
+        set_program_icon(self)
         self.configure(background=PANEL)
         master.configure(background=PANEL)
         self.resizable(False, False)
@@ -2823,6 +2825,7 @@ def create_window():
         window.withdraw()
         try:
             icon_path = str(ROOT / 'assets/restorenate.ico')
+            window._window_icon_path = icon_path
             window.iconbitmap(default=icon_path)
             window.iconbitmap(icon_path)
         except tk.TclError as exc:

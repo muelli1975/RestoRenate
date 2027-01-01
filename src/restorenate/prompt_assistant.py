@@ -47,6 +47,8 @@ class PromptAssistant(tk.Toplevel):
     def __init__(self, app, *, has_cuda):
         super().__init__(app.window, bg=PANEL_BG)
         self.withdraw()
+        from titlebar import set_program_icon
+        set_program_icon(self)
         bind_dialog_caption(self)
         self.app = app
         self.title(tr('Prompt-Assistenz'))

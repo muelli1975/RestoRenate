@@ -87,6 +87,8 @@ def build(base, output, platform, smoke_dir, base_sha256=None):
         for name in ('constraints-comfy-unix.txt', 'download_manifest.json', 'method_downloads.json', 'assistant_downloads.json',
                      'exiftool_restorenate.config'):
             shutil.copy2(ROOT / name, code / name)
+        # Always replace the runtime's old icon before freezing the executable.
+        shutil.copy2(ROOT / 'assets/restorenate.ico', package / 'assets/restorenate.ico')
         (package / 'assets/dismiss-circle.png').unlink(missing_ok=True)
         # Replace the photo folders inherited from the verified base archive.
         for name in ('examples', 'test'):
