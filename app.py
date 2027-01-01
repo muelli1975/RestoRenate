@@ -258,7 +258,7 @@ class FittedCaption(tk.Label):
             self.configure(text=text)
 
 
-class ResetSettingsDialog(simpledialog.Dialog):
+class ResetSettingsDialog(ui.DialogPlacement, simpledialog.Dialog):
     def body(self, master):
         self.configure(background=PANEL)
         master.configure(background=PANEL)

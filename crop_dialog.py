@@ -27,6 +27,7 @@ CURSORS = {
 class CropDialog(tk.Toplevel):
     def __init__(self, parent, sources, crops, selected, *, rotations=None):
         super().__init__(parent)
+        self.withdraw()
         self.transient(parent)
         self.title(translate('Ausrichten und beschneiden'))
         self.configure(bg=APP_BG)
@@ -109,6 +110,8 @@ class CropDialog(tk.Toplevel):
         self.bind('<F1>', self.open_help)
         self.bind('<Escape>', lambda event: self.destroy())
         self.bind('<Return>', lambda event: self.apply_crop())
+        ui.place_dialog(self, 'crop', (width, height))
+        self.deiconify()
         self.load_source(self.sources.index(selected))
 
     def load_source(self, index):

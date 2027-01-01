@@ -175,6 +175,7 @@ class PreloadDialog(tk.Toplevel):
             self.bind('<Button-4>', lambda _: canvas.yview_scroll(-50, 'units'))
             self.bind('<Button-5>', lambda _: canvas.yview_scroll(50, 'units'))
         self.download_list.share_space(canvas, bar, limit)
+        ui.place_dialog(self, 'preload')
         self.deiconify()
 
     def option(self, parent, label, license_label, *, request, base=None, indent=0, command=None, spacing=OPTION_SPACING):
@@ -310,6 +311,7 @@ class PreloadDialog(tk.Toplevel):
 class PreloadProgress(tk.Toplevel):
     def __init__(self, parent, cancel, closed):
         super().__init__(parent)
+        self.withdraw()
         self.transient(parent)
         self.configure(bg=APP_BG, padx=14, pady=12)
         self.resizable(False, False)
@@ -337,6 +339,7 @@ class PreloadProgress(tk.Toplevel):
         self.approve_button = DialogButton(actions, style='Primary.TButton', command=self.approve)
         self.localize()
         self.update_status(translate('Modelldateien werden geprüft …'))
+        self.show()
 
     def localize(self):
         self.title(translate('Modelldownloads'))
@@ -387,6 +390,8 @@ class PreloadProgress(tk.Toplevel):
             self.closed()
 
     def show(self):
+        if self.state() == 'withdrawn':
+            ui.place_dialog(self, 'downloads')
         self.deiconify()
         self.lift()
 

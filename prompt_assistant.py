@@ -113,6 +113,7 @@ class PromptAssistant(tk.Toplevel):
         self.minsize(max(px(475), top.winfo_reqwidth() + 24), px(355))
         self.model_label.set(self.model_names()[self.key])
         self.geometry(f'{px(600)}x{px(450)}')
+        ui.place_dialog(self, 'assistant', (px(600), px(450)))
         self.deiconify()
         self.brief.focus_set()
 
