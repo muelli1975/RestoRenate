@@ -2870,6 +2870,7 @@ def run_window():
         window.update()
         if not window.tk.call('info', 'commands', str(window)):
             return app.restart_requested  # The user closed the window while Tk was processing startup events.
+        ui.fit_initial_position(window)
         window.attributes('-alpha', 1.0)
         if suppress_transition:
             window.after(150, set_window_transitions_disabled, window, False)

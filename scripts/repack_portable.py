@@ -14,9 +14,9 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE_SHA256 = {
-    'windows': '81c894f560d12d3c91904e2b9417d8add4cd6cec50151c03ae3baf888249ae5b',
-    'linux': '98f09666bb138daade9ae4fb4e6a4e46ecc63f2ed6efbe6a043a10a4810226cf',
-    'macos': '3e84419d9afec764b19eda741c50c1b931b169cf567c6d6d1ceecf93875ae6bd',
+    'windows': 'b81d1045d67088525bef336f7f2ce3a8a793c8a029726c3b43076274b524f5cd',
+    'linux': 'af47a581c74f49aa17699fab8b6043734a12ae678b7fb7143c094f0a018b2137',
+    'macos': 'e76ee64c0e36c71fa2408da7a29a77acac2a7ceab9f35162e1d32d0e8e597704',
 }
 
 
@@ -64,8 +64,10 @@ def zip_portable(stage, output):
 
 
 def build(base, output, platform, smoke_dir, base_sha256=None):
+    if base_sha256 is not None and base_sha256 != BASE_SHA256[platform]:
+        raise ValueError("Runtime digest changed. Review the build input before repacking.")
     with base.open('rb') as stream:
-        if file_digest(stream, 'sha256').hexdigest() != (base_sha256 or BASE_SHA256[platform]):
+        if file_digest(stream, 'sha256').hexdigest() != BASE_SHA256[platform]:
             raise ValueError('The original package differs from the verified runtime.')
     output.parent.mkdir(parents=True, exist_ok=True)
     (ROOT / 'build').mkdir(exist_ok=True)
@@ -74,6 +76,12 @@ def build(base, output, platform, smoke_dir, base_sha256=None):
         extract(base, stage)
         package = stage / 'RestoRenate'
         code = package / '_internal'
+        # Only the extracted staging area is disposable. Keep runtime libraries.
+        for old_module in code.glob('*.py'):
+            old_module.unlink()
+        for relative in ('assets/luts', 'vendor/ComfyUI-VOSR2', 'vendor/RestoRenateSR'):
+            if (package / relative).is_dir():
+                shutil.rmtree(package / relative)
         for path in (ROOT / 'src/restorenate').glob('*.py'):
             shutil.copy2(path, code / path.name)
         for name in ('constraints-comfy-unix.txt', 'download_manifest.json', 'method_downloads.json', 'assistant_downloads.json',

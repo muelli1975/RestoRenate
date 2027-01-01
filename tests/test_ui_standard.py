@@ -75,7 +75,7 @@ class StandardTests(unittest.TestCase):
         self.assertFalse(self.errors, self.errors)
 
     def test_pinned_adapters(self):
-        for name, digest in {'ui_standard.py': '7e9b6f50a329e759063ab4cc5dfe29a22d618d67f6f30b1ade9e3df974dc6480'}.items():
+        for name, digest in {'ui_standard.py': 'da2cfdf3c7a84b8068c82e6d56b425f81ca77e591fd471c2e1125428d37e935e'}.items():
             data = (ADAPTER / name).read_bytes().replace(b"\r\n", b"\n")
             self.assertEqual(sha256(data).hexdigest(), digest, name)
 
