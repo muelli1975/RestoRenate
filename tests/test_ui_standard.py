@@ -75,7 +75,7 @@ class StandardTests(unittest.TestCase):
         self.assertFalse(self.errors, self.errors)
 
     def test_pinned_adapters(self):
-        for name, digest in {'ui_standard.py': '5c0468fcf3c858a6e974356b234f42c03a8ce3963132176f84fa71a8813c5cf2'}.items():
+        for name, digest in {'ui_standard.py': '7e9b6f50a329e759063ab4cc5dfe29a22d618d67f6f30b1ade9e3df974dc6480'}.items():
             data = (ADAPTER / name).read_bytes().replace(b"\r\n", b"\n")
             self.assertEqual(sha256(data).hexdigest(), digest, name)
 
@@ -481,10 +481,46 @@ class StandardTests(unittest.TestCase):
                 root.update()
                 self.assertEqual(len(hits) - count, int(not disabled))
 
+    def test_menu_edges_on_both_levels(self):
+        self.assertEqual(self.ui.MENU_EDGE, "#555555")
+        root = self.window()
+        if root.tk.call("tk", "windowingsystem") != "x11":
+            self.skipTest("Native popup perimeter")
+        menu = self.tk.Menu(root, tearoff=False)
+        sub = self.tk.Menu(menu, tearoff=False, borderwidth=0)
+        calls = []
+        sub.add_command(label="Preset", command=lambda: calls.append(1))
+        menu.add_cascade(label="Laden", menu=sub)
+        root.update()
+        for _ in range(2):
+            menu.post(50, 50)
+            root.update()
+            try:
+                menu.activate(0)
+                root.tk.call(menu, "postcascade", 0)
+                root.update()
+                for level in (menu, sub):
+                    self.assertTrue(level.winfo_ismapped())
+                    self.assertEqual(level.index("end"), 0)
+                    self.assertEqual(int(str(level.cget("borderwidth"))), 1)
+                    for side in ("top", "bottom", "left", "right"):
+                        edge = str(level) + ".edge_" + side
+                        self.assertEqual(root.tk.call(edge, "cget", "-background"), "#555555")
+                        dim = "height" if side in ("top", "bottom") else "width"
+                        self.assertEqual(root.tk.call("winfo", dim, edge), 1)
+                sub.invoke(0)
+            finally:
+                menu.unpost()
+                root.update()
+        self.assertEqual(calls, [1, 1])
+        self.assertFalse(self.errors, self.errors)
+
     def test_long_popup_preserves_selection(self):
         root = self.window()
         if root.tk.call("tk", "windowingsystem") == "aqua":
             self.skipTest("Native popup")
+        style = self.ttk.Style(root)
+        self.ui.control_colors(style)
         labels = ("Deutsch", "4  Cosima AnaglyphType=3 (Gerhard P. Herbig)")
         box = self.ttk.Combobox(root, values=labels, width=12, state="readonly")
         box.current(1)
@@ -494,6 +530,11 @@ class StandardTests(unittest.TestCase):
         root.update()
         lb = str(box) + ".popdown.f.l"
         try:
+            frame = lb.removesuffix(".l")
+            role = root.tk.call(frame, "cget", "-style")
+            self.assertEqual(style.lookup(role, "background"), "#555555")
+            self.assertEqual(root.tk.call("winfo", "x", lb), 1)
+            self.assertEqual(root.tk.call("winfo", "y", lb), 1)
             self.assertEqual(root.tk.call(lb, "get", 1), "✓  " + labels[1])
             x, _, width, _ = root.tk.call(lb, "bbox", 1)
             self.assertLessEqual(x + width, root.tk.call("winfo", "width", lb))
