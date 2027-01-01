@@ -167,7 +167,13 @@ class PreloadDialog(tk.Toplevel):
         cy = parent.winfo_rooty() + parent.winfo_height() // 2
         _, top, _, bottom = pointer_work_area(self, cx, cy)
         width, height = options.winfo_reqwidth(), options.winfo_reqheight()
-        limit = max(1, bottom - top - footer.winfo_reqheight() - max(64, ui.logical_px(self, 48)) - ui.INSET)
+        # Keep the native frame and a small gap above the taskbar. Only
+        # the scrollable catalogue may shrink, never the action buttons.
+        reserve = max(64, ui.logical_px(self, 48))
+        if self.tk.call('tk', 'windowingsystem') == 'win32':
+            reserve += ui.logical_px(self, ui.GAP_CONTROL)
+        max_client = bottom - top - reserve
+        limit = max(1, max_client - footer.winfo_reqheight() - ui.INSET)
         canvas.configure(width=width, height=min(height, limit), scrollregion=(0, 0, width, height))
         bar = ttk.Scrollbar(viewport, orient='vertical', command=canvas.yview)
         bar.pack(side='right', fill='y')
@@ -178,6 +184,13 @@ class PreloadDialog(tk.Toplevel):
             self.bind('<Button-5>', lambda _: canvas.yview_scroll(50, 'units'))
         self.download_list.share_space(canvas, bar, limit)
         self.update_idletasks()
+        # Font and scrollbar layout can change the footer's requested height.
+        # Reconcile the complete layout before the first visible frame.
+        excess = self.winfo_reqheight() - max_client
+        if excess > 0 and self.tk.call('tk', 'windowingsystem') == 'win32':
+            budget = max(1, self.download_list.catalog_budget - excess)
+            self.download_list.share_space(canvas, bar, budget)
+            self.update_idletasks()
         # A withdrawn Tk window may still report its provisional canvas size.
         # Size and position must refer to the same fully laid-out client area.
         size = self.winfo_reqwidth(), self.winfo_reqheight()

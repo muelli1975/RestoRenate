@@ -166,6 +166,7 @@ def interact(row, proc, name):
             if class_name.value == 'TkTopLevel':
                 check_icon(dh, APP, dpi, visible)
             bounds = box(dh)
+            print('DIALOG BOUNDS', dpi, lang, visible, bounds, screen, flush=True)
             capture(f'{name}-dialog-{len(row["dialogs"])}',bounds)
             row['dialogs'].append([label,visible,elapsed,bounds,hit])
             if APP=='Dreamhild' and caption.startswith('Prompt'):

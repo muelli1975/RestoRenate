@@ -177,6 +177,7 @@ def traverse(app, pid, hwnd, origin, screen, row, wait, focused, results):
                     before = marked(m)
                     check(visible(active) and before and before != [last], 'missing End baseline')
                     key(0x23)  # End
+                    time.sleep(.25)
                     after = marked(m)
                     print('NATIVE END', dpi, lang, len(active), before, after, last, flush=True)
                     check(visible(active) and after, 'End lost the native menu')
