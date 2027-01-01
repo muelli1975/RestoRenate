@@ -139,7 +139,7 @@ class PreloadDialog(tk.Toplevel):
                       background=PANEL_BG, foreground=MUTED).pack(anchor='w')
 
         footer = tk.Frame(self, bg=APP_BG, padx=ui.INSET, pady=ui.GAP_CONTROL)
-        footer.pack(fill='x')
+        footer.pack(side='bottom', fill='x', before=viewport)
         language = 'en' if translate('Abbrechen') == 'Cancel' else 'de'
         self.download_list = download_view.PreloadDownloadList(footer, language)
         self.download_list.pack(fill='x', pady=(0, ui.GAP_LABEL))
@@ -165,7 +165,7 @@ class PreloadDialog(tk.Toplevel):
         cy = parent.winfo_rooty() + parent.winfo_height() // 2
         _, top, _, bottom = pointer_work_area(self, cx, cy)
         width, height = options.winfo_reqwidth(), options.winfo_reqheight()
-        limit = max(1, bottom - top - footer.winfo_reqheight() - 64 - 12)
+        limit = max(1, bottom - top - footer.winfo_reqheight() - max(64, ui.logical_px(self, 48)) - ui.INSET)
         canvas.configure(width=width, height=min(height, limit), scrollregion=(0, 0, width, height))
         bar = ttk.Scrollbar(viewport, orient='vertical', command=canvas.yview)
         bar.pack(side='right', fill='y')
@@ -175,7 +175,12 @@ class PreloadDialog(tk.Toplevel):
             self.bind('<Button-4>', lambda _: canvas.yview_scroll(-50, 'units'))
             self.bind('<Button-5>', lambda _: canvas.yview_scroll(50, 'units'))
         self.download_list.share_space(canvas, bar, limit)
-        ui.place_dialog(self, 'preload')
+        self.update_idletasks()
+        # A withdrawn Tk window may still report its provisional canvas size.
+        # Size and position must refer to the same fully laid-out client area.
+        size = self.winfo_reqwidth(), self.winfo_reqheight()
+        self.geometry(f'{size[0]}x{size[1]}')
+        ui.place_dialog(self, 'preload', size)
         self.deiconify()
 
     def option(self, parent, label, license_label, *, request, base=None, indent=0, command=None, spacing=OPTION_SPACING):

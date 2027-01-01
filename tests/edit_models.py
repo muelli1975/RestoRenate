@@ -542,6 +542,8 @@ def check_layout(source, language):
             dialog.update_idletasks()
             assert dialog.list_canvas.yview()[1] >= 0.999
             assert dialog.submit.winfo_ismapped()
+            assert dialog.submit.winfo_rooty() + dialog.submit.winfo_height() <= (
+                dialog.winfo_rooty() + dialog.winfo_height()), dialog.winfo_geometry()
             print(f'{language} download dialog: {dialog.winfo_reqwidth()}x{dialog.winfo_reqheight()}.')
         finally:
             dialog.destroy()
