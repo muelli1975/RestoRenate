@@ -1,7 +1,7 @@
 name: Check the photographic SPAN models
 on:
   pull_request:
-    paths: ['methods.py', 'method_downloads.json', 'model_hints.py', 'tests/span_photo.py', '.github/workflows/span-photo.yml']
+    paths: ['src/restorenate/methods.py', 'method_downloads.json', 'src/restorenate/model_hints.py', 'tests/span_photo.py', '.github/workflows/span-photo.yml']
   workflow_dispatch:
 permissions:
   contents: read

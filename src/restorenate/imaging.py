@@ -15,6 +15,7 @@ import tempfile
 import numpy as np
 from PIL import Image, ImageCms, ImageOps, PngImagePlugin
 
+from portable_paths import CODE
 from crop import Alignment
 from language import translate
 from export_metadata import compact, png_metadata
@@ -191,7 +192,7 @@ def copy_metadata(exiftool, source, destination, size, settings=None):
     width, height = size
     args = ['-overwrite_original', '-TagsFromFile', str(source.resolve())]
     args.append('-EXIF:all')
-    config = ['-config', str(Path(__file__).with_name('exiftool_restorenate.config'))] if settings else []
+    config = ['-config', str(CODE / 'exiftool_restorenate.config')] if settings else []
     args.extend((
         *('--' + tag for tag in INVALIDATED_TAGS),
         '-IFD0:Orientation#=1', '-ExifIFD:ColorSpace#=1',

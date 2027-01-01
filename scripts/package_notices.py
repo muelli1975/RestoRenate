@@ -3,7 +3,7 @@ from pathlib import Path
 import re
 import sys
 
-FILENAME = 'THIRD_PARTY_NOTICES.md'
+FILENAME = 'licenses/THIRD_PARTY_NOTICES.md'
 ROOT = Path(__file__).resolve().parents[1]
 MODEL_DIR = 'models/upscale_models/'
 # Each attribution is tied to the weight distributed by upstream.
@@ -33,7 +33,7 @@ def render(files):
     lines = ['# RestoRenate · Third-party notices', '', '## Runtime and tools', '']
     def entry(path, description):
         if path in files:
-            lines.append(f'- {description} · [{path}]({path})')
+            lines.append(f'- {description} · [{path}](../{path})')
     entry('runtime/python/LICENSE.txt', 'CPython · Python Software Foundation')
     entry('runtime/python/lib/python3.12/LICENSE.txt', 'CPython · Python Software Foundation · Python Build Standalone')
     entry('runtime/python/tcl/tk8.6/license.terms', 'Tk · Tcl/Tk contributors')
@@ -88,6 +88,7 @@ def render(files):
 
 def write_package(root):
     files = (p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file())
+    (root / 'THIRD_PARTY_NOTICES.md').unlink(missing_ok=True)
     (root / FILENAME).write_text(render(files), encoding='utf-8')
     (root / 'THIRD_PARTY.txt').unlink(missing_ok=True)
 

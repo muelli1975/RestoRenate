@@ -68,21 +68,17 @@ def build(base, output, platform, smoke_dir, base_sha256=None):
         if file_digest(stream, 'sha256').hexdigest() != (base_sha256 or BASE_SHA256[platform]):
             raise ValueError('The original package differs from the verified runtime.')
     output.parent.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(prefix='restorenate-build-') as temp:
+    (ROOT / 'build').mkdir(exist_ok=True)
+    with TemporaryDirectory(prefix='restorenate-build-', dir=ROOT / 'build') as temp:
         stage = Path(temp)
         extract(base, stage)
         package = stage / 'RestoRenate'
         code = package / '_internal'
-        for path in ROOT.glob('*.py'):
+        for path in (ROOT / 'src/restorenate').glob('*.py'):
             shutil.copy2(path, code / path.name)
         for name in ('constraints-comfy-unix.txt', 'download_manifest.json', 'method_downloads.json', 'assistant_downloads.json',
                      'exiftool_restorenate.config'):
             shutil.copy2(ROOT / name, code / name)
-        for name in ('README.md', 'README_DE_EN.txt'):
-            (package / name).unlink(missing_ok=True)
-        for name in ('README_DE.md', 'README_EN.md'):
-            shutil.copy2(ROOT / 'docs/portable' / name, package / name)
-        shutil.copy2(ROOT / 'LICENSE', package / 'LICENSE')
         (package / 'assets/dismiss-circle.png').unlink(missing_ok=True)
         # Replace the photo folders inherited from the verified base archive.
         for name in ('examples', 'test'):
@@ -106,6 +102,8 @@ def build(base, output, platform, smoke_dir, base_sha256=None):
             subprocess.run(['codesign', '--force', '--sign', '-', str(bundle)], check=True)
         from package_notices import write_package
         write_package(package)
+        from portable_layout import install
+        install(package)
         temporary_output = output.with_name(output.name + '.part')
         try:
             if platform == 'linux':

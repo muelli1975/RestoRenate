@@ -211,7 +211,7 @@ ENGLISH = {
     'Dieses Seitenverhältnis passt nicht in das Bild.': 'This aspect ratio does not fit within the image.',
     'Übernehmen': 'Apply',
     'Zurücksetzen': 'Reset',
-    '\n\nDetails in logs/jobs.jsonl.': '\n\nSee logs/jobs.jsonl for details.',
+    '\n\nDetails in history/jobs.jsonl.': '\n\nSee history/jobs.jsonl for details.',
     '\n\nDu kannst {0} auch im Browser laden und im Programmordner unter downloads ablegen.': '\n\nYou can also download {0} in your browser and put it in the downloads subfolder.',
     '\nDetails in logs/setup.log.': '\nSee logs/setup.log for details.',
     ' · Variante {0}/{1}': ' · Variant {0}/{1}',

@@ -2,7 +2,7 @@ name: Refresh download dialogs in published portable packages
 on:
   push:
     branches: [main]
-    paths: ['scripts/download_dialogs/**', 'download_view.py', '.github/workflows/download-dialogs*.yml']
+    paths: ['scripts/download_dialogs/**', 'src/restorenate/download_view.py', '.github/workflows/download-dialogs*.yml']
 permissions:
   contents: write
 jobs:

@@ -19,7 +19,7 @@ from PIL import Image
 if len(sys.argv) > 1:
     sys.path.insert(0, str(Path(sys.argv[1]) / '_internal'))
 else:
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src/restorenate'))
 
 import app
 from crop import CropRegion

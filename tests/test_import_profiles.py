@@ -16,7 +16,7 @@ if __name__ == '__main__' and '--package' in sys.argv:
         raise FileNotFoundError(internal / 'imaging.py')
     sys.path.insert(0, str(internal))
 else:
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src/restorenate'))
 from crop import CropRegion
 from imaging import PreviewImageCache, SRGB, open_photo
 

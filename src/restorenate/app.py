@@ -126,7 +126,7 @@ def processing_preset_key(name, *, custom=False):
 
 
 SETTINGS = ROOT / 'settings.json'
-JOBS_LOG = ROOT / 'logs' / 'jobs.jsonl'
+JOBS_LOG = ROOT / 'history' / 'jobs.jsonl'
 FILE_TYPES = [('Bilddateien', ' '.join('*' + ext for ext in sorted(EXTENSIONS))), ('Alle Dateien', '*')]
 ROTATION_CHOICES = (('90° links', -1), ('90° rechts', 1), ('180°', 2), ('Drehung zurücksetzen', None))
 COLORIZATION_IDS = {name: method for method, name in COLORIZATION_NAMES.items()}
@@ -1490,6 +1490,7 @@ class Application:
                                  parent=self.window)
             return
         self.results.clear()
+        self.result_records.clear()
         self.preview_images.clear()
         self.last_result_index = -1
         if self.sources and self.index >= 0:
@@ -2500,6 +2501,7 @@ class Application:
                         self.events.put(('file_error', f'{source.name} · {prefix} · {exc}'))
                     finally:
                         record['seconds'] = round(time.monotonic() - started, 2)
+                        JOBS_LOG.parent.mkdir(parents=True, exist_ok=True)
                         with JOBS_LOG.open('a', encoding='utf-8') as log:
                             log.write(json.dumps(record, ensure_ascii=False) + '\n')
             summary = [('1 Ergebnis gespeichert',)] if completed == 1 else [('{0} Ergebnisse gespeichert', completed)]
@@ -2599,7 +2601,7 @@ class Application:
                         messagebox.showerror(APP_NAME, value, parent=self.window)
                     elif kind == 'done' and getattr(self, 'last_file_error', None) and not self.closing:
                         messagebox.showwarning(translate('Bearbeitung mit Fehlern'),
-                                               value + '\n\n' + self.last_file_error + translate('\n\nDetails in logs/jobs.jsonl.'),
+                                               value + '\n\n' + self.last_file_error + translate('\n\nDetails in history/jobs.jsonl.'),
                                                parent=self.window)
                 elif kind == 'idle':
                     finished, retry_on_cpu = value

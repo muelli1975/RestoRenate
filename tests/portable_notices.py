@@ -18,7 +18,7 @@ def digest(data):
 def verify_notice(section):
     index = {x["path"].removeprefix("RestoRenate/"): x for x in section["files"]}
     text = render(index)
-    name = "THIRD_PARTY_NOTICES.md"
+    name = "licenses/THIRD_PARTY_NOTICES.md"
     assert digest(text.encode("utf-8")) == index[name]["sha256"], name
     return text
 

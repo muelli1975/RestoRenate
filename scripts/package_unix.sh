@@ -16,9 +16,9 @@ esac
 
 mkdir -p "$root/_internal" "$root/runtime" "$root/tools"
 rm -f -- "$root/README.md" "$root/README_DE_EN.txt"
-cp Start.sh docs/portable/README_DE.md docs/portable/README_EN.md LICENSE "$root/"
+cp Start.sh "$root/"
 cp -r assets vendor licenses "$root/"
-cp ./*.py constraints-comfy-unix.txt download_manifest.json method_downloads.json assistant_downloads.json exiftool_restorenate.config "$root/_internal/"
+cp src/restorenate/*.py constraints-comfy-unix.txt download_manifest.json method_downloads.json assistant_downloads.json exiftool_restorenate.config "$root/_internal/"
 
 stage=$(mktemp -d)
 trap 'rm -rf -- "$stage"' EXIT
@@ -42,7 +42,7 @@ mkdir "$root/tools/exiftool"
 tar -xzf "$stage/exiftool.tar.gz" -C "$root/tools/exiftool" --strip-components=1
 test "$("$root/tools/exiftool/exiftool" -ver)" = 13.59
 
-comfy_commit=$("$python" -I -c 'import ast; from pathlib import Path; tree = ast.parse(Path("portable_setup.py").read_bytes()); print(next(ast.literal_eval(node.value) for node in tree.body if isinstance(node, ast.Assign) and any(isinstance(target, ast.Name) and target.id == "COMFY_COMMIT" for target in node.targets)))')
+comfy_commit=$("$python" -I -c 'import ast; from pathlib import Path; tree = ast.parse(Path("src/restorenate/portable_setup.py").read_bytes()); print(next(ast.literal_eval(node.value) for node in tree.body if isinstance(node, ast.Assign) and any(isinstance(target, ast.Name) and target.id == "COMFY_COMMIT" for target in node.targets)))')
 git init --quiet "$stage/comfy"
 git -C "$stage/comfy" fetch --quiet --depth=1 https://github.com/Comfy-Org/ComfyUI.git "$comfy_commit"
 mkdir "$root/vendor/ComfyUI"
@@ -75,3 +75,4 @@ if [[ $(uname -s) == Darwin ]]; then
     "$python" -I -c 'from PIL import Image; import sys; Image.open(sys.argv[1]).save(sys.argv[2])' assets/restorenate.ico "$bundle/Resources/RestoRenate.icns"
     codesign --force --sign - "$root/RestoRenate.app"
 fi
+python3 scripts/portable_layout.py "$root" --install

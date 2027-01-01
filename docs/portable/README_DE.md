@@ -1,14 +1,12 @@
-# RestoRenate 1.7
+# RestoRenate 1.8
 
-Hier öffnet **Prompt-Assistenz …** rechts über dem Promptfeld die lokale Schreibhilfe bei Verfahren mit Texteingabe. Die gewünschte Änderung beschreiben, **Senden** wählen, den englischen Entwurf prüfen und **Prompt übernehmen** wählen. Rückfragen können den Entwurf verfeinern. Die Bildbearbeitung beginnt über „Start“. Neben Qwen3.5-4B als Standard stehen Gemma 4 E4B und eigene GGUF-Dateien im Menü „Sprachmodell“ zur Wahl („GGUF-Datei öffnen …“). Unter „Gerät“ lässt sich unabhängig von der Bildbearbeitung CPU oder unter Windows bei erkannter NVIDIA-Grafikkarte auch NVIDIA (CUDA) wählen. Der Assistent erhält nur Text. Die Modelle werden bei Bedarf heruntergeladen. Windows lädt auch die gewählte llama.cpp-Laufzeit. Unter Linux und macOS ist die CPU-Laufzeit enthalten. Während eines Bildauftrags lässt sich bereits der nächste Prompt entwerfen und übernehmen. Ein CPU-Sprachmodell kann gleichzeitig mit der Bildberechnung laufen. Nutzen beide dieselbe NVIDIA-GPU, wartet der später gestartete Rechenschritt, bis sie frei ist. Qwen und Gemma lassen sich unter **Modelle vorab laden …** einzeln oder gemeinsam herunterladen. Die Downloadgröße zählt die gemeinsame Laufzeit für das im Assistenten gewählte Gerät einmal.
+[English](README_EN.md)
 
-**1.6** · „Nur skalieren“ berechnet die Zielgröße für jedes Bild nach Beschnitt und Drehung. Kleinere Bilder werden mit dem gewählten Upscaler vergrößert, größere mit Lanczos verkleinert. Bilder in Zielgröße werden direkt gespeichert.
+Fotos restaurieren, kolorieren oder skalieren und die Ergebnisse mit dem Original vergleichen.
 
-Unter „Generative Upscaler“ stehen auch SeedVR2 7B INT8 und Kandinsky ImageSR 2.0 Q8 zur Wahl. SeedVR2 7B teilt den VAE mit 3B. Kandinsky benötigt eine NVIDIA-Grafikkarte mit nativer BF16-Unterstützung und arbeitet mit Kreativität 4. Beide Modelle werden bei Bedarf heruntergeladen und können Details verändern. Bei historischen Fotos insbesondere Gesichter und Schrift mit dem Original vergleichen.
+## Voraussetzungen und Start
 
-Portable Ausgabe
-
-## Start und Update
+Unter macOS die App im entpackten Ordner öffnen, unter Linux `./Start.sh` starten. Unter Windows wie folgt vorgehen.
 
 Die gesamte ZIP in einen kurzen, beschreibbaren Pfad entpacken, etwa
 D:\RestoRenate, und RestoRenate.exe öffnen. Für ein Update RestoRenate beenden
@@ -52,7 +50,13 @@ Bei einem Ordner gilt es für alle Eingabebilder. Im Prompt lässt sich etwa
 beschreiben, welche Inhalte aus Bild 2 in Bild 1 übernommen werden sollen.
 Für Fibo die Platzhalter `<image_1>` und `<image_2>` verwenden.
 
-## Prompts und Presets
+## Erste Schritte
+
+Ein Foto öffnen, das Verfahren wählen und bei Bedarf den Prompt anpassen. Ausgabeordner und Größe prüfen. Nach dem Start das Ergebnis mit dem Original vergleichen.
+
+## Bedienung
+
+### Prompts und Presets
 
 Im Menü „Presets“ setzt „Alle Einstellungen zurücksetzen …“ die Programmeinstellungen und die Auswahl für sämtliche Modelle und Berechnungsgeräte zurück. Nach der Bestätigung öffnet sich das Programmfenster mit den Startvorgaben. Eigene Presets, gespeicherte Prompts, Bilder und installierte Modelle bleiben erhalten.
 
@@ -89,60 +93,11 @@ stoppen“ lässt das aktuelle Ergebnis fertig werden und ist verfügbar, solang
 noch ein weiteres Bild oder eine weitere Variante folgt. Nach einem erfolgreich
 abgeschlossenen Auftrag ertönt der Abschlusston.
 
-## Verfahren und Hardware
+Hier öffnet **Prompt-Assistenz …** rechts über dem Promptfeld die lokale Schreibhilfe bei Verfahren mit Texteingabe. Die gewünschte Änderung beschreiben, **Senden** wählen, den englischen Entwurf prüfen und **Prompt übernehmen** wählen. Rückfragen können den Entwurf verfeinern. Die Bildbearbeitung beginnt über „Start“. Neben Qwen3.5-4B als Standard stehen Gemma 4 E4B und eigene GGUF-Dateien im Menü „Sprachmodell“ zur Wahl („GGUF-Datei öffnen …“). Unter „Gerät“ lässt sich unabhängig von der Bildbearbeitung CPU oder unter Windows bei erkannter NVIDIA-Grafikkarte auch NVIDIA (CUDA) wählen. Der Assistent erhält nur Text. Die Modelle werden bei Bedarf heruntergeladen. Windows lädt auch die gewählte llama.cpp-Laufzeit. Unter Linux und macOS ist die CPU-Laufzeit enthalten. Während eines Bildauftrags lässt sich bereits der nächste Prompt entwerfen und übernehmen. Ein CPU-Sprachmodell kann gleichzeitig mit der Bildberechnung laufen. Nutzen beide dieselbe NVIDIA-GPU, wartet der später gestartete Rechenschritt, bis sie frei ist. Qwen und Gemma lassen sich unter **Modelle vorab laden …** einzeln oder gemeinsam herunterladen. Die Downloadgröße zählt die gemeinsame Laufzeit für das im Assistenten gewählte Gerät einmal.
 
-- Fibo 2.0 Edit Turbo arbeitet mit vier Schritten und einer zum Bild passenden
-  Arbeitsfläche um 1 MP. Modell und Textencoder benötigen zusätzlich 13,3 GB.
-  Der Bilddecoder wird mit FLUX.2 geteilt. Die Fibo-Gewichte stehen unter
-  CC BY-NC 4.0.
-- FLUX.2 [klein] 4B skaliert das Bild proportional auf etwa 1 MP und arbeitet
-  mit vier Schritten. Die Gewichte stehen unter Apache 2.0.
-- Qwen Image Edit 2509 · Nunchaku INT4 skaliert proportional auf etwa 1 MP.
-  Das Modell verwendet R32 mit vier integrierten Lightning-Schritten und
-  CPU-Offload. Es braucht eine NVIDIA RTX 30 oder 40 mit einem Treiber für
-  CUDA 13. Das Verfahren steht nur bei passender NVIDIA-Hardware zur Wahl.
-- Qwen Image Edit 2509 und 2511 sind als Basisvariante und mit Lightning
-  (vier Schritte) verfügbar. Im CPU-Modus stehen die Lightning-Varianten zur Wahl.
-  In der Basisvariante verwendet 2509 20 Schritte, 2511 40 Schritte, jeweils
-  mit CFG 4. Pro Modell teilen sich beide Varianten dieselbe Q4_K_M-Datei.
-  Je Lightning-LoRA kommen rund 850 MB hinzu.
-- FireRed Image Edit 1.1 bietet eine Basisvariante mit 40 Schritten bei
-  CFG 4 und Lightning mit acht Schritten. Beide Varianten benötigen eine GPU und nutzen
-  dieselbe Q4_K_M-Datei. Für Lightning kommen rund 850 MB für die LoRA hinzu.
-  FireRed und die Qwen-Verfahren teilen sich Textencoder und VAE. Die GGUF-Verfahren
-  wählen eine Arbeitsfläche um 1 MP. Ergänzte Ränder entfernt die App
-  anschließend. Die Gewichte stehen unter Apache 2.0.
-- Microsoft · Bringing Old Photos Back to Life restauriert mit bis zu
-  2048 px an der langen Seite und liefert ein Ergebnis pro Bild. Es gibt
-  separate Optionen für Kratzer und Gesichter. Die Gesichtsverbesserung
-  lädt zusätzliche Dateien und nutzt Gesichtspunkte aus iBUG 300-W
-  (nicht kommerziell).
-- DDColor ModelScope, Paper, Artistic und Tiny sowie DeOldify Stable und Artistic
-  kolorieren auf der CPU. Sie kombinieren die geschätzten Farben mit der
-  Helligkeitsstruktur des Originals. ONNX Runtime wählt die CPU-Threadzahl.
-  „Ohne Nachskalierung“ ist voreingestellt.
+## Eingabe und Ausgabe
 
-Unter „Berechnung“ NVIDIA, CPU oder AMD (ROCm) wählen. Ein Wechsel gilt
-nach einem Neustart. Die App merkt sich Verfahren und Skalierung getrennt für
-CPU und GPU. Der CPU-Standard ist Microsoft · Bringing Old Photos Back to Life
-mit „Ohne Nachskalierung“. Bei einem NVIDIA-Startfehler bietet die App für
-geeignete Verfahren an, denselben Auftrag in dieser Sitzung auf der CPU
-fortzusetzen. Bei den Edit-Modellen stehen Fibo 2.0 Edit Turbo, FLUX.2 [klein] 4B
-und die beiden Qwen-Lightning-Varianten mit je vier Schritten zur Wahl.
-Auch diese Modelle können auf der CPU sehr lange laufen
-und viel Arbeitsspeicher beanspruchen. Auch KI-Upscaling benötigt Rechenzeit.
-Bei GPU-Verfahren hängt die Eignung für 8 GB VRAM von Modell, Bild sowie
-verfügbarem Grafik- und Arbeitsspeicher ab.
-
-AMD (ROCm) ist experimentell. Die App verwendet das offizielle portable
-ComfyUI-Paket v0.45.0 für AMD mit ROCm 7.2 und prüft bei der Einrichtung einen
-GPU-Rechenvorgang. Vorausgesetzt sind Windows 11, eine unterstützte Radeon
-und ein passender Treiber. Die GPU-Prüfung bestätigt die Funktion der Laufzeit. Die
-Modellkompatibilität hängt auch von der Karte und den verwendeten Operationen ab.
-Die Kompatibilitätsliste steht unter
-https://rocm.docs.amd.com/projects/radeon-ryzen/en/latest/docs/compatibility/compatibilityrad/windows/windows_compatibility.html
-
-## Ausgabe und Vorschau
+### Ausgabe und Vorschau
 
 „Unterordner im Eingabeordner verwenden“ ist voreingestellt. Das Ziel ist
 der Ordner output neben dem gewählten Einzelbild oder im gewählten
@@ -203,7 +158,62 @@ Die Basisvarianten heißen im Dateinamen `Qwen-2509`, `Qwen-2511` und
 `FireRed-1.1`. Lightning ergänzt bei Qwen `-4step` und bei FireRed
 `-8step`. Qwen 2509 mit Nunchaku verwendet `Qwen-2509-Nunchaku`.
 
-## Downloads und Verlauf
+## Modelle und Downloads
+
+### Verfahren und Hardware
+
+- Fibo 2.0 Edit Turbo arbeitet mit vier Schritten und einer zum Bild passenden
+  Arbeitsfläche um 1 MP. Modell und Textencoder benötigen zusätzlich 13,3 GB.
+  Der Bilddecoder wird mit FLUX.2 geteilt. Die Fibo-Gewichte stehen unter
+  CC BY-NC 4.0.
+- FLUX.2 [klein] 4B skaliert das Bild proportional auf etwa 1 MP und arbeitet
+  mit vier Schritten. Die Gewichte stehen unter Apache 2.0.
+- Qwen Image Edit 2509 · Nunchaku INT4 skaliert proportional auf etwa 1 MP.
+  Das Modell verwendet R32 mit vier integrierten Lightning-Schritten und
+  CPU-Offload. Es braucht eine NVIDIA RTX 30 oder 40 mit einem Treiber für
+  CUDA 13. Das Verfahren steht nur bei passender NVIDIA-Hardware zur Wahl.
+- Qwen Image Edit 2509 und 2511 sind als Basisvariante und mit Lightning
+  (vier Schritte) verfügbar. Im CPU-Modus stehen die Lightning-Varianten zur Wahl.
+  In der Basisvariante verwendet 2509 20 Schritte, 2511 40 Schritte, jeweils
+  mit CFG 4. Pro Modell teilen sich beide Varianten dieselbe Q4_K_M-Datei.
+  Je Lightning-LoRA kommen rund 850 MB hinzu.
+- FireRed Image Edit 1.1 bietet eine Basisvariante mit 40 Schritten bei
+  CFG 4 und Lightning mit acht Schritten. Beide Varianten benötigen eine GPU und nutzen
+  dieselbe Q4_K_M-Datei. Für Lightning kommen rund 850 MB für die LoRA hinzu.
+  FireRed und die Qwen-Verfahren teilen sich Textencoder und VAE. Die GGUF-Verfahren
+  wählen eine Arbeitsfläche um 1 MP. Ergänzte Ränder entfernt die App
+  anschließend. Die Gewichte stehen unter Apache 2.0.
+- Microsoft · Bringing Old Photos Back to Life restauriert mit bis zu
+  2048 px an der langen Seite und liefert ein Ergebnis pro Bild. Es gibt
+  separate Optionen für Kratzer und Gesichter. Die Gesichtsverbesserung
+  lädt zusätzliche Dateien und nutzt Gesichtspunkte aus iBUG 300-W
+  (nicht kommerziell).
+- DDColor ModelScope, Paper, Artistic und Tiny sowie DeOldify Stable und Artistic
+  kolorieren auf der CPU. Sie kombinieren die geschätzten Farben mit der
+  Helligkeitsstruktur des Originals. ONNX Runtime wählt die CPU-Threadzahl.
+  „Ohne Nachskalierung“ ist voreingestellt.
+
+Unter „Berechnung“ NVIDIA, CPU oder AMD (ROCm) wählen. Ein Wechsel gilt
+nach einem Neustart. Die App merkt sich Verfahren und Skalierung getrennt für
+CPU und GPU. Der CPU-Standard ist Microsoft · Bringing Old Photos Back to Life
+mit „Ohne Nachskalierung“. Bei einem NVIDIA-Startfehler bietet die App für
+geeignete Verfahren an, denselben Auftrag in dieser Sitzung auf der CPU
+fortzusetzen. Bei den Edit-Modellen stehen Fibo 2.0 Edit Turbo, FLUX.2 [klein] 4B
+und die beiden Qwen-Lightning-Varianten mit je vier Schritten zur Wahl.
+Auch diese Modelle können auf der CPU sehr lange laufen
+und viel Arbeitsspeicher beanspruchen. Auch KI-Upscaling benötigt Rechenzeit.
+Bei GPU-Verfahren hängt die Eignung für 8 GB VRAM von Modell, Bild sowie
+verfügbarem Grafik- und Arbeitsspeicher ab.
+
+AMD (ROCm) ist experimentell. Die App verwendet das offizielle portable
+ComfyUI-Paket v0.45.0 für AMD mit ROCm 7.2 und prüft bei der Einrichtung einen
+GPU-Rechenvorgang. Vorausgesetzt sind Windows 11, eine unterstützte Radeon
+und ein passender Treiber. Die GPU-Prüfung bestätigt die Funktion der Laufzeit. Die
+Modellkompatibilität hängt auch von der Karte und den verwendeten Operationen ab.
+Die Kompatibilitätsliste steht unter
+https://rocm.docs.amd.com/projects/radeon-ryzen/en/latest/docs/compatibility/compatibilityrad/windows/windows_compatibility.html
+
+### Downloads und Verlauf
 
 Vor dem Start nennt die App die fehlenden Komponenten und fragt, ob sie diese vorbereiten soll.
 „Modelle vorab laden …“ neben „Verfahren“ richtet mehrere Verfahren und Upscaler
@@ -218,9 +228,9 @@ NVIDIA und CPU teilen sich das portable ComfyUI v0.44.0. AMD verwendet das
 separate v0.45.0-Archiv. Die Modelldateien werden gemeinsam genutzt. Bei einem
 fehlgeschlagenen Download kann das passende ComfyUI-Archiv manuell unter
 downloads abgelegt werden. RestoRenate prüft es vor dem Entpacken. Quellen
-und Lizenzen stehen in THIRD_PARTY_NOTICES.md.
+und Lizenzen stehen in licenses/THIRD_PARTY_NOTICES.md.
 
-logs/jobs.jsonl verknüpft die Ergebnisse, Beschnitte und Drehungen mit ihrer
+history/jobs.jsonl verknüpft die Ergebnisse, Beschnitte und Drehungen mit ihrer
 Eingabe. Bei erneuter Auswahl eines Bilds oder Ordners lädt die App
 dessen verfügbare Ergebnisse. „Verlauf löschen …“ entfernt diese Zuordnung
 nach Bestätigung. Die exportierten Bilder bleiben auf der Festplatte.
@@ -228,16 +238,22 @@ Technische Logs werden ab 2 MiB rotiert und beim Start nach 24 Stunden ohne Änd
 bereinigt. logs/backend.log enthält auch die verwendete CPU-Threadzahl.
 RESTORENATE_CPU_THREADS setzt für Vergleiche eine feste Threadzahl.
 
-## Neu in 1.2
+## Einstellungen und Datenablage
 
-FLUX 3 Image Klein INT8 arbeitet in 16 Schritten mit einem lokalen
-Prompt-Umschreiber. Das Modell ist in den GPU-Modi über „Modelle vorab laden …“
-verfügbar. Quellen und Lizenz stehen in `THIRD_PARTY_NOTICES.md`.
+Die persönlichen Einstellungen stehen in `settings.json`. Bei Bedarf die bisherige `logs/jobs.jsonl` bei geschlossenem Programm als `history/jobs.jsonl` übernehmen. Vorhandene Verläufe zuvor sichern. „Verlauf löschen …“ entfernt die Zuordnungen nach Bestätigung. Die exportierten Bilder bleiben erhalten.
 
-## Neu in 1.1
+## Tastenkürzel
 
-Bild 2 kann unabhängig beschnitten und gedreht werden. Den Ausgabeausschnitt bestimmt Bild 1. Zwei Montage-Presets und zusätzliche Satzbausteine stehen im Prompt-Menü bereit.
+Mit Tab und Umschalt+Tab zwischen den Bedienelementen wechseln. Die Leertaste schaltet das fokussierte Kontrollkästchen um. F1 öffnet die Bedienhilfe.
 
-50 StereoFine-LUTs stehen zur Auswahl. **C** zeigt den Look rechts an, **C** mit Links/Rechts wählt den Look und **C** mit Hoch/Runter ändert seine Stärke. Umschalt + Mausrad über Schiene oder Griff ändert die LUT-Stärke um 5 Prozentpunkte. Ein Doppelklick setzt den Bildbearbeitungsregler für die LUT-Stärke auf seinen Standardwert von 100 % zurück. **LUT anwenden** nimmt den Look in den nächsten Modelllauf auf. **Variante mit LUT speichern** speichert die gewählte Eingabe oder das Ergebnis als neue Datei mit Folgenummer. **F1** öffnet die Bedienhilfe.
+## Fehlerbehebung
 
-JPEG, TIFF, AVIF und WebP übernehmen geeignete Original-EXIF-Daten und speichern die RestoRenate-Einstellungen in XMP. PNG verwendet die Prompt- und Workflow-Metadaten von ComfyUI. Die Quellen und Lizenzen sind unter assets/luts/CREDITS.md dokumentiert.
+Bei fehlender Ausgabe zuerst den Zielpfad und den freien Speicherplatz prüfen. Bei abgebrochenen Downloads die Modellprüfung erneut aufrufen. Laufende Aufträge und unvollständige Übertragungen erhalten.
+
+## Lizenzen und Quellen
+
+Für den eigenen Programmcode und die eigene Dokumentation gilt die [MIT-Lizenz](LICENSE.txt). Für Komponenten und Modelle Dritter gelten deren jeweilige Bedingungen.
+
+Lizenzhinweise im Ordner `licenses/`.
+
+[Projektseite](https://github.com/muelli1975/RestoRenate)
