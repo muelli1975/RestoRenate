@@ -35,6 +35,7 @@ def translate(message, *values):
 
 
 ENGLISH = {
+    "Ein Einzelbild wählen.": "Select a still image.",
     'Kopie exportieren …': 'Export copy …',
     'Das ausgewählte gespeicherte Bild in voller Auflösung exportieren.': 'Export the selected saved image at full resolution.',
     'Für die Kopie einen anderen Dateinamen wählen.': 'Choose a different file name for the copy.',
