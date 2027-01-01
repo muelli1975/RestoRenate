@@ -72,7 +72,7 @@ if [[ $(uname -s) == Darwin ]]; then
     cp scripts/macos/Info.plist "$bundle/"
     printf '%s\n' '#!/bin/bash' 'exec "$(dirname -- "$0")/../../../Start.sh"' > "$bundle/MacOS/RestoRenate"
     chmod +x "$bundle/MacOS/RestoRenate"
-    "$python" -I -c 'from PIL import Image; import sys; Image.open(sys.argv[1]).save(sys.argv[2])' assets/restorenate.ico "$bundle/Resources/RestoRenate.icns"
+    "$python" -I -c 'from PIL import Image; import sys; Image.open(sys.argv[1]).save(sys.argv[2])' scripts/macos/restorenate.png "$bundle/Resources/RestoRenate.icns"
     codesign --force --sign - "$root/RestoRenate.app"
 fi
 python3 scripts/portable_layout.py "$root" --install
