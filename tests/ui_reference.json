@@ -12,5 +12,68 @@
     1.156
   ],
   "mode": "probe",
-  "workflow_commit": "157bf1f4fd990aa67d1985ebd6c6a833835662bc"
+  "workflow_commit": "157bf1f4fd990aa67d1985ebd6c6a833835662bc",
+  "regular_timing_run": {
+    "commit": "49f26f986390afc13e46a553af1f67d288981121",
+    "archive_sha256": "1fcce404b1b16f08ba4923a3b3b8d4098395ae66771582c11c329924e449e63f",
+    "exe_sha256": "db822458490c3802bf1ff28df9169faf0496875f0b26a0f32138888e9027fcb1",
+    "first": 1.875,
+    "workflow_job": "https://github.com/muelli1975/RestoRenate/actions/runs/53194793217/job/164728194279"
+  },
+  "medians": {
+    "RestoRenate/1.8/Windows_x64/regular/normal/144-96-120/144/0": {
+      "seconds": 1.187,
+      "samples": [
+        1.187,
+        1.203,
+        1.157
+      ],
+      "evidence": "https://github.com/muelli1975/RestoRenate/actions/runs/53194793217/job/164728194279"
+    },
+    "RestoRenate/1.8/Windows_x64/regular/normal/144-96-120/144/1": {
+      "seconds": 1.031,
+      "samples": [
+        1.062,
+        1.016,
+        1.031
+      ],
+      "evidence": "https://github.com/muelli1975/RestoRenate/actions/runs/53194793217/job/164728194279"
+    },
+    "RestoRenate/1.8/Windows_x64/regular/normal/144-96-120/96/0": {
+      "seconds": 1.203,
+      "samples": [
+        1.203,
+        1.203,
+        1.219
+      ],
+      "evidence": "https://github.com/muelli1975/RestoRenate/actions/runs/53194793217/job/164728194279"
+    },
+    "RestoRenate/1.8/Windows_x64/regular/normal/144-96-120/96/1": {
+      "seconds": 1.031,
+      "samples": [
+        1.031,
+        1.031,
+        1.031
+      ],
+      "evidence": "https://github.com/muelli1975/RestoRenate/actions/runs/53194793217/job/164728194279"
+    },
+    "RestoRenate/1.8/Windows_x64/regular/normal/144-96-120/120/0": {
+      "seconds": 1.14,
+      "samples": [
+        1.14,
+        1.156,
+        1.125
+      ],
+      "evidence": "https://github.com/muelli1975/RestoRenate/actions/runs/53194793217/job/164728194279"
+    },
+    "RestoRenate/1.8/Windows_x64/regular/normal/144-96-120/120/1": {
+      "seconds": 1.016,
+      "samples": [
+        1.031,
+        1.0,
+        1.016
+      ],
+      "evidence": "https://github.com/muelli1975/RestoRenate/actions/runs/53194793217/job/164728194279"
+    }
+  }
 }
