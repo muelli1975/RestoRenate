@@ -16,10 +16,29 @@ else:
     report(out,build,reference,'pending')
 
 
-def first_tab(h, bounds):
+def first_tab(h, bounds, result):
     if u.GetForegroundWindow()!=h:
         return None
-    before=ImageGrab.grab(bbox=tuple(bounds))
+    left, top, right, bottom = result['work']
+    clipped = not (left <= bounds[0] < bounds[2] <= right and
+                   top <= bounds[1] < bounds[3] <= bottom)
+    # A desktop crop pads pixels outside the screen with black. When Windows
+    # staggered the window, capture the complete HWND without moving it.
+    def snapshot():
+        if clipped:
+            return ImageGrab.grab(window=h)
+        return ImageGrab.grab(bbox=tuple(bounds))
+    before = snapshot()
+    result['tab_capture'] = 'window' if clipped else 'desktop'
+    if clipped:
+        rect = W.RECT()
+        origin = W.POINT()
+        # Pillow captures the HWND client, without the caption or resize frame.
+        assert u.GetClientRect(h, c.byref(rect)) and u.ClientToScreen(h, c.byref(origin))
+        assert before.size == (rect.right, rect.bottom), (before.size, rect.right, rect.bottom)
+        low, high = before.convert('L').getextrema()
+        assert low != high, 'Empty window capture'
+        assert ImageChops.difference(before, snapshot()).getbbox() is None, 'Unstable capture'
     start=time.monotonic()
     u.keybd_event(9,0,0,0)
     time.sleep(.035)
@@ -27,8 +46,12 @@ def first_tab(h, bounds):
     while time.monotonic()-start<1.2:
         if u.GetForegroundWindow()!=h:
             return None
-        delta=ImageChops.difference(before,ImageGrab.grab(bbox=tuple(bounds)))
+        delta=ImageChops.difference(before, snapshot())
         if delta.getbbox():
+            result['tab_change'] = delta.getbbox()
+            if clipped:
+                x, y, r, b = delta.getbbox()
+                result['tab_screen'] = [origin.x+x, origin.y+y, origin.x+r, origin.y+b]
             return round(time.monotonic()-start,3)
         time.sleep(.015)
     return None
@@ -87,20 +110,37 @@ def observe(dpi,iteration):
                 img.save(out/(tag+'-'+str(i)+'.png'))
             result['images'].append([stamp,change])
         result['settled']=sample(h,start)
-        result['tab_seconds']=first_tab(h,result['frame'])
-        if iteration==1 and result['tab_seconds']:
+        result['tab_seconds']=first_tab(h,result['frame'],result)
+        if iteration == 1:
             for j in range(2):
-                press(h,112)
-                time.sleep(.8)
-                dlgs=[w for w in windows(proc.pid) if w[0]!=h and w[1]]
-                if not dlgs:break
-                dh,caption,_=dlgs[0]
-                bounds=box(dh)
-                capture(tag+'-help'+str(j),bounds)
-                press(dh,27)
+                if not press(h,112):
+                    raise AssertionError('Main window lost focus before F1')
+                sent = time.monotonic()
+                # Wait for the foreground dialog instead of sampling one frame at 800 ms.
+                while True:
+                    visible = windows(proc.pid)
+                    dlg = next((w for w in visible if w[0] != h and
+                                w[1] in ('Bedienhilfe', 'Controls')
+                                and u.GetForegroundWindow() == w[0]), None)
+                    if dlg:
+                        break
+                    if time.monotonic() - sent >= 3:
+                        raise AssertionError(('F1 did not open', j, visible, u.GetForegroundWindow()))
+                    time.sleep(.025)
+                result.setdefault('help_seconds', []).append(round(time.monotonic() - sent, 3))
+                dh, caption, _ = dlg
+                bounds = box(dh)
                 time.sleep(.35)
+                assert bounds == box(dh), ('F1 moved after opening', bounds, box(dh))
+                capture(tag+'-help'+str(j),bounds)
+                if not press(dh,27):
+                    raise AssertionError('Help lost focus before Escape')
+                deadline = time.monotonic() + 3
+                while u.IsWindowVisible(dh) or u.GetForegroundWindow() != h:
+                    if time.monotonic() >= deadline:
+                        raise AssertionError(('Escape did not restore focus', windows(proc.pid)))
+                    time.sleep(.025)
                 result.setdefault('help',[]).append([caption,bounds,not u.IsWindowVisible(dh),u.GetForegroundWindow()==h])
-                if u.IsWindowVisible(dh):break
         return result
     finally:
         for hw,_,_ in windows(proc.pid):u.PostMessageW(hw,16,0,0)
