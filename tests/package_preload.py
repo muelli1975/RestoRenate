@@ -23,7 +23,7 @@ import theme
 from methods import DEFAULT_METHOD
 for module in (app, preload_models):
     assert Path(module.__file__).resolve().parent == internal, module
-    assert Path(module.__file__).read_bytes() == (Path(__file__).resolve().parents[1] / Path(module.__file__).name).read_bytes()
+    assert Path(module.__file__).read_bytes() == (Path(__file__).resolve().parents[1] / 'src/restorenate' / Path(module.__file__).name).read_bytes()
 
 
 def settle():

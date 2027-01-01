@@ -41,7 +41,7 @@ def check(dpi, lang, folder):
     for module in (app, app_dialogs, crop_dialog, dialog_buttons, download_view,
                    look_controls, preload_models, prompt_assistant, ui_standard):
         path = Path(module.__file__).resolve()
-        assert path.parent==internal and path.read_bytes()==Path(path.name).read_bytes(), path
+        assert path.parent==internal and path.read_bytes()==(Path(__file__).resolve().parents[1] / 'src/restorenate' / path.name).read_bytes(), path
     assert app.ROOT.resolve()==exe.parent
     app.SETTINGS = folder / "settings.json"
     app.SETTINGS.write_text(json.dumps(dict(language=lang, compute="cpu")))
