@@ -6,9 +6,7 @@ Restore, colourise or resize photos and compare results with the original.
 
 ## Requirements and startup
 
-On macOS open the app in the extracted folder. On Linux run `./Start.sh`. On Windows follow these steps.
-
-Extract the entire ZIP to a short, writable path such as D:\RestoRenate and
+On Windows, extract the entire ZIP to a short, writable path such as D:\RestoRenate and
 open RestoRenate.exe. To update, close RestoRenate and extract the new package in full into a fresh folder.
 To keep your setup, copy settings.json, existing models and any processing runtimes you already installed. Personal settings are in settings.json.
 

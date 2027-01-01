@@ -6,9 +6,7 @@ Fotos restaurieren, kolorieren oder skalieren und die Ergebnisse mit dem Origina
 
 ## Voraussetzungen und Start
 
-Unter macOS die App im entpackten Ordner öffnen, unter Linux `./Start.sh` starten. Unter Windows wie folgt vorgehen.
-
-Die gesamte ZIP in einen kurzen, beschreibbaren Pfad entpacken, etwa
+Unter Windows das gesamte ZIP-Archiv in einen kurzen, beschreibbaren Pfad entpacken, etwa
 D:\RestoRenate, und RestoRenate.exe öffnen. Für ein Update RestoRenate beenden
 und das neue Paket vollständig in einen neuen Ordner entpacken. Bei Bedarf settings.json,
 vorhandene Modelle und bereits eingerichtete Rechenlaufzeiten aus der alten Installation übernehmen.
