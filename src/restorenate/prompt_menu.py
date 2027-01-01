@@ -204,6 +204,9 @@ class PromptMenu(TextEditMenu):
             self.categories.append(category)
         self.set_language(language)
         button.configure(menu=self.root)
+        if self.root.tk.call('tk', 'windowingsystem') == 'win32':
+            from menu_keys import SnippetKeys
+            self.snippet_keys = SnippetKeys(self.root, [blocks, *self.categories])
 
     def set_language(self, language):
         self.set_edit_language(language)

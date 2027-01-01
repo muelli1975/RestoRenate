@@ -170,7 +170,7 @@ def traverse(app, pid, hwnd, origin, screen, row, wait, focused, results):
                 if mode == 'keys' and len(active)>1:
                     m = active[-1]
                     last = api.GetMenuItemCount(m)-1
-                    # Observe End independently of the arrow-key traversal.
+                    # Exercise both boundary keys independently of the arrow traversal.
                     # Start inside the list so a no-op cannot count as success.
                     key(0x24)  # Home
                     key(0x28)  # Down
@@ -180,9 +180,9 @@ def traverse(app, pid, hwnd, origin, screen, row, wait, focused, results):
                     time.sleep(.25)
                     after = marked(m)
                     print('NATIVE END', dpi, lang, len(active), before, after, last, flush=True)
-                    check(visible(active) and after, 'End lost the native menu')
+                    check(visible(active) and after == [last], ('End missed last item', before, after, last))
                     key(0x24)  # Home
-                    check(marked(m) != [last], 'arrow test must start before last row')
+                    check(visible(active) and marked(m) == [0], ('Home missed first item', marked(m)))
                     for _ in range(last+1):
                         if marked(m)==[last]:
                             break
