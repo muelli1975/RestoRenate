@@ -116,7 +116,7 @@ UPSCALE_LICENSES = {
 METHODS = {
     FIBO2_TURBO: 'Fibo 2.0 Edit Turbo',
     FLUX2: 'FLUX.2 [klein] 4B',
-    FLUX3: 'FLUX 3 Image Klein · INT8',
+    FLUX3: 'FLUX.3 Image Klein · INT8',
     QWEN2509_NUNCHAKU: 'Qwen Image Edit 2509 · Nunchaku INT4',
     QWEN2509_LIGHTNING_4: 'Qwen Image Edit 2509 · Lightning (4 Schritte)',
     QWEN2509_BASE: 'Qwen Image Edit 2509',
@@ -137,7 +137,7 @@ COLORIZATION_NAMES = {method: METHODS[method].removeprefix('Kolorieren · ') for
 METHOD_FILENAME_LABELS = {
     FIBO2_TURBO: 'Fibo-2.0',
     FLUX2: 'FLUX2-4B',
-    FLUX3: 'FLUX3-Klein',
+    FLUX3: 'FLUX.3-Klein',
     QWEN2509_NUNCHAKU: 'Qwen-2509-Nunchaku',
     QWEN2509_LIGHTNING_4: 'Qwen-2509-4step',
     QWEN2509_BASE: 'Qwen-2509',

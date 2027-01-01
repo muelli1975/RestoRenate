@@ -350,16 +350,21 @@ def check_vosr_progress():
         report_progress({'type': kind, 'data': {'prompt_id': 'current', 'node': '41', **data}},
                         graph, 'current', statuses.append, percentages.append)
 
-    with patch('restoration.translate', side_effect=lambda text: text):
+    with patch('language._current_language', 'de'):
         report('progress', value=2, max=2)
         report('restorenate_vosr_phase', prompt_id='previous', phase='color_alignment')
         report('restorenate_vosr_phase', node='80', phase='color_alignment')
         report('restorenate_vosr_phase', phase='decode')
         report('restorenate_vosr_phase', phase='color_alignment')
         report('executing', node='80')
-    assert statuses == ['Bild wird hochskaliert · Kachel 2/2', 'Bild wird dekodiert …',
+    assert statuses == ['Bild wird skaliert · Kachel 2 von 2', 'Bild wird dekodiert …',
                         'Farben werden angeglichen …', 'Ausgabegröße wird angepasst …']
     assert percentages == [100, None, None, None]
+    graph['7'] = {'class_type': 'KSampler'}
+    with patch('language._current_language', 'en'):
+        report('progress', value=1, max=2)
+        report('progress', node='7', value=2, max=8)
+    assert statuses[-2:] == ['Resizing image · tile 1 of 2', 'Processing image · step 2 of 8']
 
 
 def check_layout(source, language):

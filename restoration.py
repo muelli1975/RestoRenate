@@ -60,12 +60,12 @@ PHASES = {
     'ImageCrop': 'Bildränder werden entfernt',
     'ImageScale': 'Ausgabegröße wird angepasst',
     'UpscaleModelLoader': 'Upscaler wird geladen',
-    'ImageUpscaleWithModel': 'Bild wird hochskaliert',
+    'ImageUpscaleWithModel': 'Bild wird skaliert',
     'VOSR2ModelLoader': 'Upscaler wird geladen',
-    'RestoRenateKandinskySR': 'Bild wird hochskaliert',
-    'VOSR2Upscale': 'Bild wird hochskaliert',
-    'SeedVR2Preprocess': 'Hochskalierung wird vorbereitet',
-    'SeedVR2PostProcessing': 'Hochskalierung wird abgeschlossen',
+    'RestoRenateKandinskySR': 'Bild wird skaliert',
+    'VOSR2Upscale': 'Bild wird skaliert',
+    'SeedVR2Preprocess': 'Skalierung wird vorbereitet',
+    'SeedVR2PostProcessing': 'Skalierung wird abgeschlossen',
     'PreviewImage': 'Vorschau wird erstellt',
 }
 SAMPLER_NODES = ('KSampler', 'SamplerCustomAdvanced')
@@ -180,7 +180,7 @@ def report_progress(event, graph, prompt_id, status, progress):
             if value == 0 and node_type in SAMPLER_NODES:
                 return
             progress(100 * value / total)
-            status(f'{phase} · {translate(unit)} {value}/{total}')
+            status(translate('{0} · {1} {2} von {3}', phase, translate(unit), value, total))
     elif kind == 'restorenate_vosr_phase' and node_type == 'VOSR2Upscale':
         name = data.get('phase')
         if isinstance(name, str) and name in VOSR_PHASES:
