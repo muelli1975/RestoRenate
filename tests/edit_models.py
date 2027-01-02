@@ -23,7 +23,7 @@ from methods import (CLEARREALITY, PUREPHOTO, DDCOLOR_TINY, FIBO2_TURBO, FLUX2, 
 from portable_setup import CPU, MACOS, MPS, NVIDIA, Setup
 from restoration import report_progress, restore, restoration_graph
 from sizes import CUSTOM_SIZE, DOUBLE_SIZE, FULL_HD, NO_RESCALE, QHD, UHD_8K, ULTRA_HD
-from theme import GOLD
+from theme import GOLD_LIGHT
 
 
 class TestWindow(tk.Tk):
@@ -395,7 +395,7 @@ def check_layout(source, language):
             assert all(str(menu.entrycget(heading, 'activebackground')) == str(menu.cget('background'))
                        for heading in headings[:2])
             if menu.windowing_system != 'aqua':
-                assert str(menu.cget('disabledforeground')) == GOLD
+                assert str(menu.cget('disabledforeground')) == GOLD_LIGHT
             graphic = 'image' if menu.windowing_system == 'aqua' else 'bitmap'
             for heading in headings[:2]:
                 assert menu.entrycget(heading, graphic) and menu.entrycget(heading, 'compound') == 'none'

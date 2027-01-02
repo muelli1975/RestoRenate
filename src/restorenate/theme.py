@@ -160,10 +160,6 @@ def apply_theme(window):
     style.layout('Target.TCombobox', list(menu_layout(style.layout('TCombobox'))))
     style.configure('Target.TCombobox', anchor='w', font='TkTextFont')
     ui_standard.control_colors(style, numbers=True)
-    window.option_add('*TCombobox*Listbox.background', SECONDARY_BG)
-    window.option_add('*TCombobox*Listbox.foreground', TEXT)
-    window.option_add('*TCombobox*Listbox.selectBackground', HOVER_BG)
-    window.option_add('*TCombobox*Listbox.selectForeground', TEXT)
 
     # Colour only the outer edge. Keep the existing padding, hover and disabled states.
     for role in ('TMenubutton', 'TCombobox'):

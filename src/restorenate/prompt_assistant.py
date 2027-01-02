@@ -18,7 +18,7 @@ from methods import FIBO2_TURBO, NO_PROMPT, TWO_IMAGE_METHODS
 from portable_paths import ROOT
 from portable_setup import Setup
 from prompt_menu import TextEditMenu
-from theme import BORDER, DISABLED, GOLD_LIGHT, HOVER_BG, PANEL_BG, SECONDARY_BG, TEXT
+from theme import BORDER, GOLD_LIGHT, HOVER_BG, PANEL_BG, SECONDARY_BG, TEXT
 
 
 def text_scrollbar(field, *, command=None):
@@ -73,9 +73,7 @@ class PromptAssistant(tk.Toplevel):
         self.model_label = tk.StringVar(self, value=tr('Qwen3.5-4B · Standard'))
         self.model = ttk.Menubutton(top, style='Input.TMenubutton', textvariable=self.model_label)
         self.model.grid(row=0, column=1, sticky='ew')
-        self.model_menu = tk.Menu(self.model, tearoff=False, postcommand=self.build_model_menu,
-                                  background=SECONDARY_BG, foreground=TEXT,
-                                  activebackground=HOVER_BG, activeforeground=TEXT)
+        self.model_menu = tk.Menu(self.model, postcommand=self.build_model_menu, **ui.menu_options(self))
         self.model.configure(menu=self.model_menu)
         self.model_choice = tk.StringVar(self)
         tk.Label(top, text=tr('Gerät'), bg=PANEL_BG, fg=TEXT).grid(row=0, column=2, padx=(ui.INSET, ui.GAP_CONTROL))
@@ -126,9 +124,7 @@ class PromptAssistant(tk.Toplevel):
                         insertbackground=TEXT, selectbackground=HOVER_BG, selectforeground=TEXT,
                         highlightthickness=1, highlightbackground=BORDER, highlightcolor=GOLD_LIGHT,
                         relief='flat', undo=True, padx=7, pady=6, font=('Segoe UI', 10))
-        field.edit_menu = TextEditMenu(field, dict(tearoff=False, background=SECONDARY_BG, foreground=TEXT,
-                                                  activebackground=HOVER_BG, activeforeground=TEXT,
-                                                  disabledforeground=DISABLED), self.app.language)
+        field.edit_menu = TextEditMenu(field, ui.menu_options(field), self.app.language)
         area.columnconfigure(0, weight=1)
         area.rowconfigure(0, weight=1)
         field.grid(row=0, column=0, sticky='nsew')

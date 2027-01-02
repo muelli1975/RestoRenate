@@ -53,7 +53,7 @@ from prompt_assistant import PromptAssistant
 from selection_menu import SelectionMenu
 from model_hints import ModelHints
 from theme import (APP_BG as BG, PANEL_BG as PANEL, SECONDARY_BG, HOVER_BG, BORDER,
-                   TEXT as INK, MUTED, DISABLED, GOLD, GOLD_LIGHT, apply_theme, attach_tooltip, checkbox,
+                   TEXT as INK, MUTED, GOLD, GOLD_LIGHT, apply_theme, attach_tooltip, checkbox,
                    set_control_state)
 from restoration import Client, export_look_variant, restore, select_models
 from technical_logs import TechnicalLog, prepare_technical_logs
@@ -442,8 +442,7 @@ class Application:
             font=ui.heading_font(self.window, subtitle=True), pady=0,
         )
         self.brand_subtitle.grid(row=0, column=1, sticky='w', padx=(px(ui.INSET), 0), pady=(px(ui.GAP_CONTROL), 0))
-        menu_colors = dict(tearoff=False, background=SECONDARY_BG, foreground=INK,
-                           activebackground=HOVER_BG, activeforeground=INK, disabledforeground=DISABLED)
+        menu_colors = ui.menu_options(self.window)
         self.language_button = ttk.Menubutton(self.header_controls, text=LANGUAGE_LABELS[self.language])
         languages = tk.Menu(self.language_button, **menu_colors)
         for code, label in LANGUAGE_LABELS.items():
@@ -639,7 +638,7 @@ class Application:
         self.labelled(tk.Label, scaling, 'Zielgröße', bg=PANEL, fg=INK, anchor='w').grid(row=0, column=1, sticky='ew')
         self.upscale_options = ttk.Menubutton(scaling, textvariable=self.upscaler,
                                               style='Input.TMenubutton')
-        self.upscale_menu = SelectionMenu(self.upscale_options, self.upscaler, **dict(menu_colors, disabledforeground=GOLD))
+        self.upscale_menu = SelectionMenu(self.upscale_options, self.upscaler, **ui.menu_options(self.window, headings=True))
         self.upscale_options.configure(menu=self.upscale_menu)
         self.upscale_options.grid(row=1, column=0, sticky='ew', padx=(0, field_gap))
         self.upscale_hints = ModelHints(self.upscale_options, lambda: self.upscale_options.cget('text') if self.upscale_options.instate(['!disabled']) else None, lambda: self.language)
@@ -667,7 +666,7 @@ class Application:
         self.method_widget = ttk.Menubutton(left, textvariable=self.method, style='Method.Input.TMenubutton',
                                             takefocus='ttk::takefocus')
         self.method_widget.grid(row=9, column=0, sticky='ew')
-        self.method_menu_colors = dict(menu_colors, disabledforeground=GOLD)
+        self.method_menu_colors = ui.menu_options(self.window, headings=True)
         self.method_menu = SelectionMenu(self.method_widget, self.method, **self.method_menu_colors)
         self.method_widget.configure(menu=self.method_menu)
         self.controls.append(self.method_widget)

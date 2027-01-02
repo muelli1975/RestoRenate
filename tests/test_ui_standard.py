@@ -92,7 +92,7 @@ class StandardTests(unittest.TestCase):
                                      style.lookup(role, "fieldbackground", states))
 
     def test_pinned_adapters(self):
-        for name, digest in {'ui_standard.py': 'c9b4ab51e70a3d9c2e46d8f4c855251cf46a306bf773efbfde804b3343aca57f'}.items():
+        for name, digest in {'ui_standard.py': '0a0218d702c797c2bece66727309e3e81a553cb5cd1ca76e67614f57229f2481'}.items():
             data = (ADAPTER / name).read_bytes().replace(b"\r\n", b"\n")
             self.assertEqual(sha256(data).hexdigest(), digest, name)
 
@@ -504,8 +504,6 @@ class StandardTests(unittest.TestCase):
             from .choice_edges import run
         else:
             from choice_edges import run
-        if sys.platform == "darwin":
-            self.skipTest("Native Aqua menus and screen recording permissions")
         root = self.window()
         paths = sys.path[:]
         self.addCleanup(sys.path.__setitem__, slice(None), paths)

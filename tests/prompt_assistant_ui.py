@@ -18,7 +18,7 @@ from portable_paths import CODE
 from assistant_backend import AssistantPreload
 from preload_models import PreloadDialog
 from methods import DEFAULT_METHOD, UPSCALING
-from theme import BORDER, GOLD, GOLD_LIGHT
+from theme import BORDER, DISABLED, GOLD, GOLD_LIGHT
 
 
 def finish(ui, dialog):
@@ -217,7 +217,7 @@ with TemporaryDirectory() as temp, patch.object(app, 'SETTINGS', Path(temp) / 's
             assert style.lookup(role, 'bordercolor', ('active',)) == GOLD
             assert style.lookup(role, 'bordercolor', ('focus',)) == GOLD_LIGHT
             assert style.lookup(role, 'bordercolor', ('focus', 'active')) == GOLD
-            assert style.lookup(role, 'arrowcolor', ('disabled',)) == app.DISABLED
+            assert style.lookup(role, 'arrowcolor', ('disabled',)) == DISABLED
             menu = ui.prompt_menu.root
             ui.refresh_prompt_menu()
             for index in range(menu.index('end') + 1):
