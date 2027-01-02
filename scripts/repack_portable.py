@@ -121,6 +121,8 @@ def build(base, output, platform, smoke_dir, base_sha256=None):
                     archive.add(package, arcname=package.name)
             else:
                 zip_portable(stage, temporary_output)
+            from package_guard import verify
+            verify(temporary_output)
             temporary_output.replace(output)
             if smoke_dir is not None:
                 smoke_dir.mkdir(parents=True, exist_ok=False)
