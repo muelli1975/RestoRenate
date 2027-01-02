@@ -196,7 +196,7 @@ class PreloadDialog(tk.Toplevel):
         size = self.winfo_reqwidth(), self.winfo_reqheight()
         self.geometry(f'{size[0]}x{size[1]}')
         ui.place_dialog(self, 'preload', size)
-        self.deiconify()
+        download_view.show_preload(self)
 
     def option(self, parent, label, license_label, *, request, base=None, indent=0, command=None, spacing=OPTION_SPACING):
         row = tk.Frame(parent, bg=PANEL_BG)
