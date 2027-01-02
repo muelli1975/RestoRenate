@@ -1563,7 +1563,11 @@ class Application:
         self.output_entry.configure(textvariable=variable, state='disabled' if self.action else state)
 
     def choose_output(self):
-        path = filedialog.askdirectory(parent=self.window, title=translate('Ausgabeordner auswählen'))
+        folder = self.custom_output.get().strip() or self.automatic_output.get().strip()
+        candidate = Path(folder) if folder else Path.home()
+        initial = next((p for p in (candidate, *candidate.parents) if p.is_dir()), Path.home())
+        path = filedialog.askdirectory(parent=self.window, title=translate('Ausgabeordner auswählen'),
+                                       initialdir=str(initial))
         if path:
             self.custom_output.set(path)
             self.output_in_source.set(False)
