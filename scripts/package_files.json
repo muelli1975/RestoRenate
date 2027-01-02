@@ -1052,7 +1052,7 @@
         "RestoRenate.app/Contents": ["Info.plist"],
         "RestoRenate.app/Contents/MacOS": ["RestoRenate"],
         "RestoRenate.app/Contents/Resources": ["RestoRenate.icns"],
-        "RestoRenate.app/Contents/_CodeSignature": ["CodeDirectory","CodeRequirements","CodeResources","CodeSignature"],
+        "RestoRenate.app/Contents/_CodeSignature": ["CodeDirectory","CodeRequirements","CodeRequirements-1","CodeResources","CodeSignature"],
         "": ["Start.sh"],
         "_internal/tools": ["llama-server","llama-source-commit.txt"],
         "licenses": ["llama.cpp-LICENSE.txt"],
