@@ -4,6 +4,7 @@ import math
 import tkinter as tk
 
 import customtkinter as ctk
+import ui_standard
 
 from language import translate
 from slider_gestures import bind_slider_wheel, bind_slider_reset
@@ -36,7 +37,7 @@ class CenteredSlider(ctk.CTkSlider):
         canvas.tag_lower(tag, 'slider_parts')
 
 
-class _AlignmentEntry(ctk.CTkEntry):
+class _AlignmentEntry(ui_standard.InputEdge, ctk.CTkEntry):
     # CTk otherwise reduces the horizontal inset from 8 to 6 at radius zero.
     _minimum_x_padding = 8
 

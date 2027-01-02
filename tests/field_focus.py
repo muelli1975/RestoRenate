@@ -18,12 +18,16 @@ def check_field_focus(gui, native_maps):
     window = gui.window
     maps = field_focus_maps(window)
     style = ttk.Style(window)
-    for field in FIELD_STYLES:
-        for option in BORDER_OPTIONS:
-            # Preserve the platform rules behind the application focus overrides.
-            rules = maps[field][option]
-            extra = 1 if field == 'TEntry' or option == 'bordercolor' else 0
-            assert rules[extra:] == native_maps[field][option], (field, option, rules)
+    for option in BORDER_OPTIONS:
+        rules = maps['TCombobox'][option]
+        extra = 1 if option == 'bordercolor' else 0
+        assert rules[extra:] == native_maps['TCombobox'][option], (option, rules)
+    for field in ('TEntry', 'TSpinbox', 'Path.TEntry'):
+        for states in ((), ('active',), ('focus',), ('focus', 'active'), ('disabled', 'focus')):
+            expected = GOLD_LIGHT if 'focus' in states and 'disabled' not in states else BORDER
+            assert style.lookup(field, 'bordercolor', states) == expected
+            for option in ('lightcolor', 'darkcolor'):
+                assert style.lookup(field, option, states) == style.lookup(field, 'fieldbackground', states)
     for field in (*FIELD_STYLES, 'Path.TEntry', 'Prompt.Input.TMenubutton'):
         assert style.lookup(field, 'bordercolor', ('focus',)) == GOLD_LIGHT, field
         assert style.lookup(field, 'bordercolor', ('focus', 'disabled')) != GOLD_LIGHT, field

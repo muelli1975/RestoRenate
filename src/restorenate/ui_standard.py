@@ -1,8 +1,8 @@
-"""Shared Tk controls for Gestaltungs- und Bedienstandard 0.14 (offline copy)."""
+"""Shared Tk controls for Gestaltungs- und Bedienstandard 0.15 (offline copy)."""
 import tkinter as tk
 from tkinter import font, ttk
 
-STANDARD = "0.14"
+STANDARD = "0.15"
 MENU_EDGE = "#555555"
 BASE, EDGE, TEXT, MUTED = "#181818", "#333333", "#f2f2f2", "#727272"
 GOLD, LIGHT, RED = "#9c7c38", "#c6a95e", "#7f3939"
@@ -363,6 +363,49 @@ def control_fonts(root, *, compact=False, ctk_theme=None):
         for name in ("TkDefaultFont", "TkTextFont", "TkMenuFont", "TkHeadingFont"):
             font.nametofont(name, root=root).configure(
                 family=family, size=9 if compact else 10, weight="normal")
+
+
+class InputEdge:
+    """One physical pixel on all sides, independent of Tk scaling and focus."""
+    def __init__(self, *args, **kwargs):
+        kwargs.update(border_width=1, corner_radius=0)
+        super().__init__(*args, **kwargs)
+        tk.Misc.bind(self._canvas, "<Configure>", self._frame, add="+")
+        self._entry.bind("<FocusIn>", self._focus_input, add="+")
+        self._entry.bind("<FocusOut>", self._frame, add="+")
+
+    def reveal_input(self):
+        """Scrollable forms override this to bring the field into view."""
+
+    def _focus_input(self, event):
+        if self._state != "disabled":
+            self.reveal_input()
+        self._frame()
+
+    def configure(self, **kwargs):
+        super().configure(**kwargs)
+        if "state" in kwargs:
+            self._frame()
+
+    def _draw(self, *args, **kwargs):
+        super()._draw(*args, **kwargs)
+        self._frame()
+
+    def _frame(self, event=None):
+        canvas = self._canvas
+        enabled = self._state != "disabled"
+        focused = enabled and str(self.tk.call("focus")) == str(self._entry)
+        # CTk rounds its own border up at 150%. Blend it into the input area
+        # and draw one edge around the whole field, including the arrow.
+        fill = self._apply_appearance_mode(self._fg_color)
+        if fill == "transparent":
+            fill = self._apply_appearance_mode(self._bg_color)
+        canvas.itemconfig("border_parts_left" if self._canvas.find_withtag("inner_parts_left")
+                          else "border_parts", fill=fill, outline=fill)
+        canvas.itemconfig("dropdown_arrow", fill=LIGHT if enabled else MUTED)
+        canvas.delete("field_edge")
+        canvas.create_rectangle(0, 0, canvas.winfo_width()-1, canvas.winfo_height()-1,
+                                outline=LIGHT if focused else EDGE, tags="field_edge")
 
 
 def control_colors(style, *, numbers=False):
@@ -786,9 +829,24 @@ class ControlHint:
         win.deiconify()
 
 
+def input_edges(style):
+    """Use just the outer clam edge. Leave the text inset and arrows in place."""
+    for role in ("TEntry", "TSpinbox"):
+        fill = style.lookup(role, "fieldbackground")
+        if not fill:
+            fill = style.lookup("TEntry", "fieldbackground") or BASE
+            style.configure(role, fieldbackground=fill)
+        inner = [(state, style.lookup(role, "fieldbackground", (state,)) or fill)
+                 for state in ("disabled", "readonly")] + [("!disabled", fill)]
+        style.map(role, bordercolor=[("disabled", EDGE), ("readonly", EDGE),
+                                     ("focus", LIGHT), ("!focus", EDGE)],
+                  lightcolor=inner, darkcolor=inner)
+
+
 def field_metrics(root, *, compact=False, input_menus=False):
     """Measure native border, font and arrows before packing the first form."""
     style = ttk.Style(root)
+    input_edges(style)
     row = 24 if compact else 28
     fields = [(ttk.Combobox, "TCombobox", row, 4), (ttk.Entry, "TEntry", row, 4),
               (ttk.Spinbox, "TSpinbox", row, 4), (ttk.Menubutton, "TMenubutton", 32, 9)]
